@@ -30,7 +30,7 @@ class InstagramAdapter(SocialPublishAdapter):
     CONTAINER_POLL_ATTEMPTS = 10
     CONTAINER_POLL_INTERVAL_SECONDS = 3.0
 
-    def validate_media(self, media_urls: list[str]) -> list[str]:
+    def validate_media(self, media_urls: list[str], media=None) -> list[str]:
         errors = []
         if not media_urls:
             errors.append("Instagram requires at least one image.")
@@ -38,7 +38,8 @@ class InstagramAdapter(SocialPublishAdapter):
             errors.append("MVP supports a single image per Instagram post; carousels arrive in Phase 2.")
         return errors
 
-    def publish(self, caption, media_urls, access_token, account_metadata, hashtags=None, cta=None) -> dict[str, Any]:
+    def publish(self, caption, media_urls, access_token, account_metadata, hashtags=None, cta=None,
+                media=None) -> dict[str, Any]:
         errors = self.validate_media(media_urls)
         if errors:
             raise PermanentPublishError("; ".join(errors))

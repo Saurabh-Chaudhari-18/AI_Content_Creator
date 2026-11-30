@@ -171,7 +171,6 @@ export function AccountsPage() {
                 </p>
               )}
               {isTest && <p className="m-0 text-[13px] opacity-80">Posts here are practice runs — nothing reaches the real page.</p>}
-              {a.platform === "linkedin" && <p className="m-0 text-[13px] opacity-80">LinkedIn posts text only for now; photos are skipped.</p>}
               <p className="m-0 text-xs opacity-70">Connected {formatDateTime(a.connected_at)}</p>
               {isAdmin && (
                 <div className="mt-auto flex gap-3">

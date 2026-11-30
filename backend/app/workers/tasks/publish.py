@@ -37,6 +37,7 @@ from app.models import (
 )
 from app.services.audit import record_audit_event
 from app.services.encryption import decrypt_token
+from app.services.publishing.base import MediaItem
 from app.services.publishing.factory import get_adapter
 from app.services.storage import get_storage
 
@@ -349,6 +350,7 @@ def publish_post_task(self, job_id: str):
                 media_urls = [f"https://example.invalid/mock/{m.id}" for m in post.media]
             else:
                 media_urls = [get_storage().publish_url(m.storage_key) for m in post.media]
+            media = [MediaItem.from_post_media(m, url) for m, url in zip(post.media, media_urls)]
 
             caption, hashtags, cta = resolve_platform_content(post, social_account.platform.value)
             result = adapter.publish(
@@ -358,6 +360,7 @@ def publish_post_task(self, job_id: str):
                 account_metadata=social_account.platform_metadata or {},
                 hashtags=hashtags,
                 cta=cta,
+                media=media,
             )
         except UnknownOutcomePublishError as exc:
             # The request left the building; the platform may have posted it.

@@ -36,6 +36,8 @@ export function ReviewStudio({
   shown,
   lengthOn,
   imageUrl,
+  imageUrls,
+  linkedinNotice,
   mediaCount,
   authorName,
   submitted,
@@ -55,6 +57,8 @@ export function ReviewStudio({
   shown: (p: Platform) => Shown;
   lengthOn: (p: Platform) => number;
   imageUrl: string | undefined;
+  imageUrls: string[];
+  linkedinNotice: string | undefined;
   mediaCount: number;
   authorName: string | undefined;
   submitted: ApprovalLog | undefined;
@@ -155,7 +159,7 @@ export function ReviewStudio({
                   <SafeImage src={imageUrl} alt="" className="size-full object-cover opacity-90" style={{ filter: "blur(56px) saturate(1.8) brightness(1.45)" }} />
                   <div className="absolute inset-[18%] rounded-full opacity-40" style={{ background: brandColor, filter: "blur(48px)" }} />
                 </div>
-                <PlatformPreview platform={previewPlatform} accountName={brand?.name ?? "Your brand"} brandStyle={brandStyle} imageUrl={imageUrl} {...text} />
+                <PlatformPreview platform={previewPlatform} accountName={brand?.name ?? "Your brand"} brandStyle={brandStyle} imageUrl={imageUrl} imageUrls={imageUrls} linkedinNotice={linkedinNotice} {...text} />
               </div>
             </div>
 

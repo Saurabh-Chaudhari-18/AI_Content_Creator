@@ -92,6 +92,11 @@ class Settings(BaseSettings):
     LINKEDIN_CLIENT_ID: str = ""
     LINKEDIN_CLIENT_SECRET: str = ""
     LINKEDIN_REDIRECT_URI: str = "http://localhost:8000/api/v1/social/callback/linkedin"
+    # Sent as the LinkedIn-Version header (YYYYMM). LinkedIn retires each
+    # version about a year after release, so move this forward regularly.
+    # UNVERIFIED: inferred from the name of LinkedIn's docs release, which does
+    # not state a header value. Confirm on the first call with a real token.
+    LINKEDIN_API_VERSION: str = "202611"
 
     # --- Frontend (OAuth callback redirects back here) ---
     FRONTEND_URL: str = "http://localhost:5173"

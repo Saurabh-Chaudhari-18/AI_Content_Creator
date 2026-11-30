@@ -46,7 +46,7 @@ def _classify_meta_error(status_code: int, err: dict, context: str, *, final_wri
 class FacebookAdapter(SocialPublishAdapter):
     platform = "facebook"
 
-    def validate_media(self, media_urls: list[str]) -> list[str]:
+    def validate_media(self, media_urls: list[str], media=None) -> list[str]:
         errors = []
         if len(media_urls) > 1:
             errors.append(
@@ -54,7 +54,8 @@ class FacebookAdapter(SocialPublishAdapter):
             )
         return errors
 
-    def publish(self, caption, media_urls, access_token, account_metadata, hashtags=None, cta=None) -> dict[str, Any]:
+    def publish(self, caption, media_urls, access_token, account_metadata, hashtags=None, cta=None,
+                media=None) -> dict[str, Any]:
         errors = self.validate_media(media_urls)
         if errors:
             raise PermanentPublishError("; ".join(errors))
