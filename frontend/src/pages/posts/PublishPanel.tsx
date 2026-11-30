@@ -108,8 +108,10 @@ function explain(message: string, platform: string, tone: Note["tone"]): Note {
   const tooLong = message.match(/Text is ([\d,]+) characters; the \w+ limit is ([\d,]+)/i);
   if (tooLong)
     return { tone, text: `Too long for ${name}: ${tooLong[1]} of ${tooLong[2]} characters.`, fix: { kind: "caption", label: "Shorten the caption" } };
-  if (m.includes("publishes text only"))
-    return { tone, text: `${name} posts the text only; photos are left out.` };
+  if (m.includes("video posts are not supported yet"))
+    return { tone, text: `${name} can’t post videos yet.`, fix: { kind: "photos", label: "Edit photos" } };
+  if (m.includes("accepts jpg, png or gif"))
+    return { tone, text: `${name} takes JPG, PNG or GIF photos, not WEBP.`, fix: { kind: "photos", label: "Edit photos" } };
   return { tone, text: message };
 }
 

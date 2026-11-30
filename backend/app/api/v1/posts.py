@@ -46,6 +46,7 @@ from app.services.features import (
     PLATFORM_FEATURE, assert_enabled, enforce_limit, feature_disabled_error, get_feature,
     require_feature, resolve_features,
 )
+from app.services.publishing.base import MediaItem
 from app.services.publishing.factory import get_adapter
 from app.services.storage import delete_unreferenced_files, get_storage
 from app.core.constants import PLATFORM_CHAR_LIMITS
@@ -662,8 +663,9 @@ async def validate_for_accounts(post_id: UUID, req: ValidateRequest,
     accounts = await _validated_accounts(post, req.social_account_ids, db, require_active=False)
 
     results = []
-    # Adapters only need the media COUNT for validation; no URLs are signed.
+    # Adapters only need each file's type and format here; no URLs are signed.
     media_placeholders = [f"media:{m.id}" for m in post.media]
+    media_items = [MediaItem.from_post_media(m, url) for m, url in zip(post.media, media_placeholders)]
     plan = {}
     if accounts:
         plan = await resolve_features(db, accounts[0].workspace_id,
@@ -672,7 +674,7 @@ async def validate_for_accounts(post_id: UUID, req: ValidateRequest,
         adapter = get_adapter(account.platform)
         caption, hashtags, cta = resolve_platform_content(post, account.platform.value)
         text = adapter.render_text(caption, hashtags, cta)
-        errors = adapter.validate_text(text) + adapter.validate_media(media_placeholders)
+        errors = adapter.validate_text(text) + adapter.validate_media(media_placeholders, media_items)
         platform_feature = plan[PLATFORM_FEATURE[account.platform]]
         if not platform_feature.enabled:
             errors.append(feature_disabled_error(platform_feature).detail)
@@ -681,8 +683,6 @@ async def validate_for_accounts(post_id: UUID, req: ValidateRequest,
             errors.append(f"'{account.account_name}' is disconnected. Reconnect it first.")
         elif account.needs_reauth:
             warnings.append(f"'{account.account_name}' token expires soon; reconnect to avoid a failed publish.")
-        if account.platform.value == "linkedin" and post.media:
-            warnings.append("LinkedIn publishes text only in this release; media will be skipped.")
         if post.status != PostStatus.APPROVED:
             warnings.append(f"Post is '{post.status.value}'; it must be approved before scheduling.")
         results.append(AccountValidation(

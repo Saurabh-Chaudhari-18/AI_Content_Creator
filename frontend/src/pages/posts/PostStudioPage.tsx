@@ -50,7 +50,7 @@ import { cn } from "@/lib/utils";
 import { useWorkspace } from "@/lib/workspace";
 
 import { ApprovalActions, ApprovalRecord, usePostHistory } from "./ApprovalPanel";
-import { CHAR_LIMIT, HashtagInput, limitState, LimitRing, PlatformMark, PlatformPreview, renderPostText } from "./parts";
+import { CHAR_LIMIT, HashtagInput, limitState, LimitRing, linkedinMediaNotice, PlatformMark, PlatformPreview, renderPostText } from "./parts";
 import { focusPublishPanel, JobsPanel, PublishPanel } from "./PublishPanel";
 import { ReviewerDialog, ReviewPanel } from "./ReviewerDialogs";
 import { ReviewStudio } from "./ReviewStudio";
@@ -485,6 +485,8 @@ export function PostStudioPage() {
 
   const media = useMemo(() => [...(post.data?.media ?? [])].sort((a, b) => a.sort_order - b.sort_order), [post.data?.media]);
   const firstImage = media.find((m) => m.media_type !== "video")?.media_url;
+  const imageUrls = useMemo(() => media.filter((m) => m.media_type !== "video").map((m) => m.media_url), [media]);
+  const linkedinNotice = useMemo(() => linkedinMediaNotice(media), [media]);
 
   const p = post.data;
   const showPublish = !!p && status === "approved";
@@ -586,6 +588,8 @@ export function PostStudioPage() {
           shown={shown}
           lengthOn={lengthOn}
           imageUrl={firstImage}
+          imageUrls={imageUrls}
+          linkedinNotice={linkedinNotice}
           mediaCount={media.length}
           authorName={members.data?.find((m) => m.user_id === p.created_by)?.full_name}
           submitted={history.data?.find((h) => h.action === "submitted")}
@@ -955,6 +959,8 @@ export function PostStudioPage() {
                 accountName={brand?.name ?? "Your brand"}
                 brandStyle={brandStyle(brand)}
                 imageUrl={firstImage}
+                imageUrls={imageUrls}
+                linkedinNotice={linkedinNotice}
                 {...shown(previewPlatform)}
               />
             </div>
@@ -1217,7 +1223,7 @@ function MediaSection({
       </ul>
       <p className="m-0 text-xs leading-5 text-muted-foreground">
         JPG, PNG, WEBP or GIF up to 25 MB; MP4, MOV or WEBM up to 100 MB. Location data is removed from photos. Instagram uses the first
-        photo; LinkedIn posts text only for now.
+        photo. LinkedIn shows every photo (JPG, PNG or GIF) but not video yet.
       </p>
       {post && (
         <AlertDialog open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
