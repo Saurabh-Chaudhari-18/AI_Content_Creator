@@ -53,7 +53,7 @@ export function TemplatesPage() {
   }
 
   return (
-    <BentoGrid>
+    <BentoGrid className="stagger">
       <div className="md:col-span-12">
         <PageHeader eyebrow="Ready-made captions you fill in for your brand" title="Smart Templates" accent="Ideas" />
       </div>

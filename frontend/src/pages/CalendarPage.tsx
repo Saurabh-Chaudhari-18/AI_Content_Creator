@@ -317,7 +317,7 @@ function DayPlanner({ day, onClose }: { day: Date | null; onClose: () => void })
                   <button
                     type="button"
                     onClick={() => at && navigate(`/posts/${p.id}?schedule=${encodeURIComponent(toLocalInputValue(at))}`)}
-                    className="flex min-h-14 w-full items-center gap-3 rounded-xl border bg-card px-3 py-2 text-left transition-colors hover:border-primary/60 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    className="lift flex min-h-14 w-full items-center gap-3 rounded-xl border bg-card px-3 py-2 text-left hover:border-primary/60 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     <PostThumb post={p} brand={brands.find((b) => b.id === p.brand_id)} className="size-10" />
                     <span className="min-w-0 flex-1">

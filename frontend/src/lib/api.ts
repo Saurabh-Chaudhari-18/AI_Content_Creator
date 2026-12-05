@@ -44,12 +44,15 @@ export function onSessionChange(fn: (signedIn: boolean) => void): () => void {
 export class ApiError extends Error {
   readonly status: number;
   readonly detail: unknown;
+  /** A machine-readable reason, where the API gives one. */
+  readonly code: string | null;
 
-  constructor(status: number, detail: unknown) {
+  constructor(status: number, detail: unknown, code: string | null = null) {
     super(humanMessage(status, detail));
     this.name = "ApiError";
     this.status = status;
     this.detail = detail;
+    this.code = code;
   }
 }
 
@@ -120,7 +123,7 @@ async function rawRequest(path: string, opts: RequestOptions): Promise<Response>
 async function parse<T>(res: Response): Promise<T> {
   const text = await res.text();
   const data = text ? JSON.parse(text) : null;
-  if (!res.ok) throw new ApiError(res.status, data?.detail ?? null);
+  if (!res.ok) throw new ApiError(res.status, data?.detail ?? null, typeof data?.code === "string" ? data.code : null);
   return data as T;
 }
 

@@ -4,18 +4,13 @@ import { Link, useNavigate } from "react-router";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordMeter } from "@/components/PasswordMeter";
 import { Label } from "@/components/ui/label";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { passwordProblem } from "@/lib/password";
 
 import { AuthLayout } from "./AuthLayout";
-
-// Mirrors backend RegisterRequest: 8+ characters, at most 72 bytes (bcrypt).
-function passwordProblem(pw: string): string | null {
-  if (pw.length < 8) return "Use at least 8 characters.";
-  if (new TextEncoder().encode(pw).length > 72) return "That password is too long (72 bytes at most).";
-  return null;
-}
 
 export function RegisterPage() {
   const { register } = useAuth();
@@ -94,6 +89,7 @@ export function RegisterPage() {
             onChange={(e) => setPassword(e.target.value)}
             className="h-11"
           />
+          <PasswordMeter password={password} />
           <p id="pw-hint" className={pwHint ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
             {pwHint ?? "At least 8 characters."}
           </p>
@@ -103,10 +99,14 @@ export function RegisterPage() {
           size="lg"
           className="mt-1 h-12 text-[15px]"
           disabled={busy || !fullName.trim() || !email || !password}
+          loading={busy}
         >
-          {busy ? "Creating…" : "Create workspace"}
+          Create workspace
         </Button>
       </form>
+      <p className="text-center text-[13px] text-muted-foreground">
+        Joining a team? Ask them to invite you, then use the link in the email. You don’t need to sign up here.
+      </p>
       <p className="text-center text-muted-foreground">
         Already have an account?{" "}
         <Link to="/login" className="font-semibold text-accent-foreground underline-offset-4 hover:underline">

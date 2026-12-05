@@ -14,6 +14,7 @@ export type AdminWorkspace = Schemas["AdminWorkspace"];
 export type AdminWorkspaceDetail = Schemas["AdminWorkspaceDetail"];
 export type AdminWorkspaceList = Schemas["AdminWorkspaceList"];
 export type AdminMember = Schemas["AdminMember"];
+export type AdminInvitation = Schemas["AdminInvitation"];
 export type WorkspaceFeatures = Schemas["AdminWorkspaceFeatures"];
 export type WorkspaceFeature = Schemas["AdminWorkspaceFeature"];
 export type AdminUser = Schemas["AdminUser"];

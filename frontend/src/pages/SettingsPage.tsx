@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, X } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router";
 import { toast } from "sonner";
 
@@ -19,6 +19,8 @@ import { formatBytes, formatDate, initials, ROLE_LABEL } from "@/lib/format";
 import { keys, useFeatures, useMembers, useMyRole } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { useWorkspace } from "@/lib/workspace";
+
+import { TeamInvitations } from "./TeamInvitations";
 
 /** The plan items a customer cares about day to day (keys from backend app/core/features.py). */
 const PLAN_ITEMS = [
@@ -47,11 +49,12 @@ export function SettingsPage() {
   const deadlineOptions = useDeadlineOptions();
   const features = useFeatures();
   const location = useLocation();
-  // Arriving from a "See your plan" link: show that section.
+  // Arriving from a "See your plan" link or a "joined the team" notice: show that section.
   useEffect(() => {
-    if (location.hash !== "#plan" || !features.data) return;
-    document.getElementById("plan")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [location.hash, features.data]);
+    if (!["#plan", "#team"].includes(location.hash) || !features.data) return;
+    if (location.hash === "#team" && !members.data) return; // the page is still too short to scroll there
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [location.hash, features.data, members.data]);
 
   const onError = (e: unknown) => toast.error(e instanceof ApiError ? e.message : "Something went wrong.");
   const updateWorkspace = useMutation({
@@ -74,25 +77,6 @@ export function SettingsPage() {
 
   const [name, setName] = useState<string | null>(null);
   const shownName = name ?? workspace?.name ?? "";
-
-  // ── Members ──────────────────────────────────────────────────────────
-  const [email, setEmail] = useState("");
-  const [newRole, setNewRole] = useState<"member" | "admin">("member");
-  const addMember = useMutation({
-    mutationFn: () =>
-      api<{ message: string }>(`/workspaces/${workspace!.id}/members`, { method: "POST", body: { email: email.trim(), role: newRole } }),
-    onSuccess: (r) => {
-      toast.success(r.message);
-      setEmail("");
-      qc.invalidateQueries({ queryKey: keys.members(workspace?.id) });
-      qc.invalidateQueries({ queryKey: keys.workspaces() }); // self-approval may have switched off
-    },
-    onError,
-  });
-  function onAdd(e: FormEvent) {
-    e.preventDefault();
-    if (email.trim()) addMember.mutate();
-  }
 
   // ── Usage ────────────────────────────────────────────────────────────
   const usage = useQuery({
@@ -329,7 +313,7 @@ export function SettingsPage() {
         </div>
       </Tile>
 
-      <Tile aria-labelledby="members-h" className="md:col-span-12">
+      <Tile id="team" aria-labelledby="members-h" className="scroll-mt-6 md:col-span-12">
         <TileTitle id="members-h">Team</TileTitle>
         {members.isLoading ? (
           <Skeleton className="h-24" />
@@ -364,32 +348,9 @@ export function SettingsPage() {
         )}
 
         {isAdmin ? (
-          <form onSubmit={onAdd} className="flex flex-wrap items-end gap-3 border-t pt-4">
-            <div className="flex min-w-60 flex-1 flex-col gap-1.5">
-              <Label htmlFor="m-email">Add someone by email</Label>
-              <Input id="m-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="They need an account first" className="h-11" />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="m-role">Role</Label>
-              <Select value={newRole} onValueChange={(v) => setNewRole(v as "member" | "admin")}>
-                <SelectTrigger id="m-role" className="h-11 w-36">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="member">Member</SelectItem>
-                  {isOwner && <SelectItem value="admin">Admin</SelectItem>}
-                </SelectContent>
-              </Select>
-            </div>
-            <Button type="submit" disabled={!email.trim() || addMember.isPending}>
-              Add to team
-            </Button>
-            <p className="m-0 w-full text-xs text-muted-foreground">
-              Members write posts. Admins also approve posts and connect accounts. Removing people and changing roles comes next.
-            </p>
-          </form>
+          <TeamInvitations isOwner={isOwner} />
         ) : (
-          <p className="m-0 text-[13px] text-muted-foreground">Ask an owner or admin to add people.</p>
+          <p className="m-0 text-[13px] text-muted-foreground">Ask the owner or a manager to add people.</p>
         )}
       </Tile>
     </BentoGrid>

@@ -74,7 +74,7 @@ export function BrandsPage() {
   });
 
   return (
-    <BentoGrid>
+    <BentoGrid className="stagger">
       <div className="md:col-span-12">
         <PageHeader
           eyebrow="Who you post for — each brand has its own voice"

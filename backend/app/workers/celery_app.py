@@ -79,6 +79,10 @@ celery_app.conf.update(
             "task": "app.workers.tasks.email.cleanup_email_outbox",
             "schedule": 24 * 3600.0,
         },
+        "cleanup-invitations": {
+            "task": "app.workers.tasks.email.cleanup_invitations",
+            "schedule": 24 * 3600.0,
+        },
         "cleanup-notifications": {
             "task": "app.workers.tasks.approvals.cleanup_notifications",
             "schedule": 24 * 3600.0,

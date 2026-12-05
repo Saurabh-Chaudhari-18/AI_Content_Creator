@@ -36,6 +36,7 @@ from app.models.platform import (
 from app.models.approval import (
     ApprovalCertificate, ApprovalLink, ApprovalReminder, BrandContact, EmailOutbox, Notification,
 )
+from app.models.invitation import InvitationOptOut, WorkspaceInvitation
 
 __all__ = [
     "ApprovalAction", "AuditAction", "JobStatus", "MediaType", "OperationType",
@@ -49,5 +50,5 @@ __all__ = [
     "UserSetupToken", "UsageDaily", "AdminAlert",
     "ApprovalLinkDecision", "NotificationType", "ApprovalLink", "BrandContact", "Notification",
     "ApprovalReminder", "ApprovalCertificate", "ReminderStage", "ReminderChannel",
-    "EmailOutbox", "EmailStatus",
+    "EmailOutbox", "EmailStatus", "WorkspaceInvitation", "InvitationOptOut",
 ]

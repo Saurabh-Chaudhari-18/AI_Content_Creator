@@ -303,11 +303,11 @@ export function PublishPanel({
         </p>
       )}
 
-      <Button size="lg" className="mt-1 h-11" disabled={!chosenOk || inPast || sending} onClick={() => schedule.mutate()}>
-        {schedule.isPending ? "Scheduling…" : "Schedule post"}
+      <Button size="lg" className="mt-1 h-11" disabled={!chosenOk || inPast || sending} onClick={() => schedule.mutate()} loading={schedule.isPending}>
+        Schedule post
       </Button>
-      <Button variant="outline" disabled={!chosenOk || sending} onClick={() => setConfirmNow(true)}>
-        {publishNow.isPending ? "Sending…" : "Post right now"}
+      <Button variant="outline" disabled={!chosenOk || sending} onClick={() => setConfirmNow(true)} loading={publishNow.isPending}>
+        Post right now
       </Button>
       {reason && <span className={cn("text-xs", chosen.length > 0 && !check.isLoading ? "text-danger" : "text-muted-foreground")}>{reason}</span>}
 
@@ -444,8 +444,9 @@ export function JobsPanel({ post }: { post: Post }) {
           <Button
             onClick={() => retry.mutate({ job_ids: failedJobs.map((j) => j.id), confirm_not_posted: false })}
             disabled={retry.isPending}
+            loading={retry.isPending}
           >
-            {retry.isPending ? "Sending…" : failedJobs.length === 1 ? "Try again" : `Try again (${failedJobs.length})`}
+            {failedJobs.length === 1 ? "Try again" : `Try again (${failedJobs.length})`}
           </Button>
           <span className="text-xs text-muted-foreground">
             Only the failed {failedJobs.length === 1 ? "account is" : "accounts are"} sent again. Accounts that already posted are never sent twice.

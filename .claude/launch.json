@@ -17,6 +17,18 @@
       "port": 5173
     },
     {
+      "name": "api-e2e",
+      "runtimeExecutable": "backend/.venv/Scripts/python.exe",
+      "runtimeArgs": ["frontend/e2e/start_api.py"],
+      "port": 8010
+    },
+    {
+      "name": "web-e2e",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "set VITE_API_PROXY_TARGET=http://127.0.0.1:8010&& npm --prefix frontend run dev -- --port 5199 --strictPort"],
+      "port": 5199
+    },
+    {
       "name": "admin-design",
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "5180", "--bind", "127.0.0.1", "--directory", "docs/design/super-admin"],

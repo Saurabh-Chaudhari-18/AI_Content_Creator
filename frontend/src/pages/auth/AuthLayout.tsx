@@ -8,7 +8,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-svh items-center px-4 py-10 sm:px-7">
       <main className="mx-auto grid w-full max-w-[1180px] grid-cols-1 gap-4 md:grid-cols-12">
-        <section className="relative flex flex-col justify-between gap-6 overflow-hidden rounded-[var(--radius-tile)] border bg-card p-8 md:col-span-7 md:row-span-2 md:p-9">
+        <section className="relative flex flex-col justify-between gap-6 overflow-hidden rounded-[var(--radius-tile)] border bg-card p-8 md:col-span-7 md:row-span-2 md:min-h-[340px] md:p-9">
           <div className="flex items-center gap-2.5">
             <span aria-hidden="true" className="grid size-9 place-items-center rounded-[10px] bg-primary text-sm font-semibold text-primary-foreground">{PRODUCT_INITIAL}</span>
             <span className="text-base font-semibold">{PRODUCT_NAME}</span>

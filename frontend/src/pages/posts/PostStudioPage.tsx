@@ -950,7 +950,13 @@ export function PostStudioPage() {
 
             {/* The moment: the post as followers will see it, lit by its own photo */}
             <div className="relative isolate py-4">
-              <div aria-hidden="true" className="preview-glow pointer-events-none absolute -inset-x-16 -inset-y-12 -z-10 transition-opacity duration-500" style={{ opacity: previewPlatform === "linkedin" ? 0.3 : 1 }}>
+              {/* Keyed by the photo: a new photo fades its glow in (motion item 11) */}
+              <div
+                key={firstImage ?? "none"}
+                aria-hidden="true"
+                className="preview-glow pointer-events-none absolute -inset-x-16 -inset-y-12 -z-10 animate-in fade-in transition-opacity duration-500 ease-(--ease-out)"
+                style={{ opacity: previewPlatform === "linkedin" ? 0.3 : 1 }}
+              >
                 <SafeImage src={firstImage} alt="" className="size-full object-cover opacity-90" style={{ filter: "blur(56px) saturate(1.8) brightness(1.45)" }} />
                 <div className="absolute inset-[18%] rounded-full opacity-40" style={{ background: brandColor(brand), filter: "blur(48px)" }} />
               </div>

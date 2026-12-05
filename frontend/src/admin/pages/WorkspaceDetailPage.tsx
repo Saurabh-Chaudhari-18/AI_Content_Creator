@@ -4,7 +4,7 @@ import { Link, NavLink, useParams } from "react-router";
 
 import {
   adminSend, useAdmin, useFeatures, usePlans,
-  type AdminBrand, type AdminMember, type AdminPostList, type AdminSocialAccount, type AdminWorkspaceDetail,
+  type AdminBrand, type AdminInvitation, type AdminMember, type AdminPostList, type AdminSocialAccount, type AdminWorkspaceDetail,
   type AuditList, type UsageRow, type WorkspaceFeature, type WorkspaceFeatures,
 } from "../api";
 import { useSlip, type Vals } from "../ChangeSlip";
@@ -269,6 +269,7 @@ function MembersTab({ w, members }: TabProps & { members: UseQueryResult<AdminMe
     submit: (_v, reason) => adminSend("DELETE", `${base}/${m.user_id}`, {}, reason).then(() => undefined),
   });
   return (
+    <>
     <section className="panel" aria-labelledby="h-mem">
       <div className="panel__head"><h2 id="h-mem">Members</h2><button className="btn" type="button" onClick={add}>Add member</button></div>
       <Region q={members} what="members" rows={4}>
@@ -295,6 +296,38 @@ function MembersTab({ w, members }: TabProps & { members: UseQueryResult<AdminMe
                         )}
                       </div>
                     </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Region>
+    </section>
+    <InvitationsPanel w={w} />
+    </>
+  );
+}
+
+/** Read-only: the owner and managers invite, resend and cancel. */
+function InvitationsPanel({ w }: TabProps) {
+  const q = useAdmin<AdminInvitation[]>(["workspace", w.id, "invitations"], `/workspaces/${w.id}/invitations`);
+  return (
+    <section className="panel" aria-labelledby="h-inv">
+      <div className="panel__head"><h2 id="h-inv">Waiting invitations</h2><p>Sent by the team. The link itself is never shown: this console’s database role cannot read it.</p></div>
+      <Region q={q} what="invitations" rows={2} isEmpty={(d) => d.length === 0} empty={{ title: "No invitations waiting", text: "Invitations this team emails appear here until they are answered or expire." }}>
+        {(list) => (
+          <div className="table-scroll">
+            <table className="table">
+              <thead><tr><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Invited by</th><th scope="col" className="num">Sent</th><th scope="col">Expires</th></tr></thead>
+              <tbody>
+                {list.map((i) => (
+                  <tr key={i.id}>
+                    <td>{i.email}</td>
+                    <td><Chip>{i.role === "admin" ? "Manager" : "Member"}</Chip></td>
+                    <td className="small">{i.invited_by ?? ""}</td>
+                    <td className="num">{i.send_count}</td>
+                    <td className="mono cool">{fmtDateTime(i.expires_at)}</td>
                   </tr>
                 ))}
               </tbody>

@@ -147,7 +147,7 @@ A refused request is a **403** with a plain-text reason ("LinkedIn publishing is
 | `approval_workflow` | Switching on "the author cannot approve their own post" — by hand, or automatically when a second member joins. |
 | `max_posts_per_month` | Creating a post. Counted from the usage log for the calendar month (UTC), so deleting a post does not give the allowance back. |
 | `max_brands` | Creating a brand. Removing a brand frees a place. |
-| `max_members` | Adding a member. |
+| `max_members` | Adding or inviting a member (waiting invitations count), and again when an invited person joins. |
 | `video_uploads` | Uploading a video. Images are always allowed. |
 | `max_storage_mb` | Uploading media: what the workspace keeps now plus the new file. Deleting media frees space. |
 | `usage_export`, `ai_captions`, `max_ai_tokens_per_month` | Nothing yet — the features they control are not built. |
@@ -233,6 +233,7 @@ The admin API connects with its **own PostgreSQL role**, `omnipost_admin`, so th
 | `users` | Read everything **except `password_hash`**; create; change email, name, `is_active`, `platform_role`. **Cannot set a password.** |
 | `workspaces` | Read; create; change name, owner, plan, status and suspension fields. Cannot delete, and cannot change the customer's own `allow_self_approval` switch. |
 | `workspace_members` | Read; add; change role; remove |
+| `workspace_invitations` | Read (not the token hash); void one, so a removed person cannot return through an unused link. Cannot create or accept. |
 | `refresh_tokens` | Read session details (not the token hash); revoke (force logout) |
 | `user_setup_tokens` | Read details (not the token hash); create; delete unused links |
 | `plans`, `plan_features`, `caption_templates` | Read; create; change |
@@ -318,6 +319,7 @@ After that, staff are managed in the panel. Nobody can change their own role, so
 | | `POST /workspaces/{id}/transfer-ownership` | Make another member the owner (the old owner stays as admin) |
 | Members | `GET` / `POST /workspaces/{id}/members` | List; add an existing login (within the plan's member limit) |
 | | `PATCH` / `DELETE /workspaces/{id}/members/{user_id}` | Change role; remove (never the owner) |
+| | `GET /workspaces/{id}/invitations` | Invitations waiting for an answer (read-only) |
 | Per-customer features | `GET /workspaces/{id}/features` | What the customer gets, what their plan says, and any override |
 | | `PUT /workspaces/{id}/features/{key}` | Set an override: on/off, own limit, optional end date (trial) |
 | | `DELETE /workspaces/{id}/features/{key}` | Back to the plan default |

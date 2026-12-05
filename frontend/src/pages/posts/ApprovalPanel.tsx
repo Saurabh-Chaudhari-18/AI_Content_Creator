@@ -281,8 +281,8 @@ export function ApprovalActions({
           <Button variant="outline" size={size} onClick={() => setRejectOpen(true)}>
             Request changes
           </Button>
-          <Button className="btn-depth" size={size} onClick={() => approve.mutate()} disabled={approve.isPending}>
-            <ShieldCheck aria-hidden="true" /> {approve.isPending ? "Approving…" : "Approve"}
+          <Button className="btn-depth" size={size} onClick={() => approve.mutate()} disabled={approve.isPending} loading={approve.isPending}>
+            <ShieldCheck aria-hidden="true" /> Approve
           </Button>
         </>
       )}

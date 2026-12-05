@@ -128,6 +128,16 @@ class AdminMember(BaseModel):
     joined_at: datetime
 
 
+class AdminInvitation(BaseModel):
+    id: UUID
+    email: str
+    role: str
+    invited_by: str | None = None
+    expires_at: datetime
+    last_sent_at: datetime
+    send_count: int
+
+
 class AdminMemberAdd(Reasoned):
     email: EmailStr
     role: WorkspaceRole = WorkspaceRole.MEMBER

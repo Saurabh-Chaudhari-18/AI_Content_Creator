@@ -1,16 +1,40 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { JOB_STATUS, POST_STATUS, TONE_CLASS, TONE_DOT } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export function StatusBadge({ status, className }: { status: string; className?: string }) {
   const s = POST_STATUS[status] ?? { label: status, tone: "neutral" as const };
+  const justPublished = useBecame(status, "published");
   return (
-    <span className={cn("inline-flex h-7 items-center gap-2 rounded-full border px-3 text-xs font-medium whitespace-nowrap", TONE_CLASS[s.tone], className)}>
-      <span aria-hidden="true" className={cn("size-1.5 rounded-full", TONE_DOT[s.tone])} />
+    <span
+      className={cn(
+        // Colours fade from one status to the next instead of switching (motion item 10)
+        "inline-flex h-7 items-center gap-2 rounded-full border px-3 text-xs font-medium whitespace-nowrap transition-colors duration-(--dur-slow)",
+        TONE_CLASS[s.tone],
+        className,
+      )}
+    >
+      {status === "published" ? (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className={cn("-ml-0.5 size-3.5 fill-none stroke-current stroke-[2.5]", justPublished && "draw-check")}>
+          <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ) : (
+        <span aria-hidden="true" className={cn("size-1.5 rounded-full", TONE_DOT[s.tone])} />
+      )}
       {s.label}
     </span>
   );
+}
+
+/** True once `value` changes to `target` while mounted, so lists that load already published don't animate. */
+function useBecame(value: string, target: string): boolean {
+  const first = useRef(value);
+  const [became, setBecame] = useState(false);
+  useEffect(() => {
+    if (value === target && first.current !== target) setBecame(true);
+  }, [value, target]);
+  return became;
 }
 
 export function JobBadge({ status }: { status: string }) {

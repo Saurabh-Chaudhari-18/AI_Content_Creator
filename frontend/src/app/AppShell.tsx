@@ -19,7 +19,7 @@ import {
   Sun,
   type LucideIcon,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Link, NavLink, Outlet, useLocation, useMatch } from "react-router";
 
 import {
@@ -324,14 +324,19 @@ function SideLink({ item }: { item: SideItem }) {
       to={item.to}
       aria-current={item.active ? "page" : undefined}
       className={cn(
-        "flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-[15px] no-underline transition-colors duration-150",
+        // The indigo pill behind the active item is drawn once by the Sidebar and slides between items.
+        "group relative z-[1] flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-[15px] no-underline transition-colors duration-(--dur-base)",
         item.active
-          ? "btn-depth font-semibold text-primary-foreground"
+          ? "font-semibold text-primary-foreground"
           : "font-medium text-secondary-foreground hover:bg-surface-hover hover:text-foreground",
         focusRing,
       )}
     >
-      <Icon className="size-[19px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+      <Icon
+        className={cn("size-[19px] shrink-0 transition-transform duration-(--dur-base) ease-(--ease-out)", !item.active && "group-hover:translate-x-0.5")}
+        strokeWidth={1.75}
+        aria-hidden="true"
+      />
       <span className="flex-1 truncate">{item.label}</span>
       {item.badge}
     </Link>
@@ -356,6 +361,34 @@ function Count({ children, label, active, tone }: { children: ReactNode; label: 
   );
 }
 
+/**
+ * Where the active link sits inside `nav`, measured after each navigation (and on resize),
+ * so the indigo pill can slide to it. `animate` stays off until the first position is
+ * drawn: on page load the pill appears in place instead of sliding in from the top.
+ */
+function useActivePill(nav: RefObject<HTMLElement | null>, activeKey: string) {
+  const [box, setBox] = useState<{ top: number; height: number } | null>(null);
+  const [animate, setAnimate] = useState(false);
+  useLayoutEffect(() => {
+    const el = nav.current;
+    if (!el) return;
+    const measure = () => {
+      const active = el.querySelector<HTMLElement>('[aria-current="page"]');
+      setBox(active ? { top: active.offsetTop, height: active.offsetHeight } : null);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [nav, activeKey]);
+  useEffect(() => {
+    if (!box || animate) return;
+    const id = requestAnimationFrame(() => setAnimate(true));
+    return () => cancelAnimationFrame(id);
+  }, [box, animate]);
+  return { box, animate };
+}
+
 /** Desktop sidebar (lg and up): every section labelled, counts where something needs you. */
 function Sidebar() {
   const { pathname, search } = useLocation();
@@ -363,6 +396,8 @@ function Sidebar() {
   const status = new URLSearchParams(search).get("status");
   const under = (p: string) => pathname === p || pathname.startsWith(`${p}/`);
   const approving = pathname === "/posts" && status === "pending_approval";
+  const navRef = useRef<HTMLElement>(null);
+  const pill = useActivePill(navRef, pathname + search);
 
   const main: SideItem[] = [
     { to: "/", label: "Home", icon: House, active: pathname === "/" },
@@ -407,7 +442,17 @@ function Sidebar() {
     >
       <SidebarWorkspace />
       <BrandMenu side="right" wide />
-      <nav aria-label="Sections" className="flex flex-col gap-5">
+      <nav ref={navRef} aria-label="Sections" className="relative flex flex-col gap-5">
+        {pill.box && (
+          <span
+            aria-hidden="true"
+            className={cn(
+              "btn-depth pointer-events-none absolute inset-x-0 top-0 rounded-xl",
+              pill.animate && "transition-[transform,height] duration-(--dur-base) ease-(--ease-out)",
+            )}
+            style={{ transform: `translateY(${pill.box.top}px)`, height: pill.box.height }}
+          />
+        )}
         <div className="flex flex-col gap-1">
           {main.map((item) => (
             <SideLink key={item.label} item={item} />

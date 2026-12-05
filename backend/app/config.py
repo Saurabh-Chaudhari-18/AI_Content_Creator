@@ -85,7 +85,10 @@ class Settings(BaseSettings):
     # --- Meta (Facebook / Instagram) ---
     META_APP_ID: str = ""
     META_APP_SECRET: str = ""
-    META_GRAPH_API_VERSION: str = "v21.0"  # config, never hardcoded in adapters
+    # Meta retires each version about two years after release (v21.0 on
+    # 2027-01-21). v26.0 was the latest on 2026-12-02; the v22-v26 changelogs
+    # change none of the login, Pages or Instagram publishing calls we make.
+    META_GRAPH_API_VERSION: str = "v26.0"  # config, never hardcoded in adapters
     META_REDIRECT_URI: str = "http://localhost:8000/api/v1/social/callback/facebook"
 
     # --- LinkedIn ---

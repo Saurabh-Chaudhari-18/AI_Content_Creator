@@ -237,7 +237,7 @@ export function HomePage() {
             ) : todos.length === 0 ? (
               <EmptyState title="You’re all caught up">Nothing needs approving, scheduling or fixing right now. A good moment to plan next week.</EmptyState>
             ) : (
-              <ul className="m-0 flex flex-col gap-3 p-0">
+              <ul className="stagger m-0 flex flex-col gap-3 p-0">
                 {todos.map((t) => (
                   <TodoRow key={t.key} todo={t} brand={t.post ? brandOf(t.post.brand_id) : undefined} />
                 ))}
@@ -265,10 +265,10 @@ export function HomePage() {
             ) : upcoming.length === 0 ? (
               <p className="m-0 text-muted-foreground">Nothing scheduled in the next 7 days.</p>
             ) : (
-              <ul className="m-0 grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3.5 p-0">
+              <ul className="stagger m-0 grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3.5 p-0">
                 {upcoming.slice(0, 5).map((p) => (
                   <li key={p.id} className="list-none">
-                    <Link to={`/posts/${p.id}`} className="flex h-full flex-col gap-2.5 rounded-2xl border bg-card p-2 pb-3 text-foreground no-underline hover:bg-surface-hover">
+                    <Link to={`/posts/${p.id}`} className="lift flex h-full flex-col gap-2.5 rounded-2xl border bg-card p-2 pb-3 text-foreground no-underline hover:bg-surface-hover">
                       <span className="relative block">
                         <PostThumb post={p} brand={brandOf(p.brand_id)} className="aspect-[4/3] h-auto w-full rounded-xl text-base" />
                         <span className="absolute top-1.5 left-1.5 rounded-md border border-eyebrow/50 bg-background/85 px-2 py-0.5 text-xs font-bold">
@@ -362,7 +362,7 @@ export function HomePage() {
             ) : published.length === 0 ? (
               <p className="m-0 text-muted-foreground">Nothing published yet. Your first post will show up here.</p>
             ) : (
-              <ul className="m-0 grid grid-cols-2 gap-3 p-0">
+              <ul className="stagger m-0 grid grid-cols-2 gap-3 p-0">
                 {published.slice(0, 4).map((p) => {
                   const links = Object.values((p.publish_result ?? {}) as Record<string, { url?: string }>)
                     .map((r) => r.url)
@@ -447,7 +447,7 @@ export function HomePage() {
                   <li key={t.id} className="list-none">
                     <Link
                       to={`/posts/new?brand=${brand.id}&template=${t.id}`}
-                      className="flex min-h-16 items-center gap-3 rounded-2xl border bg-secondary px-3.5 py-3 text-foreground no-underline hover:bg-surface-active"
+                      className="lift flex min-h-16 items-center gap-3 rounded-2xl border bg-secondary px-3.5 py-3 text-foreground no-underline hover:bg-surface-active"
                     >
                       <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent font-display text-base font-semibold text-eyebrow">
                         {t.title.charAt(0)}
@@ -512,7 +512,7 @@ function Stat({ value, label, to }: { value: ReactNode; label: string; to?: stri
   );
   const cls = "rounded-xl border bg-secondary px-2 py-3 text-center no-underline";
   return to ? (
-    <Link to={to} className={cn(cls, "text-foreground hover:bg-surface-active")}>
+    <Link to={to} className={cn(cls, "lift text-foreground hover:bg-surface-active")}>
       {body}
     </Link>
   ) : (

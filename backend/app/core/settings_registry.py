@@ -117,6 +117,33 @@ SETTINGS: tuple[SettingDef, ...] = (
         "when the brand has not set its own delay, in hours.",
         minimum=1, maximum=720,
     ),
+    # Team invitations (0012)
+    SettingDef(
+        "invitation_expiry_hours", "integer", 168,
+        "How long an emailed team invitation works, in hours (168 = 7 days).",
+        minimum=24, maximum=720,
+    ),
+    SettingDef(
+        "max_invitations_per_workspace_per_day", "integer", 20,
+        "The most team invitations one workspace may email in 24 hours.",
+        minimum=1, maximum=500,
+    ),
+    SettingDef(
+        "max_invitations_per_address_per_day", "integer", 5,
+        "The most team invitations one address may receive in 24 hours, from all workspaces together.",
+        minimum=1, maximum=50,
+    ),
+    SettingDef(
+        "invitation_requests_per_minute_per_ip", "integer", 60,
+        "How many requests one IP address may make to team invitation pages per minute. "
+        "A whole office can share one address.",
+        minimum=10, maximum=1000,
+    ),
+    SettingDef(
+        "allow_direct_member_add", "boolean", True,
+        "Let owners add an existing login to their team at once, without an invitation. Switch this off "
+        "when invitation emails work: an invitation also proves the address and asks the person first.",
+    ),
 )
 
 SETTINGS_BY_KEY: dict[str, SettingDef] = {s.key: s for s in SETTINGS}
