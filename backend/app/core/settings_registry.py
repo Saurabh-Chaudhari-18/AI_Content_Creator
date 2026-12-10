@@ -154,6 +154,17 @@ SETTINGS: tuple[SettingDef, ...] = (
         "contact_inbox_email", "string", "",
         "Where messages from the website's contact form are emailed. Empty: they are only stored.",
     ),
+    # AI captions (services/ai)
+    SettingDef(
+        "ai_model", "string", "claude-opus-5-5",
+        "The AI model that writes captions, for example claude-opus-5-5, claude-sonnet-5-5 or claude-haiku-5-5. "
+        "Takes effect on the next request; cheaper models cost less per caption.",
+    ),
+    SettingDef(
+        "ai_requests_per_minute_per_user", "integer", 6,
+        "How many AI writing requests one person may make per minute, on top of their workspace's monthly allowance.",
+        minimum=1, maximum=60,
+    ),
     # Nightly usage check (workers/tasks/usage.py)
     SettingDef(
         "usage_spike_factor", "integer", 5,

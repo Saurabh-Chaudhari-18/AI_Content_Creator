@@ -40,6 +40,7 @@ from app.schemas.approvals import NewLinkResponse, ReviewerChoice, SubmitRespons
 from app.services import approval_deadlines as deadlines
 from app.services import approvals as reviewers
 from app.services import certificates
+from app.services.ai import provenance
 from app.services.approval_links import create_link
 from app.services.audit import record_audit_event
 from app.services.features import (
@@ -100,6 +101,7 @@ def post_schema(post: Post) -> PostResponse:
         assigned_approver_id=post.assigned_approver_id, assigned_contact_id=post.assigned_contact_id,
         assigned_name=post.assigned_name,
         approval_due_at=post.approval_due_at, approval_due_tz=post.approval_due_tz,
+        ai_assisted=bool(post.ai_assisted),
     )
 
 
@@ -278,6 +280,8 @@ async def create_post(brand_id: UUID, req: PostCreate, request: Request,
     )
     db.add(UsageLog(workspace_id=brand.workspace_id, user_id=user.id,
                     operation=OperationType.POST_CREATED, meta={"post_id": str(post.id)}))
+    await provenance.mark_used(db, post=post, workspace_id=brand.workspace_id,
+                               generation_ids=req.ai_generation_ids, user=user, ip=client_ip(request))
     await db.commit()
 
     loaded = await db.scalar(select(Post).options(selectinload(Post.media)).where(Post.id == post.id))
@@ -300,6 +304,7 @@ async def update_post(post_id: UUID, req: PostUpdate, request: Request,
 
     prev_status = post.status
     changed = req.model_dump(exclude_unset=True)
+    ai_generation_ids = changed.pop("ai_generation_ids", None)
     for field, value in changed.items():
         setattr(post, field, value)
 
@@ -330,6 +335,8 @@ async def update_post(post_id: UUID, req: PostUpdate, request: Request,
         user_name=user.full_name, changes={"after": {k: str(v)[:200] for k, v in changed.items()}},
         ip_address=client_ip(request),
     )
+    await provenance.mark_used(db, post=post, workspace_id=member.workspace_id,
+                               generation_ids=ai_generation_ids, user=user, ip=client_ip(request))
     await db.commit()
     await db.refresh(post)
     return post_schema(post)

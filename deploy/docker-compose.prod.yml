@@ -45,6 +45,7 @@ x-backend: &backend
     TRUSTED_PROXY_COUNT: "1"
     SENTRY_DSN: ${SENTRY_DSN:-}
     SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
   logging: &logging
     driver: json-file
     options: { max-size: "20m", max-file: "5" }

@@ -110,6 +110,13 @@ class Settings(BaseSettings):
     # user. Change it when the legal pages change materially.
     TERMS_VERSION: str = "2026-12-09"
 
+    # --- AI captions (docs/post_types_reports_ai_plan.md §4) ---
+    # The provider key is a secret: environment only, never the database.
+    # Empty = AI writing is unavailable on this server, whatever plans say.
+    # The model and limits are platform settings, changeable without a deploy.
+    ANTHROPIC_API_KEY: str = ""
+    AI_REQUEST_TIMEOUT_SECONDS: float = 60.0
+
     # --- Error reporting (Sentry). Empty DSN = off. ---
     SENTRY_DSN: str = ""
     SENTRY_ENVIRONMENT: str = ""  # empty = ENVIRONMENT
@@ -203,6 +210,11 @@ class Settings(BaseSettings):
     def email_enabled(self) -> bool:
         """Can this server send email at all? (Plans and people can still say no.)"""
         return self.EMAIL_BACKEND != "off"
+
+    @property
+    def ai_configured(self) -> bool:
+        """Is an AI provider key set? (Plans and the kill switch can still say no.)"""
+        return bool(self.ANTHROPIC_API_KEY.strip())
 
 
 @lru_cache

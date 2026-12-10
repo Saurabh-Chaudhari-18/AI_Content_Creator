@@ -38,6 +38,7 @@ from app.models.approval import (
 )
 from app.models.invitation import InvitationOptOut, WorkspaceInvitation
 from app.models.contact import ContactRequest
+from app.models.ai import AIGeneration
 
 __all__ = [
     "ApprovalAction", "AuditAction", "JobStatus", "MediaType", "OperationType",
@@ -52,4 +53,5 @@ __all__ = [
     "ApprovalLinkDecision", "NotificationType", "ApprovalLink", "BrandContact", "Notification",
     "ApprovalReminder", "ApprovalCertificate", "ReminderStage", "ReminderChannel",
     "EmailOutbox", "EmailStatus", "WorkspaceInvitation", "InvitationOptOut", "ContactRequest",
+    "AIGeneration",
 ]
