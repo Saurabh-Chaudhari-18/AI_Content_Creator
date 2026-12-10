@@ -204,10 +204,10 @@ export async function apiBlob(path: string, opts: RequestOptions = {}): Promise<
 export const authApi = {
   login: (email: string, password: string) =>
     api<Schemas["AuthResponse"]>("/auth/login", { method: "POST", body: { email, password }, noRefresh: true }),
-  register: (full_name: string, email: string, password: string) =>
+  register: (full_name: string, email: string, password: string, accept_terms: boolean) =>
     api<Schemas["AuthResponse"]>("/auth/register", {
       method: "POST",
-      body: { full_name, email, password },
+      body: { full_name, email, password, accept_terms },
       noRefresh: true,
     }),
   logout: () => api<Schemas["MessageResponse"]>("/auth/logout", { method: "POST", csrf: true, noRefresh: true }),

@@ -101,6 +101,16 @@ class RegisterRequest(BaseModel):
     email: EmailStr
     password: str
     full_name: str = Field(..., max_length=NAME_MAX)
+    # The "I agree to the Terms and Privacy Policy" box. Signing up without
+    # it is refused, and the moment of agreement is stored on the user.
+    accept_terms: bool = Field(False, validate_default=True)
+
+    @field_validator("accept_terms")
+    @classmethod
+    def terms_accepted(cls, v: bool) -> bool:
+        if v is not True:
+            raise ValueError("Please agree to the Terms of Service and Privacy Policy")
+        return v
 
     @field_validator("password")
     @classmethod

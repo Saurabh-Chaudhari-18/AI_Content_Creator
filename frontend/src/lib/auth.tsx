@@ -12,7 +12,7 @@ type AuthContextValue = {
   user: User | null;
   /** Resolves with the signed-in user, so the caller can route staff to the console. */
   login: (email: string, password: string) => Promise<User>;
-  register: (fullName: string, email: string, password: string) => Promise<void>;
+  register: (fullName: string, email: string, password: string, acceptTerms: boolean) => Promise<void>;
   /** Continue as the person the API has just signed in (a new login made from an invitation). */
   adopt: (session: Schemas["AuthResponse"]) => void;
   logout: () => Promise<void>;
@@ -85,8 +85,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return res.user;
   }, [signIn]);
 
-  const register = useCallback(async (fullName: string, email: string, password: string) => {
-    const res = await authApi.register(fullName, email, password);
+  const register = useCallback(async (fullName: string, email: string, password: string, acceptTerms: boolean) => {
+    const res = await authApi.register(fullName, email, password, acceptTerms);
     setAccessToken(res.access_token);
     signIn(res.user);
   }, [signIn]);

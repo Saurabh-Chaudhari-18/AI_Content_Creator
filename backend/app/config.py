@@ -103,6 +103,12 @@ class Settings(BaseSettings):
 
     # --- Frontend (OAuth callback redirects back here) ---
     FRONTEND_URL: str = "http://localhost:5173"
+    # --- Public website (marketing pages, legal pages). Empty = FRONTEND_URL.
+    # Meta's data-deletion status page lives there (/data-deletion).
+    WEBSITE_URL: str = ""
+    # Date of the Terms/Privacy text people agree to at sign-up; stored on the
+    # user. Change it when the legal pages change materially.
+    TERMS_VERSION: str = "2026-12-09"
 
     # --- Error reporting (Sentry). Empty DSN = off. ---
     SENTRY_DSN: str = ""
@@ -187,6 +193,11 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.ENVIRONMENT == "production"
+
+    @property
+    def website_url(self) -> str:
+        """The public website's address, without a trailing slash."""
+        return (self.WEBSITE_URL or self.FRONTEND_URL).rstrip("/")
 
     @property
     def email_enabled(self) -> bool:

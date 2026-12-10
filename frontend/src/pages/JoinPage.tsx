@@ -19,7 +19,7 @@ import { api, ApiError, type Schemas } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatDate, ROLE_LABEL } from "@/lib/format";
 import { passwordProblem } from "@/lib/password";
-import { PRODUCT_NAME } from "@/lib/product";
+import { PRIVACY_URL, PRODUCT_NAME, TERMS_URL } from "@/lib/product";
 import { rememberWorkspace } from "@/lib/workspace";
 
 import { AuthLayout } from "./auth/AuthLayout";
@@ -54,6 +54,7 @@ function Join({ token }: { token: string }) {
   const [offline, setOffline] = useState(false);
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
+  const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [declining, setDeclining] = useState(false);
@@ -126,10 +127,11 @@ function Join({ token }: { token: string }) {
     e.preventDefault();
     const bad = passwordProblem(password);
     if (bad) return setError(bad);
+    if (!agreed) return setError("Please agree to the Terms of Service and Privacy Policy to join.");
     void run(async () => {
       const r = await api<Schemas["AuthResponse"]>("/invitations/join", {
         method: "POST",
-        body: { token, full_name: name.trim(), password },
+        body: { token, full_name: name.trim(), password, accept_terms: agreed },
         noRefresh: true,
       });
       setEntering(true); // before adopt: from then on this page would see them as signed in
@@ -255,7 +257,28 @@ function Join({ token }: { token: string }) {
             <PasswordMeter password={password} />
             <p id="pw-hint" className="m-0 text-xs text-muted-foreground">At least 8 characters. You sign in with {view.email} and this password.</p>
           </div>
-          <Button type="submit" size="lg" className="h-12 text-[15px]" disabled={busy || !name.trim() || !password} loading={busy}>
+          <div className="flex items-start gap-2.5">
+            <input
+              id="agree"
+              type="checkbox"
+              required
+              checked={agreed}
+              onChange={(e) => setAgreed(e.target.checked)}
+              className="mt-0.5 size-5 shrink-0 accent-primary"
+            />
+            <label htmlFor="agree" className="text-sm text-muted-foreground">
+              I agree to the{" "}
+              <a href={TERMS_URL} target="_blank" rel="noopener" className="font-medium text-foreground underline underline-offset-4">
+                Terms of Service
+              </a>{" "}
+              and{" "}
+              <a href={PRIVACY_URL} target="_blank" rel="noopener" className="font-medium text-foreground underline underline-offset-4">
+                Privacy Policy
+              </a>
+              .
+            </label>
+          </div>
+          <Button type="submit" size="lg" className="h-12 text-[15px]" disabled={busy || !name.trim() || !password || !agreed} loading={busy}>
             Join the team
           </Button>
         </form>

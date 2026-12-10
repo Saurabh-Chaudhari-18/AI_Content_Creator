@@ -114,6 +114,8 @@ async def register(req: RegisterRequest, request: Request, response: Response,
         password_hash=await hash_password_async(req.password),
         full_name=req.full_name,
         is_active=True,
+        terms_accepted_at=datetime.now(timezone.utc),
+        terms_version=settings.TERMS_VERSION,
     )
     db.add(user)
     await db.flush()

@@ -13,7 +13,7 @@ let counter = 0;
 export async function newAccount(request: APIRequestContext, name = "Test Owner"): Promise<Account> {
   const email = `e2e-${Date.now().toString(36)}-${(counter++).toString(36)}-${Math.random().toString(36).slice(2, 7)}@example.com`;
   const password = "e2e-password-123";
-  const r = await request.post("/api/v1/auth/register", { data: { email, password, full_name: name } });
+  const r = await request.post("/api/v1/auth/register", { data: { email, password, full_name: name, accept_terms: true } });
   expect(r.status(), await r.text()).toBe(201);
   const token = (await r.json()).access_token as string;
   const ws = await request.get("/api/v1/workspaces", { headers: { Authorization: `Bearer ${token}` } });

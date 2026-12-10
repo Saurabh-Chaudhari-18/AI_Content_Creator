@@ -144,6 +144,16 @@ SETTINGS: tuple[SettingDef, ...] = (
         "Let owners add an existing login to their team at once, without an invitation. Switch this off "
         "when invitation emails work: an invitation also proves the address and asks the person first.",
     ),
+    # Website contact form (0013)
+    SettingDef(
+        "contact_requests_per_hour_per_ip", "integer", 5,
+        "How many messages one IP address may send through the website's contact form per hour.",
+        minimum=1, maximum=100,
+    ),
+    SettingDef(
+        "contact_inbox_email", "string", "",
+        "Where messages from the website's contact form are emailed. Empty: they are only stored.",
+    ),
 )
 
 SETTINGS_BY_KEY: dict[str, SettingDef] = {s.key: s for s in SETTINGS}

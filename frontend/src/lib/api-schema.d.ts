@@ -1131,6 +1131,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send Contact */
+        post: operations["send_contact_api_v1_public_contact_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces/{workspace_id}/calendar": {
         parameters: {
             query?: never;
@@ -3222,6 +3239,31 @@ export interface components {
             /** Authorization Url */
             authorization_url: string;
         };
+        /** ContactIn */
+        ContactIn: {
+            /**
+             * Kind
+             * @default contact
+             * @enum {string}
+             */
+            kind: "contact" | "early_access";
+            /** Name */
+            name: string;
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Company */
+            company?: string | null;
+            /** Message */
+            message: string;
+            /**
+             * Website
+             * @default
+             */
+            website: string;
+        };
         /** ContactOption */
         ContactOption: {
             /**
@@ -3381,6 +3423,11 @@ export interface components {
             password: string;
             /** Full Name */
             full_name: string;
+            /**
+             * Accept Terms
+             * @default false
+             */
+            accept_terms: boolean;
             /** Token */
             token: string;
         };
@@ -3978,6 +4025,11 @@ export interface components {
             password: string;
             /** Full Name */
             full_name: string;
+            /**
+             * Accept Terms
+             * @default false
+             */
+            accept_terms: boolean;
         };
         /** RejectRequest */
         RejectRequest: {
@@ -6883,6 +6935,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StopResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_contact_api_v1_public_contact_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */

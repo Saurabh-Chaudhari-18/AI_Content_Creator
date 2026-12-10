@@ -4,6 +4,7 @@ person's side (the page at /join#<secret>).
 The secret arrives in the POST body; the page reads it from the URL fragment,
 which browsers never send to a server. Rules: app/services/invitations.py.
 """
+from datetime import datetime, timezone
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request, Response, status
@@ -137,7 +138,9 @@ async def join_as_new_person(req: InvitationJoin, request: Request, response: Re
         if await db.scalar(select(User.id).where(User.email == invitation.email)) is not None:
             raise SIGN_IN
         user = User(email=invitation.email, full_name=req.full_name, is_active=True,
-                    password_hash=await hash_password_async(req.password))
+                    password_hash=await hash_password_async(req.password),
+                    # Same consent as signing up (0013): the form's "I agree" box.
+                    terms_accepted_at=datetime.now(timezone.utc), terms_version=settings.TERMS_VERSION)
         db.add(user)
         try:
             await db.flush()

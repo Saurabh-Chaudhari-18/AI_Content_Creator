@@ -71,6 +71,8 @@ test("owner invites a new person, who joins with no workspace of their own", asy
   await expectNoSideways(person, "Join page");
   await person.getByLabel("Your name").fill("Rahul Verma");
   await person.getByLabel("Choose a password").fill("short");
+  await expect(person.getByRole("button", { name: "Join the team" })).toBeDisabled();   // terms not agreed yet
+  await person.getByLabel(/I agree to the Terms of Service/).check();
   await person.getByRole("button", { name: "Join the team" }).click();
   await expect(person.getByRole("alert")).toContainText("at least 8 characters");
   await person.getByLabel("Choose a password").fill("rahuls-password-1");
@@ -265,6 +267,7 @@ test("removed from the only team: a clear page on every address, and a way on", 
   await open(page, joinPath(email));
   await page.getByLabel("Your name").fill("Rahul Verma");
   await page.getByLabel("Choose a password").fill("rahuls-password-1");
+  await page.getByLabel(/I agree to the Terms of Service/).check();
   await page.getByRole("button", { name: "Join the team" }).click();
   await expectJoined(page, /^You joined/);
 
