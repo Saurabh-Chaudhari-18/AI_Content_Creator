@@ -1,0 +1,86 @@
+# Known limitations — end of Phase 1
+
+As of 10 December 2026. Each item says what the app does today, why, and when it changes. Everything here was checked
+against the code on that date. The Phase 2 plan is `docs/post_types_reports_ai_plan.md`.
+
+## Publishing
+
+| Network | What works today | What does not, and when |
+|---|---|---|
+| **Facebook** | Text, or text with one photo, to a Facebook Page. | Several photos and video: Phase 2 (Part A). A video is refused at the pre-publish check, before anything is sent to Meta. |
+| **Instagram** | One photo with a caption, to a business account linked to a Facebook Page. | Carousels, Reels and Stories: Phase 2 (Part A). Instagram needs a photo; text-only posts are refused at the check. |
+| **LinkedIn** | Posting code for text, one photo, or 2–20 photos (JPG, PNG or GIF) is built and tested against a fake LinkedIn. | There is **no "Connect LinkedIn" button** yet, so LinkedIn is demo-only (test accounts). The connect flow needs LinkedIn to approve the client's app for the Community Management API (1–4 weeks, not guaranteed). Video is refused. Never run against the real LinkedIn API; the API version setting (`LINKEDIN_API_VERSION=202611`) is unconfirmed. |
+
+- **Not yet run against the real Meta API.** Facebook and Instagram publishing is tested with test accounts and faked
+  Meta responses. The first real post needs the client's Meta developer app and the Cloudflare R2 bucket (see the
+  Phase 1 requirements document). The Graph API version is `v26.0`.
+- **Media must be on S3 or R2 for Instagram.** Meta downloads the photo from a link. With local storage
+  (`STORAGE_BACKEND=local`, the default for development) Instagram publishing cannot work. Links to private media are
+  valid for 30 minutes.
+- **Instagram allows 100 posts per account in 24 hours** through the API. The app does not check this before
+  publishing yet; Meta refuses the 101st and the post shows as failed (Phase 2 adds a check).
+- **Meta access expires after about 60 days.** Seven days before, the account is flagged and the app asks the person
+  to reconnect from Social accounts. A post that comes due after expiry is not posted; it fails with Meta's error.
+- **Scheduling precision.** The scheduler checks for due posts every 60 seconds, so a post goes out within about a
+  minute of its time. Meta's own scheduling is not used.
+- **A post whose outcome is unknown** (the connection dropped after Meta received it) is marked "Needs review", never
+  retried automatically: a person checks the page first. This prevents double posts.
+
+## Content and approvals
+
+- **No AI writing yet.** Smart Templates and manual editing stand in. "Rewrite with AI" is shown but disabled: Phase 2
+  (Part C).
+- **Photo order is not part of what was approved.** Reordering the photos of an approved or scheduled post does not
+  send it back for approval. With one photo per post today this does not matter; it changes with carousels in Phase 2
+  (decision A2).
+- **Posts are deleted for good** when someone deletes them. Brands and social accounts are deactivated, not deleted.
+
+## Team and accounts
+
+- **Invitations by email** work (the person accepts a one-time link), but the email itself is only sent once an email
+  provider is connected (below).
+- **Only platform staff can remove a member or change a role.** Workspace owners cannot yet (about 2 days of work).
+- **No profile page.** People cannot change their own name, email or password from the app; a forgotten password is
+  reset through "Forgot password?".
+- **No "delete my account".** Needed before public launch under India's Digital Personal Data Protection Act. Until
+  then, staff deactivate a login on request.
+
+## Email
+
+- **No email is sent for real yet.** The code sends through any SMTP provider (`EMAIL_BACKEND=smtp`), but no provider
+  or verified sending address is set up. Until then: no password-reset emails, invitation emails, approval reminders or
+  failed-post emails, and the website's contact form only stores messages.
+
+## Plans and billing
+
+- **Free and Pro limits are placeholders** until the owner gives the real numbers.
+- **No payment.** Plans are assigned by staff in the staff console; charging and credits are Phase 3.
+- **"Usage export"** exists as a plan feature, but there is no customer download yet.
+- **What a plan doesn't include is hidden or locked** in the app (Smart Templates, scheduling, videos, client links,
+  second-person approval). Limits (brands, members, posts per month, storage) are enforced by the server with a clear
+  message, but the app does not yet show "3 of 5 brands used" before someone reaches the limit.
+
+## Hosting and operations
+
+- **Not deployed yet.** The app runs on the development PC. The production setup in `deploy/` (HTTPS, restricted
+  database logins, daily backups) is written and checked, but has not been run on a real server. A hosted review link
+  needs the Railway account (see the Phase 1 requirements document).
+- **Backups have not been restored in a test.**
+- **Monitoring is basic:** server logs, an ERROR log when posts are overdue or failing, and Sentry error reporting if
+  `SENTRY_DSN` is set (it is off by default). No uptime alerts.
+- **The nightly usage check** (alerts in the staff console) runs only where Celery beat runs.
+- **No load test** has been run.
+
+## Website and legal
+
+- The public website's Terms, Privacy, Cookie and Data Deletion pages are **drafts** and say so until a lawyer approves
+  them (`PUBLIC_LEGAL_DRAFT=false` removes the note). Company name, address and grievance officer are placeholders
+  until set in `website/.env`.
+- Meta's App Review (needed before outside customers connect their pages) also needs these pages live.
+
+## Browsers, devices and accessibility
+
+- Tested by automated browser tests in Chrome, Firefox, Safari's engine (WebKit), Edge and emulated Android and iPhone
+  screens. **Real phones and real Safari on a Mac have not been tested.**
+- An automated accessibility check (axe, WCAG 2.2 A and AA) passes on every main screen in both themes. **No one has
+  yet tried the app with a screen reader or keyboard only** from start to finish.
