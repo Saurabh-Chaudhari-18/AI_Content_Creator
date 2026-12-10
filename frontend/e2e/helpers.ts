@@ -76,6 +76,11 @@ export function runUsageCheck(): string {
   return execFileSync(PYTHON, [path.join(E2E_DIR, "run_usage_check.py")], { encoding: "utf-8" });
 }
 
+/** Switch a plan feature on or off for one workspace (e2e database), or back to its plan ("plan"). */
+export function setFeature(workspaceId: string, key: string, state: "on" | "off" | "plan") {
+  execFileSync(PYTHON, [path.join(E2E_DIR, "set_feature.py"), workspaceId, key, state], { encoding: "utf-8" });
+}
+
 /** The first link in an email that matches a pattern. */
 export function linkIn(text: string, pattern: RegExp): string {
   const found = text.match(pattern);

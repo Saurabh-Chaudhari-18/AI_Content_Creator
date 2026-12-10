@@ -45,7 +45,7 @@ import { api, ApiError, type Post } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { brandColor, brandStyle } from "@/lib/brandColor";
 import { daysUntil, humanize, PLATFORMS, platformName, toLocalInputValue, type Platform } from "@/lib/format";
-import { keys, useAccounts, useMembers, useMyRole, useTemplates, type Template } from "@/lib/queries";
+import { keys, useAccounts, useFeatureOff, useMembers, useMyRole, useTemplates, type Template } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { useWorkspace } from "@/lib/workspace";
 
@@ -422,6 +422,7 @@ export function PostStudioPage() {
   // ── Templates ────────────────────────────────────────────────────────
   const [browseOpen, setBrowseOpen] = useState(false);
   const [filling, setFilling] = useState<Template | null>(null);
+  const templatesOff = useFeatureOff("caption_templates");
   const suggestions = useTemplates({ industry: brand?.industry ?? undefined });
   const templateParam = params.get("template");
   const fromLink = useTemplates({});
@@ -790,9 +791,13 @@ export function PostStudioPage() {
                     )}
                   >
                     <div className="flex h-11 items-center justify-between gap-2 border-b px-2">
-                      <Button variant="ghost" size="sm" className="text-secondary-foreground" disabled={!editable} onClick={() => setBrowseOpen(true)}>
-                        <LayoutTemplate aria-hidden="true" /> Smart Template
-                      </Button>
+                      {templatesOff ? (
+                        <span />
+                      ) : (
+                        <Button variant="ghost" size="sm" className="text-secondary-foreground" disabled={!editable} onClick={() => setBrowseOpen(true)}>
+                          <LayoutTemplate aria-hidden="true" /> Smart Template
+                        </Button>
+                      )}
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <span tabIndex={0}>
@@ -890,7 +895,7 @@ export function PostStudioPage() {
               </>
             )}
 
-            {editable && (
+            {editable && !templatesOff && (
               <Section
                 id="tpl-h"
                 title="Start from a template"
@@ -1111,6 +1116,8 @@ function MediaSection({
   creating: boolean;
 }) {
   const qc = useQueryClient();
+  // Videos are a plan feature; photos are always allowed.
+  const videoOff = useFeatureOff("video_uploads");
 
   const refresh = (postId: string | undefined) => {
     qc.invalidateQueries({ queryKey: keys.post(postId) });
@@ -1150,6 +1157,10 @@ function MediaSection({
   const busy = upload.isPending || removeMedia.isPending || creating;
 
   function addFile(file: File) {
+    if (videoOff && file.type.startsWith("video/")) {
+      toast.error("Videos aren’t in your plan. Add a photo instead.");
+      return;
+    }
     if (resetsApproval) setPending({ kind: "add", file });
     else upload.mutate(file);
   }
@@ -1215,9 +1226,9 @@ function MediaSection({
             <input
               ref={inputRef}
               type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm"
+              accept={videoOff ? "image/jpeg,image/png,image/webp,image/gif" : "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm"}
               className="sr-only"
-              aria-label="Choose a photo or video"
+              aria-label={videoOff ? "Choose a photo" : "Choose a photo or video"}
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (f) addFile(f);
@@ -1228,8 +1239,11 @@ function MediaSection({
         )}
       </ul>
       <p className="m-0 text-xs leading-5 text-muted-foreground">
-        JPG, PNG, WEBP or GIF up to 25 MB; MP4, MOV or WEBM up to 100 MB. Location data is removed from photos. Instagram uses the first
-        photo. LinkedIn shows every photo (JPG, PNG or GIF) but not video yet.
+        {videoOff
+          ? "JPG, PNG, WEBP or GIF up to 25 MB (videos aren’t in your plan). "
+          : "JPG, PNG, WEBP or GIF up to 25 MB; MP4, MOV or WEBM up to 100 MB. "}
+        Location data is removed from photos. Instagram uses the first photo. LinkedIn shows every photo (JPG, PNG or GIF)
+        {videoOff ? "." : " but not video yet."}
       </p>
       {post && (
         <AlertDialog open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>

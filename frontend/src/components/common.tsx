@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Link } from "react-router";
 
 import { JOB_STATUS, POST_STATUS, TONE_CLASS, TONE_DOT } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -118,5 +119,21 @@ export function TileTitle({ children, id }: { children: ReactNode; id?: string }
     <h2 id={id} className="font-display text-[22px] leading-tight font-medium">
       {children}
     </h2>
+  );
+}
+
+/**
+ * Something the workspace's plan doesn't include right now, said the same way
+ * everywhere: it isn't in the plan, or it's paused on our side. Links to the
+ * plan in Settings.
+ */
+export function NotInPlan({ what, className }: { what: string; className?: string }) {
+  return (
+    <p className={cn("m-0 text-[13px] text-muted-foreground", className)}>
+      {what} isn’t available on this workspace right now: it isn’t in your plan, or it’s paused for a while on our side.{" "}
+      <Link to="/settings#plan" className="font-semibold text-foreground underline underline-offset-4">
+        See your plan
+      </Link>
+    </p>
   );
 }

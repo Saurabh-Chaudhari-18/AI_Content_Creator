@@ -1,6 +1,6 @@
 # 8. Admin Panel — Database and API
 
-Status (12 November 2026): **the backend is built** — the database (migrations `0005_admin_platform` and `0006_admin_db_role`), the feature and limit checks in the customer API, suspended workspaces being read-only, and the admin API under `/api/v1/admin` (§6). **Not built yet:** the admin screens in the web app, the "set your password" page, the web app hiding or locking what a plan does not include, and the nightly usage job that fills `usage_daily` and `admin_alerts`. This extends the 13 tables in [02_database.md](02_database.md) to 21.
+Status (10 December 2026): **built** — the database (migrations `0005_admin_platform` and `0006_admin_db_role`), the feature and limit checks in the customer API, suspended workspaces being read-only, the admin API under `/api/v1/admin` (§6), the staff console, the "set your password" page, the web app hiding or locking what a plan does not include (and re-reading the plan whenever the API refuses something because of it), and the nightly usage check that fills `usage_daily` and `admin_alerts`. This extends the 13 tables in [02_database.md](02_database.md) to 21.
 
 ## What the super admin is
 

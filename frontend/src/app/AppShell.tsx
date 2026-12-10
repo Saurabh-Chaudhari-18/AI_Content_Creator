@@ -37,7 +37,7 @@ import { accountHealth } from "@/lib/accountHealth";
 import { useAuth } from "@/lib/auth";
 import { brandStyle, initials } from "@/lib/brandColor";
 import { ROLE_LABEL } from "@/lib/format";
-import { platformEnabled, useAccounts, useFeatures, useMyRole, useWorkspacePosts } from "@/lib/queries";
+import { platformEnabled, useAccounts, useFeatureOff, useFeatures, useMyRole, useWorkspacePosts } from "@/lib/queries";
 import { useTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { ALL_BRANDS, useWorkspace } from "@/lib/workspace";
@@ -58,6 +58,12 @@ const NAV: NavItem[] = [
 const SETTINGS: NavItem = { to: "/settings", label: "Settings", icon: Settings2 };
 const PHONE_BAR = [NAV[0]!, NAV[1]!, NAV[2]!, NAV[4]!];
 const PHONE_MORE = [NAV[3]!, NAV[5]!, SETTINGS];
+
+/** Sections the workspace's plan doesn't include are left out of every menu. */
+function usePlanNav(): <T extends { to: string }>(items: T[]) => T[] {
+  const templatesOff = useFeatureOff("caption_templates");
+  return (items) => items.filter((item) => !(templatesOff && item.to === "/templates"));
+}
 
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 const railButton = cn(
@@ -398,6 +404,7 @@ function Sidebar() {
   const approving = pathname === "/posts" && status === "pending_approval";
   const navRef = useRef<HTMLElement>(null);
   const pill = useActivePill(navRef, pathname + search);
+  const planNav = usePlanNav();
 
   const main: SideItem[] = [
     { to: "/", label: "Home", icon: House, active: pathname === "/" },
@@ -454,7 +461,7 @@ function Sidebar() {
           />
         )}
         <div className="flex flex-col gap-1">
-          {main.map((item) => (
+          {planNav(main).map((item) => (
             <SideLink key={item.label} item={item} />
           ))}
         </div>
@@ -476,6 +483,7 @@ function Sidebar() {
 
 export function AppShell() {
   const { workspace } = useWorkspace();
+  const planNav = usePlanNav();
 
   return (
     <TooltipProvider>
@@ -491,7 +499,7 @@ export function AppShell() {
             <BrandMenu side="right" />
             <span aria-hidden="true" className="h-px w-8 bg-border" />
             <nav aria-label="Sections" className="flex flex-col items-center gap-1">
-              {NAV.map((item) => (
+              {planNav(NAV).map((item) => (
                 <RailLink key={item.to} item={item} />
               ))}
             </nav>
@@ -542,7 +550,7 @@ export function AppShell() {
               More
             </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="end" className="w-52">
-              {PHONE_MORE.map((item) => {
+              {planNav(PHONE_MORE).map((item) => {
                 const Icon = item.icon;
                 return (
                   <DropdownMenuItem key={item.to} asChild>

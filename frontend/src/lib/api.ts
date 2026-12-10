@@ -120,10 +120,26 @@ async function rawRequest(path: string, opts: RequestOptions): Promise<Response>
   }
 }
 
+// ── Plan restrictions ──────────────────────────────────────────────────
+const planListeners = new Set<() => void>();
+
+/**
+ * Called whenever the API refuses something because of the workspace's plan
+ * (403 with X-Plan-Restriction): the plan, a feature switch or a limit may
+ * have changed since the app last read it. Returns an unsubscribe function.
+ */
+export function onPlanRestriction(listener: () => void): () => void {
+  planListeners.add(listener);
+  return () => planListeners.delete(listener);
+}
+
 async function parse<T>(res: Response): Promise<T> {
   const text = await res.text();
   const data = text ? JSON.parse(text) : null;
-  if (!res.ok) throw new ApiError(res.status, data?.detail ?? null, typeof data?.code === "string" ? data.code : null);
+  if (!res.ok) {
+    if (res.status === 403 && res.headers.get("X-Plan-Restriction")) planListeners.forEach((listener) => listener());
+    throw new ApiError(res.status, data?.detail ?? null, typeof data?.code === "string" ? data.code : null);
+  }
   return data as T;
 }
 
