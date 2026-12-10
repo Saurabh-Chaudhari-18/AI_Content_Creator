@@ -2058,6 +2058,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Alerts */
+        get: operations["list_alerts_api_v1_admin_alerts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/alerts/{alert_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Alert */
+        patch: operations["update_alert_api_v1_admin_alerts__alert_id__patch"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2111,6 +2145,75 @@ export interface components {
             email: string;
             /** @default member */
             role: components["schemas"]["WorkspaceRole"];
+        };
+        /** AdminAlertList */
+        AdminAlertList: {
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Limit */
+            limit: number;
+            /** Items */
+            items: components["schemas"]["AdminAlertRow"][];
+        };
+        /**
+         * AdminAlertRow
+         * @description Something staff should look at: raised by the nightly usage check and
+         *     the client-link abuse scan. `details` holds counts only.
+         */
+        AdminAlertRow: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Alert Type */
+            alert_type: string;
+            /** Severity */
+            severity: string;
+            /** Status */
+            status: string;
+            /** Workspace Id */
+            workspace_id?: string | null;
+            /** Workspace Name */
+            workspace_name?: string | null;
+            /** Details */
+            details: Record<string, never>;
+            /**
+             * First Seen At
+             * Format: date-time
+             */
+            first_seen_at: string;
+            /**
+             * Last Seen At
+             * Format: date-time
+             */
+            last_seen_at: string;
+            /** Resolved At */
+            resolved_at?: string | null;
+            /** Resolution Note */
+            resolution_note?: string | null;
+        };
+        /**
+         * AdminAlertType
+         * @enum {string}
+         */
+        AdminAlertType: "over_limit" | "usage_mismatch" | "usage_spike" | "repeat_signups" | "high_failure_rate" | "link_guessing" | "link_volume_spike";
+        /**
+         * AdminAlertUpdate
+         * @description Acknowledge ("seen, looking into it") or resolve ("dealt with").
+         *     A resolved alert stays resolved; if the cause is still there, the next
+         *     check opens a new one.
+         */
+        AdminAlertUpdate: {
+            /** Reason */
+            reason: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "acknowledged" | "resolved";
         };
         /** AdminFeature */
         AdminFeature: {
@@ -8774,6 +8877,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AuditList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_alerts_api_v1_admin_alerts_get: {
+        parameters: {
+            query?: {
+                /** @description live = open or acknowledged */
+                state?: "live" | "open" | "acknowledged" | "resolved" | "all";
+                alert_type?: components["schemas"]["AdminAlertType"] | null;
+                workspace_id?: string | null;
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAlertList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_alert_api_v1_admin_alerts__alert_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alert_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminAlertUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAlertRow"];
                 };
             };
             /** @description Validation Error */

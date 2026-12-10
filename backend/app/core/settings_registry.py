@@ -154,6 +154,28 @@ SETTINGS: tuple[SettingDef, ...] = (
         "contact_inbox_email", "string", "",
         "Where messages from the website's contact form are emailed. Empty: they are only stored.",
     ),
+    # Nightly usage check (workers/tasks/usage.py)
+    SettingDef(
+        "usage_spike_factor", "integer", 5,
+        "Raise a usage-spike alert when a workspace creates this many times its usual daily number of posts.",
+        minimum=2, maximum=100,
+    ),
+    SettingDef(
+        "usage_spike_min_posts", "integer", 50,
+        "A usage-spike alert needs at least this many posts created in one day, so small teams are not flagged.",
+        minimum=5, maximum=100000,
+    ),
+    SettingDef(
+        "failure_alert_percent", "integer", 50,
+        "Raise a failure alert when at least this percent of a workspace's publishing jobs on a day failed.",
+        minimum=10, maximum=100,
+    ),
+    SettingDef(
+        "failure_alert_min_jobs", "integer", 5,
+        "A failure alert needs at least this many finished publishing jobs that day, so one failed post "
+        "out of two is not an alert.",
+        minimum=1, maximum=10000,
+    ),
 )
 
 SETTINGS_BY_KEY: dict[str, SettingDef] = {s.key: s for s in SETTINGS}

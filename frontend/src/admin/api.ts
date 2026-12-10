@@ -32,6 +32,8 @@ export type UsageRow = Schemas["UsageRow"];
 export type UsageReport = Schemas["UsageReport"];
 export type AuditRow = Schemas["AuditRow"];
 export type AuditList = Schemas["AuditList"];
+export type AdminAlert = Schemas["AdminAlertRow"];
+export type AdminAlertList = Schemas["AdminAlertList"];
 
 type Query = Record<string, string | number | boolean | undefined | null>;
 

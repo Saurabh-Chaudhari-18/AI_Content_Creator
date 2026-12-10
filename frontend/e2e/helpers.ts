@@ -71,6 +71,11 @@ export function readEmail(to: string, kind: string): string {
   return execFileSync(PYTHON, [path.join(E2E_DIR, "read_email.py"), to, kind], { encoding: "utf-8" });
 }
 
+/** Run the nightly usage check now (e2e database), so its alerts appear at once. */
+export function runUsageCheck(): string {
+  return execFileSync(PYTHON, [path.join(E2E_DIR, "run_usage_check.py")], { encoding: "utf-8" });
+}
+
 /** The first link in an email that matches a pattern. */
 export function linkIn(text: string, pattern: RegExp): string {
   const found = text.match(pattern);

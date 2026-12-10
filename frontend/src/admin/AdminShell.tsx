@@ -14,7 +14,7 @@ import { SlipProvider } from "./ChangeSlip";
 import { CrumbsContext, labelTableCells, type Crumb } from "./ui";
 
 const GROUPS: [string, [string, string][]][] = [
-  ["Watch", [["/admin", "Overview"], ["/admin/usage", "Usage"], ["/admin/audit", "Audit trail"]]],
+  ["Watch", [["/admin", "Overview"], ["/admin/usage", "Usage"], ["/admin/alerts", "Alerts"], ["/admin/audit", "Audit trail"]]],
   ["Customers", [["/admin/workspaces", "Workspaces"], ["/admin/users", "Logins"]]],
   ["Product", [["/admin/plans", "Plans and limits"], ["/admin/features", "Feature switches"], ["/admin/templates", "Smart Templates"], ["/admin/settings", "Platform settings"]]],
 ];
@@ -30,6 +30,7 @@ export function AdminShell() {
   const overview = useOverview();
   const problems = useAdmin<UsageReport>(["usage-problems"], "/usage", { problems_only: true, limit: 1 });
   const problemCount = problems.data?.total ?? 0;
+  const openAlerts = overview.data?.open_alerts ?? 0;
 
   // A new screen: close the menu and start at the top.
   useEffect(() => {
@@ -95,6 +96,9 @@ export function AdminShell() {
                       {label}
                       {to === "/admin/usage" && problemCount > 0 && (
                         <span className="count" aria-label={`${problemCount} workspaces to check`}>{problemCount}</span>
+                      )}
+                      {to === "/admin/alerts" && openAlerts > 0 && (
+                        <span className="count" aria-label={`${openAlerts} open alerts`}>{openAlerts}</span>
                       )}
                     </NavLink>
                   </li>

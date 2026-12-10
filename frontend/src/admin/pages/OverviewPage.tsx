@@ -28,7 +28,7 @@ export function OverviewPage() {
             <div className="reading"><dt>Logins</dt><dd>{num(o.users_total)}</dd><p className="sub"><span className="mono">{num(o.users_signed_in_last_30_days)}</span> signed in, 30 days</p></div>
             <div className="reading"><dt>Published, 30 days</dt><dd>{num(o.posts_published_last_30_days)}</dd><p className="sub">of <span className="mono">{num(o.posts_created_last_30_days)}</span> created</p></div>
             <div className="reading"><dt>Failed publishing jobs</dt><dd className={o.jobs_failed ? "is-bad" : undefined}>{num(o.jobs_failed)}</dd><p className="sub"><span className="mono">{o.jobs_needing_review}</span> waiting for review</p></div>
-            <div className="reading"><dt>Open alerts</dt><dd>{num(o.open_alerts)}</dd><p className="sub">{o.open_alerts ? "Usage and client-link checks" : "Nothing flagged"}</p></div>
+            <div className="reading"><dt>Open alerts</dt><dd className={o.open_alerts ? "is-bad" : undefined}>{num(o.open_alerts)}</dd><p className="sub">{o.open_alerts ? <Link to="/admin/alerts">See what was flagged</Link> : "Nothing flagged"}</p></div>
           </dl>
         )}
       </Region>

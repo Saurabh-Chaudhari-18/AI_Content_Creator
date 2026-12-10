@@ -339,6 +339,7 @@ After that, staff are managed in the panel. Nobody can change their own role, so
 | | `GET /workspaces/{id}/brands`, `/social-accounts` | Brands; connected accounts and their health (never tokens) |
 | Usage | `GET /usage`, `GET /workspaces/{id}/usage` | Usage per workspace against its limits; `?problems_only=true`; `?format=csv` to download |
 | Audit | `GET /audit` | The audit trail across all workspaces, with filters (`staff_only=true` for staff actions) |
+| Alerts | `GET /alerts`, `PATCH /alerts/{id}` | Alerts from the nightly usage check and the client-link scan (`?state=` live, open, acknowledged, resolved or all); acknowledge or resolve one, with a reason |
 
 ### Creating a login without knowing its password
 
@@ -359,4 +360,19 @@ Each row has two independent counts — the **usage log** (what limits are enfor
 - `over_limit` lists the limits the workspace is above. That happens when a limit was lowered after the fact, or when a check is being bypassed.
 - `usage_mismatch` is true when the posts table holds more posts for the month than the usage log recorded: some code path created posts without logging them.
 
-`GET /admin/usage?problems_only=true` lists only those workspaces. This is computed on request; the nightly job (not built yet) will store the same checks in `usage_daily` and raise `admin_alerts`.
+`GET /admin/usage?problems_only=true` lists only those workspaces. This is computed on request.
+
+### The nightly usage check
+
+Every night at 00:30 UTC (`app/workers/tasks/usage.py`, Celery beat) the day that ended is counted into `usage_daily`: posts created, posts published (in total and per network), bytes uploaded, publishing jobs finished and failed, each from the real tables and, where one exists, from the usage log. Brands, members, connected accounts and stored media are added as a snapshot of that moment. Re-running a day replaces its rows; an older day can be recounted with `count_daily_usage.delay("2026-12-01")` (no snapshot then).
+
+The same run raises `admin_alerts`, one live alert per subject, refreshed instead of duplicated:
+
+| Alert | When |
+|---|---|
+| `over_limit` | The same rule as the usage report above. One per limit; the monthly post limit gets one per month. |
+| `usage_mismatch` | On the day, the real tables hold more than the usage log recorded (posts created, posts published or bytes uploaded). |
+| `usage_spike` | Posts created on the day are at least `usage_spike_factor` times the daily average of the 7 days before, and at least `usage_spike_min_posts`. |
+| `high_failure_rate` | At least `failure_alert_percent` % of the day's finished publishing jobs failed or need review, out of at least `failure_alert_min_jobs`. |
+
+Staff see them under **Alerts** in the console and acknowledge ("seen") or resolve ("dealt with") each one, with a reason. A resolved alert stays resolved; if the cause is still there at the next run, a new alert opens.
