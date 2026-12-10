@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option 44 — Chaos to Calm</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F2F8FC}
+a{color:#0B1E45}a:hover{color:#1366D6}
+.w a{color:#fff}.w a:hover{color:#FFB627}
+.ink{color:#45587F}
+@keyframes fl{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-16px) rotate(var(--r,0deg))}} @keyframes nudge{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.15)}}
+.fl{animation:fl 7s ease-in-out infinite}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:54px;padding:0 30px;border-radius:999px;text-decoration:none;font-weight:700;font-size:16px;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(6,18,70,.35)}
+.in{align-self:flex-start;background:#2B3145;color:#E9ECF5;border-radius:16px 16px 16px 4px;padding:9px 13px;font-size:14px}
+.out{align-self:flex-end;background:#3E4A78;color:#fff;border-radius:16px 16px 4px 16px;padding:9px 13px;font-size:14px}
+.rng{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.fix{display:grid;grid-template-columns:1fr 44px 1fr;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:20px 24px;box-shadow:0 8px 24px rgba(19,102,214,.07);transition:transform .3s,box-shadow .3s}
+.fix:hover{transform:translateY(-6px);box-shadow:0 24px 44px rgba(19,102,214,.16)}.fix:hover .ar{transform:translateX(6px);background:#FFB627}
+.ar{width:40px;height:40px;border-radius:50%;background:#E3EEFB;display:flex;align-items:center;justify-content:center;font-weight:800;transition:transform .3s,background .3s}
+.old{color:#6A7896;text-decoration:line-through;text-decoration-color:#E0524D;font-size:16px}.new{font-size:17px;font-weight:700}
+.gl{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:22px;padding:28px;transition:transform .35s,background .35s}.gl:hover{transform:translateY(-8px);background:rgba(255,255,255,.18)}
+@media (max-width:720px){.fix{grid-template-columns:1fr}.ar{display:none}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="font-family: 'Geologica', sans-serif; color: #0B1E45; background: #F2F8FC; overflow: hidden">
+
+<section class="w" style="position: relative; overflow: hidden; color: #fff; background: radial-gradient(900px 500px at 50% 75%, rgba(60,200,230,.45), transparent 70%), linear-gradient(135deg, #0A2A6B 0%, #1366D6 55%, #19B5C8 100%)">
+<div aria-hidden="true" style="position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.12) 1px, transparent 1.5px); background-size: 26px 26px"></div>
+<span class="fl" aria-hidden="true" style="position: absolute; left: 7%; top: 260px; width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-bottom: 20px solid #FFB627; --r: -16deg"></span>
+<span class="fl" aria-hidden="true" style="position: absolute; right: 8%; top: 200px; width: 24px; height: 24px; border-radius: 50%; border: 5px solid #fff; animation-delay: -3s"></span>
+<span aria-hidden="true" style="position: absolute; right: 5%; top: 520px; width: 84px; height: 84px; background-image: radial-gradient(rgba(255,255,255,.55) 2.5px, transparent 3px); background-size: 14px 14px"></span>
+
+<header style="position: relative; max-width: 1240px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="#" style="text-decoration: none; font-size: 24px; font-weight: 800">yourbrand</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 28px; font-size: 15px; font-weight: 500"><a href="#features" style="text-decoration: none">Features</a><a href="#how" style="text-decoration: none">How it works</a><a href="#" style="text-decoration: none">Pricing</a><a href="#" style="text-decoration: none">About</a></nav>
+<div style="display: flex; gap: 10px; flex-wrap: wrap"><a class="btn" href="#" style="min-height: 46px; padding: 0 24px; border: 1.5px solid rgba(255,255,255,.7)">Log in</a><a class="btn" href="#" style="min-height: 46px; padding: 0 24px; background: #FFB627; color: #0A2A6B">Get started</a></div>
+</header>
+
+<div style="position: relative; max-width: 1000px; margin: 0 auto; padding: 40px 32px 0; text-align: center">
+<h1 style="margin: 0; font-size: clamp(42px, 5.6vw, 84px); line-height: 1.04; font-weight: 800; letter-spacing: -.035em">Drag from <span style="font-weight: 300">chaos</span> to <span style="color: #FFB627">calm.</span></h1>
+<p style="margin: 18px auto 0; font-size: 19px; line-height: 1.65; max-width: 640px; color: #DDEBFF">Slide the handle to see how approvals look before and after. One link replaces the whole chat thread.</p>
+</div>
+
+<div style="position: relative; max-width: 1040px; margin: 0 auto; padding: 40px 32px 0">
+<div style="position: relative; height: 440px; border-radius: 26px; overflow: hidden; box-shadow: 0 50px 90px rgba(4,16,60,.55); border: 4px solid rgba(255,255,255,.35)">
+
+<div style="position: absolute; inset: 0; background: #F2FAFC; color: #0B1E45; display: flex; align-items: center; justify-content: flex-end; gap: 22px; padding: 30px 40px; box-sizing: border-box">
+<span style="position: absolute; right: 20px; top: 18px; background: #19B5C8; color: #06283D; border-radius: 999px; padding: 5px 14px; font-size: 12px; font-weight: 800; letter-spacing: .1em">AFTER</span>
+<div style="width: 250px; background: #fff; border-radius: 18px; padding: 16px; box-shadow: 0 14px 30px rgba(11,30,69,.12); text-align: left"><div class="ink" style="font-size: 12px">Approval request · Chai &amp; Co.</div><div style="margin-top: 10px; height: 110px; border-radius: 12px; background: linear-gradient(135deg, #FFB627, #FF7A3D)"></div><p style="margin: 10px 0 0; font-size: 13px; line-height: 1.45">Monsoon menu drops Friday.</p><div style="margin-top: 10px; text-align: center; background: #1366D6; color: #fff; border-radius: 10px; padding: 10px; font-weight: 700; font-size: 14px">Approve</div></div>
+<div style="width: 230px; display: flex; flex-direction: column; gap: 10px; text-align: left; font-size: 14px"><div style="background: #fff; border-radius: 12px; padding: 12px 14px; box-shadow: 0 6px 14px rgba(11,30,69,.08)"><strong>Approved · v4 locked</strong><br><span class="ink">Tue 4:12 PM</span></div><div style="background: #fff; border-radius: 12px; padding: 12px 14px; box-shadow: 0 6px 14px rgba(11,30,69,.08)"><strong>Certificate issued</strong><br><span class="ink">AC-2026-0142</span></div><div style="background: #D9F6EA; border-radius: 12px; padding: 12px 14px"><strong>Published on time</strong><br><span style="color: #0B6B4A">Instagram · Facebook</span></div></div>
+</div>
+
+<div style="position: absolute; inset: 0; background: #171B29; clip-path: {{cut}}; display: flex; flex-direction: column; gap: 9px; padding: 54px 40px 24px; box-sizing: border-box; text-align: left">
+<span style="position: absolute; left: 20px; top: 18px; background: #E0524D; color: #fff; border-radius: 999px; padding: 5px 14px; font-size: 12px; font-weight: 800; letter-spacing: .1em">BEFORE</span>
+<div class="out" style="max-width: 46%">Sending Friday's post for approval</div>
+<div class="out" style="max-width: 46%">final_v3_REAL.jpg</div>
+<div class="in" style="max-width: 46%">looks good but change the price to 199</div>
+<div class="out" style="max-width: 46%">updated! final_v4.jpg</div>
+<div class="in" style="max-width: 46%">which one did we approve again?</div>
+<div class="out" style="max-width: 46%">hello? we need to post by 6:30</div>
+<div class="in" style="max-width: 46%; opacity: .6">seen · no reply</div>
+</div>
+
+<div aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: {{pos}}%; width: 4px; margin-left: -2px; background: #fff"><span style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 52px; height: 52px; border-radius: 50%; background: #FFB627; color: #0A2A6B; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; box-shadow: 0 8px 20px rgba(0,0,0,.35); animation: nudge 2s ease-in-out infinite">↔</span></div>
+<input class="rng" type="range" min="0" max="100" value="{{pos}}" onChange="{{slide}}" aria-label="Drag to compare approvals before and after">
+</div>
+<p style="margin: 16px 0 0; text-align: center; font-size: 15px; color: #DDEBFF">Drag anywhere on the picture</p>
+</div>
+
+<div style="position: relative; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; padding: 28px 32px 190px"><a class="btn" href="#" style="background: #fff; color: #0A2A6B; min-height: 58px">Start for free</a><a class="btn" href="#how" style="border: 1.5px solid rgba(255,255,255,.7); min-height: 58px">How it works</a></div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: -1px; height: 130px; background: #F2F8FC; clip-path: polygon(0 100%, 100% 0, 100% 100%)"></div>
+</section>
+
+<div style="max-width: 1240px; margin: 0 auto; padding: 20px 32px 0; display: flex; flex-wrap: wrap; gap: 12px 48px; justify-content: center; align-items: center"><span class="ink" style="font-size: 15px">Publishes to</span><strong style="font-size: 24px; font-weight: 800">Facebook</strong><strong style="font-size: 24px; font-weight: 800">Instagram</strong><strong style="font-size: 24px; font-weight: 800">LinkedIn</strong></div>
+
+<section id="features" style="max-width: 1100px; margin: 0 auto; padding: 96px 32px 80px">
+<p style="margin: 0; text-align: center; font-size: 13px; font-weight: 800; letter-spacing: .22em; color: #1366D6">THE SWAP</p>
+<h2 style="margin: 12px auto 0; text-align: center; font-size: clamp(34px, 4.2vw, 58px); line-height: 1.1; font-weight: 800; letter-spacing: -.03em; max-width: 760px">Six headaches out. <span style="color: #1366D6">Six fixes in.</span></h2>
+<div style="display: flex; flex-direction: column; gap: 14px; margin-top: 52px">
+<div class="fix"><span class="old">Screenshots of drafts in five chats</span><span class="ar" aria-hidden="true">→</span><span class="new">Post Studio: write once, preview every platform</span></div>
+<div class="fix"><span class="old">"Can you log in and check?"</span><span class="ar" aria-hidden="true">→</span><span class="new">Client approval links, no account needed</span></div>
+<div class="fix"><span class="old">"Which version did we approve?"</span><span class="ar" aria-hidden="true">→</span><span class="new">Locked approvals: edits need a new yes</span></div>
+<div class="fix"><span class="old">No record of who said yes</span><span class="ar" aria-hidden="true">→</span><span class="new">Approval certificates anyone can verify</span></div>
+<div class="fix"><span class="old">Chasing the client, again</span><span class="ar" aria-hidden="true">→</span><span class="new">Deadlines and reminder emails</span></div>
+<div class="fix"><span class="old">Finding out days later that a post failed</span><span class="ar" aria-hidden="true">→</span><span class="new">Clear publishing status, with the reason</span></div>
+</div>
+</section>
+
+<section id="how" class="w" style="position: relative; overflow: hidden; color: #fff; background: linear-gradient(135deg, #0A2A6B 0%, #1366D6 55%, #19B5C8 100%)">
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: -1px; height: 110px; background: #F2F8FC; clip-path: polygon(0 0, 100% 0, 0 100%)"></div>
+<span aria-hidden="true" style="position: absolute; right: -60px; bottom: -60px; width: 220px; height: 220px; border-radius: 50%; background: #FFB627"></span>
+<div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 170px 32px 110px">
+<h2 style="margin: 0; text-align: center; font-size: clamp(34px, 4.2vw, 58px); line-height: 1.1; font-weight: 800; letter-spacing: -.03em">Calm, in <span style="color: #FFB627">four steps</span></h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-top: 52px">
+<div class="gl"><div style="font-size: 44px; font-weight: 800">01</div><h3 style="margin: 8px 0 6px; font-size: 20px; font-weight: 700">Set up your brand</h3><p style="margin: 0; font-size: 16px; line-height: 1.6; color: #DDEBFF">Logo, tone, audience, accounts.</p></div>
+<div class="gl"><div style="font-size: 44px; font-weight: 800">02</div><h3 style="margin: 8px 0 6px; font-size: 20px; font-weight: 700">Create the post</h3><p style="margin: 0; font-size: 16px; line-height: 1.6; color: #DDEBFF">Words, photos, hashtags.</p></div>
+<div class="gl"><div style="font-size: 44px; font-weight: 800">03</div><h3 style="margin: 8px 0 6px; font-size: 20px; font-weight: 700">Get the yes</h3><p style="margin: 0; font-size: 16px; line-height: 1.6; color: #DDEBFF">Approved and locked.</p></div>
+<div class="gl"><div style="font-size: 44px; font-weight: 800; color: #FFB627">04</div><h3 style="margin: 8px 0 6px; font-size: 20px; font-weight: 700">Publish</h3><p style="margin: 0; font-size: 16px; line-height: 1.6; color: #DDEBFF">On time, result shown.</p></div>
+</div>
+<div style="text-align: center; margin-top: 72px">
+<h2 style="margin: 0 auto; font-size: clamp(34px, 4.4vw, 60px); line-height: 1.08; font-weight: 800; letter-spacing: -.03em; max-width: 800px">Leave the chaos on the left.</h2>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 28px"><a class="btn" href="#" style="background: #FFB627; color: #0A2A6B; min-height: 58px">Start for free</a><a class="btn" href="#" style="border: 1.5px solid rgba(255,255,255,.7); min-height: 58px">Log in</a></div>
+</div>
+</div>
+</section>
+
+<footer class="w" style="background: #071B4A; color: #fff">
+<div style="max-width: 1240px; margin: 0 auto; padding: 52px 32px 28px; display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between">
+<div style="flex: 1 1 260px"><div style="font-size: 22px; font-weight: 800">yourbrand</div><p style="margin: 8px 0 0; font-size: 15px; line-height: 1.6; max-width: 280px; color: #C9DAF7">Create, approve and publish social posts — with proof.</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 56px; font-size: 15px">
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #FFB627">Product</strong><a href="#">Features</a><a href="#">Pricing</a><a href="#">Security</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #FFB627">Company</strong><a href="#">About</a><a href="#">Contact</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #FFB627">Legal</strong><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Data Deletion</a><a href="#">Cookie Policy</a></div>
+</div>
+</div>
+<p style="max-width: 1240px; margin: 0 auto; padding: 18px 32px 36px; font-size: 14px; color: #C9DAF7">© 2026 [Company name]. All rights reserved.</p>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3450}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const pos = s.pos == null ? 50 : s.pos;
+return {
+pos: pos,
+cut: 'inset(0 ' + (100 - pos) + '% 0 0)',
+slide: (e) => this.setState({ pos: Number(e.target.value) })
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option 31 — City Lights</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;800;900&amp;family=Inter:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B1226}
+a{color:#EEF2FA}a:hover{color:#F4B860}
+.bs{font-family:'Big Shoulders Display',sans-serif;text-transform:uppercase}
+@keyframes flick{0%,100%{opacity:1}45%{opacity:1}50%{opacity:.55}55%{opacity:1}} @keyframes car{from{transform:translateX(-200px)}to{transform:translateX(1700px)}} @keyframes turn{0%,25%{transform:rotateX(0)}33%,58%{transform:rotateX(-120deg)}66%,91%{transform:rotateX(-240deg)}100%{transform:rotateX(-360deg)}} @keyframes star{0%,100%{opacity:.2}50%{opacity:.9}}
+.bld{animation:flick 6s linear infinite}.car{position:absolute;height:3px;border-radius:3px;animation:car linear infinite}
+.prism{position:relative;width:360px;height:96px;transform-style:preserve-3d;animation:turn 10s ease-in-out infinite}
+.pf{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;font-size:40px;border:2px solid #F4B860;backface-visibility:hidden}
+.st{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;animation:star 4s ease-in-out infinite}
+.wrap{perspective:900px}.card{transform-style:preserve-3d;background:#121B35;border:1px solid #24305A;border-radius:18px;padding:30px;transition:transform .5s,border-color .5s,box-shadow .5s}
+.card:hover{transform:rotateX(8deg) rotateY(-10deg);border-color:#F4B860;box-shadow:0 0 34px rgba(244,184,96,.2)}.card:hover .pop{transform:translateZ(40px)}.pop{transition:transform .5s}
+.btn{display:inline-flex;align-items:center;min-height:54px;padding:0 28px;border-radius:10px;text-decoration:none;font-weight:700;font-size:16px;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 0 0 2px #0B1226,0 0 0 4px #F4B860}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="font-family: 'Inter', sans-serif; color: #EEF2FA; background: #0B1226; overflow: hidden">
+
+<section style="position: relative; min-height: 980px; overflow: hidden; background: linear-gradient(180deg, #070C1C 0%, #0F1A3A 60%, #1B2A55 100%)">
+<div aria-hidden="true"><span class="st" style="left: 8%; top: 120px"></span><span class="st" style="left: 18%; top: 60px; animation-delay: -1s"></span><span class="st" style="left: 36%; top: 150px; animation-delay: -2s"></span><span class="st" style="left: 52%; top: 80px; animation-delay: -3s"></span><span class="st" style="left: 66%; top: 40px; animation-delay: -.5s"></span><span class="st" style="left: 84%; top: 130px; animation-delay: -2.5s"></span><span class="st" style="left: 94%; top: 70px; animation-delay: -1.5s"></span></div>
+<div aria-hidden="true" style="position: absolute; right: 9%; top: 70px; width: 90px; height: 90px; border-radius: 50%; background: #EDE6D2; box-shadow: 0 0 60px rgba(237,230,210,.35)"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 46px; display: flex; align-items: flex-end; justify-content: space-around; gap: 4px">
+<div class="bld" style="flex: 0 0 80px; height: 142px; background: repeating-linear-gradient(0deg, #18213B 0 12px, transparent 12px 24px), repeating-linear-gradient(90deg, #18213B 0 10px, rgba(95,209,198,.4) 10px 18px); border-top: 4px solid #18213B"></div>
+<div style="flex: 0 0 60px; height: 222px; background: repeating-linear-gradient(0deg, #141C33 0 12px, transparent 12px 24px), repeating-linear-gradient(90deg, #141C33 0 10px, rgba(244,184,96,.4) 10px 18px); border-top: 4px solid #141C33"></div>
+<div style="flex: 0 0 100px; height: 123px; background: repeating-linear-gradient(0deg, #111830 0 12px, transparent 12px 24px), repeating-linear-gradient(90deg, #111830 0 10px, rgba(244,184,96,.55) 10px 18px); border-top: 4px solid #111830"></div>
+<div class="bld" style="flex: 0 0 60px; height: 130px; background: repeating-linear-gradient(0deg, #18213B 0 12px, transparent 12px 24px), repeating-linear-gradient(90deg, #18213B 0 10px, rgba(244,184,96,.4) 10px 18px); border-top: 4px solid #18213B; animation-delay: -2s"></div>
+<div style="flex: 0 0 70px; height: 130px; background: repeating-linear-gradient(0deg, #111830 0 12px, transparent 12px 24px), repeating-linear-gradient(90deg, #111830 0 10px, rgba(244,184,96,.4) 10px 18px); border-top: 4px solid #111830"></div>
+<div style="flex: 0 0 60px; height: 227px; background: repeating-linear-gradient(0deg, #141C33 0 12px, transparent 12px 24px), repeating-linear-gradient(90deg, #141C33 0 10px, rgba(244,184,96,.55) 10px 18px); border-top: 4px solid #141C33"></div>
+<div class="bld" style="flex: 0 0 110px; height: 240px; background: repeating-linear-gradient(0deg, #111830 0 12px, transparent 12px 24px), repeating-linear-gradient(90deg, #111830 0 10px, rgba(244,184,96,.55) 10px 18px); border-top: 4px solid #111830; animation-delay: -4s"></div>
+<div style="flex: 0 0 100px; height: 193px; background: repeating-linear-gradient(0deg, #141C33 0 12px, transparent 12px 24px), repeating-linear-gradient(90deg, #141C33 0 10px, rgba(244,184,96,.55) 10px 18px); border-top: 4px solid #141C33"></div>
+<div style="flex: 0 0 60px; height: 226px; background: repeating-linear-gradient(0deg, #141C33 0 12px, transparent 12px 24px), repeating-linear-gradient(90deg, #141C33 0 10px, rgba(244,184,96,.4) 10px 18px); border-top: 4px solid #141C33"></div>
+<div class="bld" style="flex: 0 0 90px; height: 141px; background: repeating-linear-gradient(0deg, #111830 0 12px, transparent 12px 24px), repeating-linear-gradient(90deg, #111830 0 10px, rgba(244,184,96,.55) 10px 18px); border-top: 4px solid #111830; animation-delay: -1s"></div>
+<div style="flex: 0 0 80px; height: 226px; background: repeating-linear-gradient(0deg, #111830 0 12px, transparent 12px 24px), repeating-linear-gradient(90deg, #111830 0 10px, rgba(244,184,96,.55) 10px 18px); border-top: 4px solid #111830"></div>
+<div style="flex: 0 0 60px; height: 230px; background: repeating-linear-gradient(0deg, #111830 0 12px, transparent 12px 24px), repeating-linear-gradient(90deg, #111830 0 10px, rgba(95,209,198,.4) 10px 18px); border-top: 4px solid #111830"></div>
+<div class="bld" style="flex: 0 0 70px; height: 188px; background: repeating-linear-gradient(0deg, #141C33 0 12px, transparent 12px 24px), repeating-linear-gradient(90deg, #141C33 0 10px, rgba(95,209,198,.4) 10px 18px); border-top: 4px solid #141C33; animation-delay: -5s"></div>
+<div style="flex: 0 0 60px; height: 227px; background: repeating-linear-gradient(0deg, #141C33 0 12px, transparent 12px 24px), repeating-linear-gradient(90deg, #141C33 0 10px, rgba(95,209,198,.4) 10px 18px); border-top: 4px solid #141C33"></div>
+<div style="flex: 0 0 70px; height: 214px; background: repeating-linear-gradient(0deg, #111830 0 12px, transparent 12px 24px), repeating-linear-gradient(90deg, #111830 0 10px, rgba(95,209,198,.4) 10px 18px); border-top: 4px solid #111830"></div>
+<div class="bld" style="flex: 0 0 90px; height: 176px; background: repeating-linear-gradient(0deg, #18213B 0 12px, transparent 12px 24px), repeating-linear-gradient(90deg, #18213B 0 10px, rgba(95,209,198,.4) 10px 18px); border-top: 4px solid #18213B; animation-delay: -3s"></div>
+</div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 46px; background: #070B18">
+<span class="car" style="top: 12px; width: 120px; background: linear-gradient(90deg, transparent, #F4B860); animation-duration: 5s"></span>
+<span class="car" style="top: 26px; width: 90px; background: linear-gradient(90deg, transparent, #5FD1C6); animation-duration: 7s; animation-delay: -3s"></span>
+<span class="car" style="top: 18px; width: 150px; background: linear-gradient(90deg, transparent, #F4B860); animation-duration: 9s; animation-delay: -6s"></span>
+</div>
+
+<header style="position: relative; max-width: 1240px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="#" class="bs" style="text-decoration: none; font-size: 32px; font-weight: 900; letter-spacing: .04em">yourbrand</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 28px; font-size: 16px; font-weight: 500"><a href="#features" style="text-decoration: none">Features</a><a href="#how" style="text-decoration: none">How it works</a><a href="#" style="text-decoration: none">Pricing</a><a href="#" style="text-decoration: none">About</a></nav>
+<div style="display: flex; gap: 10px; flex-wrap: wrap"><a class="btn" href="#" style="border: 1.5px solid #3A4A7A">Log in</a><a class="btn" href="#" style="background: #F4B860; color: #0B1226">Get started</a></div>
+</header>
+
+<div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 48px 32px 0; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start">
+<div style="flex: 1 1 560px; min-width: 0">
+<p style="margin: 0; font-size: 14px; font-weight: 700; letter-spacing: .24em; color: #5FD1C6">THE CITY NEVER SLEEPS. NEITHER DOES YOUR SCHEDULE.</p>
+<h1 class="bs" style="margin: 16px 0 0; font-size: clamp(64px, 8vw, 124px); line-height: .9; font-weight: 900">Your posts,<br><span style="color: #F4B860">lit up on time.</span></h1>
+<p style="margin: 22px 0 0; font-size: 20px; line-height: 1.6; max-width: 520px; color: #C6CEE2">Create posts, get your client's yes from one link, and publish to Facebook, Instagram and LinkedIn — day or night, with proof.</p>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px"><a class="btn" href="#" style="background: #F4B860; color: #0B1226; min-height: 58px; padding: 0 30px; font-size: 17px">Start for free</a><a class="btn" href="#how" style="border: 1.5px solid #3A4A7A; background: rgba(11,18,38,.5); min-height: 58px; padding: 0 30px; font-size: 17px">See how it works</a></div>
+</div>
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; align-items: center; perspective: 900px; padding-top: 40px">
+<div class="prism" aria-hidden="true">
+<div class="pf bs" style="background: #121B35; transform: translateZ(28px)"><span style="color: #C6CEE2">Draft</span></div>
+<div class="pf bs" style="background: #121B35; transform: rotateX(120deg) translateZ(28px)"><span style="color: #5FD1C6">Approved</span></div>
+<div class="pf bs" style="background: #F4B860; color: #0B1226; transform: rotateX(240deg) translateZ(28px)">Published</div>
+</div>
+<div aria-hidden="true" style="width: 8px; height: 120px; background: #24305A"></div>
+</div>
+</div>
+</section>
+
+<div style="background: #F4B860; color: #0B1226; padding: 18px 32px; display: flex; flex-wrap: wrap; gap: 10px 48px; justify-content: center" class="bs"><span style="font-size: 26px; font-weight: 800">Facebook</span><span style="font-size: 26px; font-weight: 800">Instagram</span><span style="font-size: 26px; font-weight: 800">LinkedIn</span></div>
+
+<section id="features" style="max-width: 1240px; margin: 0 auto; padding: 104px 32px 56px">
+<h2 class="bs" style="margin: 0; font-size: clamp(48px, 6vw, 84px); line-height: .95; font-weight: 900">Built for the <span style="color: #F4B860">night shift.</span></h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 52px">
+<div class="wrap"><div class="card"><h3 class="bs pop" style="margin: 0 0 8px; font-size: 32px; font-weight: 800">Post Studio</h3><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #C6CEE2">Write once, preview every platform, limits as you type.</p></div></div>
+<div class="wrap"><div class="card"><h3 class="bs pop" style="margin: 0 0 8px; font-size: 32px; font-weight: 800">Locked approvals</h3><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #C6CEE2">The approved version is fixed. Edits need a new yes.</p></div></div>
+<div class="wrap"><div class="card"><h3 class="bs pop" style="margin: 0 0 8px; font-size: 32px; font-weight: 800">Client links</h3><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #C6CEE2">Clients approve from a link. No account needed.</p></div></div>
+<div class="wrap"><div class="card"><h3 class="bs pop" style="margin: 0 0 8px; font-size: 32px; font-weight: 800">Certificates</h3><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #C6CEE2">Who approved, what and when — verifiable by anyone.</p></div></div>
+<div class="wrap"><div class="card"><h3 class="bs pop" style="margin: 0 0 8px; font-size: 32px; font-weight: 800">Reminders</h3><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #C6CEE2">Deadlines and email nudges, so approvals never stall.</p></div></div>
+<div class="wrap"><div class="card"><h3 class="bs pop" style="margin: 0 0 8px; font-size: 32px; font-weight: 800">Clear results</h3><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #C6CEE2">Each platform's status, with a reason if one fails.</p></div></div>
+</div>
+</section>
+
+<section id="how" style="max-width: 1240px; margin: 0 auto; padding: 56px 32px 104px">
+<h2 class="bs" style="margin: 0; font-size: clamp(48px, 6vw, 84px); line-height: .95; font-weight: 900">Four stops downtown</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 48px">
+<div style="flex: 1 1 240px; border-left: 3px solid #F4B860; padding: 6px 0 6px 20px"><p class="bs" style="margin: 0; font-size: 18px; color: #F4B860; font-weight: 800">Stop 1</p><h3 style="margin: 8px 0 6px; font-size: 20px; font-weight: 700">Set up your brand</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #C6CEE2">Logo, tone, audience, accounts.</p></div>
+<div style="flex: 1 1 240px; border-left: 3px solid #F4B860; padding: 6px 0 6px 20px"><p class="bs" style="margin: 0; font-size: 18px; color: #F4B860; font-weight: 800">Stop 2</p><h3 style="margin: 8px 0 6px; font-size: 20px; font-weight: 700">Create the post</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #C6CEE2">Words, photos, hashtags.</p></div>
+<div style="flex: 1 1 240px; border-left: 3px solid #5FD1C6; padding: 6px 0 6px 20px"><p class="bs" style="margin: 0; font-size: 18px; color: #5FD1C6; font-weight: 800">Stop 3</p><h3 style="margin: 8px 0 6px; font-size: 20px; font-weight: 700">Get the yes</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #C6CEE2">Approved and locked.</p></div>
+<div style="flex: 1 1 240px; border-left: 3px solid #5FD1C6; padding: 6px 0 6px 20px"><p class="bs" style="margin: 0; font-size: 18px; color: #5FD1C6; font-weight: 800">Stop 4</p><h3 style="margin: 8px 0 6px; font-size: 20px; font-weight: 700">Lights on: published</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #C6CEE2">On time, result shown.</p></div>
+</div>
+</section>
+
+<section style="max-width: 1240px; margin: 0 auto 96px; padding: 0 32px">
+<div style="background: #121B35; border: 1px solid #24305A; border-radius: 28px; padding: 80px 40px; text-align: center">
+<h2 class="bs" style="margin: 0 auto; font-size: clamp(52px, 6.4vw, 96px); line-height: .92; font-weight: 900; max-width: 900px">Go live. <span style="color: #F4B860">Stay approved.</span></h2>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 34px"><a class="btn" href="#" style="background: #F4B860; color: #0B1226; min-height: 58px; padding: 0 30px; font-size: 17px">Start for free</a><a class="btn" href="#" style="border: 1.5px solid #3A4A7A; min-height: 58px; padding: 0 30px; font-size: 17px">Log in</a></div>
+</div>
+</section>
+
+<footer style="border-top: 1px solid #1C2648">
+<div style="max-width: 1240px; margin: 0 auto; padding: 52px 32px 28px; display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between">
+<div style="flex: 1 1 260px"><div class="bs" style="font-size: 28px; font-weight: 900">yourbrand</div><p style="margin: 8px 0 0; font-size: 15px; line-height: 1.6; max-width: 280px; color: #C6CEE2">Create, approve and publish social posts — with proof.</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 56px; font-size: 15px">
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #F4B860">Product</strong><a href="#">Features</a><a href="#">Pricing</a><a href="#">Security</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #F4B860">Company</strong><a href="#">About</a><a href="#">Contact</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #F4B860">Legal</strong><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Data Deletion</a><a href="#">Cookie Policy</a></div>
+</div>
+</div>
+<p style="max-width: 1240px; margin: 0 auto; padding: 18px 32px 36px; font-size: 14px; color: #C6CEE2">© 2026 [Company name]. All rights reserved.</p>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2850}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

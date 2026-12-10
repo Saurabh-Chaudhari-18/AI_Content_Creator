@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option 11 — Bento Board</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800;900&amp;family=Fragment+Mono&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F1EC}
+a{color:#151515}a:hover{color:#5B3FD6}
+.mono{font-family:'Fragment Mono',monospace;font-size:13px}
+.tile{border-radius:28px;padding:28px;box-sizing:border-box}
+@media (max-width: 860px){.tile{grid-column:span 12 !important}}
+.b{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;text-decoration:none;font-weight:700;font-size:16px}
+</style>
+</helmet>
+<div style="font-family: 'Schibsted Grotesk', sans-serif; color: #151515; background: #F3F1EC; overflow: hidden">
+
+<header style="max-width: 1280px; margin: 0 auto; padding: 22px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="#" style="text-decoration: none; font-weight: 900; font-size: 24px; letter-spacing: -.03em">yourbrand<span style="color: #5B3FD6">.</span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 26px; font-size: 16px; font-weight: 500"><a href="#features" style="text-decoration: none">Features</a><a href="#how" style="text-decoration: none">How it works</a><a href="#" style="text-decoration: none">Pricing</a><a href="#" style="text-decoration: none">About</a></nav>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><a href="#" class="b" style="background: #fff">Log in</a><a href="#" class="b" style="background: #151515; color: #fff">Get started</a></div>
+</header>
+
+<section id="features" style="max-width: 1280px; margin: 0 auto; padding: 32px 32px 96px">
+<div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px">
+
+<div class="tile" style="grid-column: span 7; background: #fff; padding: 48px; display: flex; flex-direction: column; justify-content: space-between; min-height: 520px">
+<span class="mono" style="color: #5B3FD6">CREATE → APPROVE → PUBLISH</span>
+<div>
+<h1 style="margin: 0; font-size: clamp(48px, 5.8vw, 88px); line-height: .96; font-weight: 900; letter-spacing: -.045em">Every post,<br>signed off.<br><span style="color: #5B3FD6">Every time.</span></h1>
+<p style="margin: 24px 0 0; font-size: 19px; line-height: 1.55; max-width: 520px; color: #44433F">One board for your posts, your client's yes and your Facebook, Instagram and LinkedIn publishing — with proof of every approval.</p>
+<div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px"><a href="#" class="b" style="background: #5B3FD6; color: #fff; min-height: 56px; padding: 0 28px; font-size: 17px">Start for free</a><a href="#how" class="b" style="background: #F3F1EC; min-height: 56px; padding: 0 28px; font-size: 17px">How it works</a></div>
+</div>
+</div>
+
+<div class="tile" style="grid-column: span 5; background: #D9CCFF; display: flex; flex-direction: column; justify-content: space-between">
+<span class="mono">CLIENT APPROVAL LINK</span>
+<div style="background: #fff; border-radius: 20px; padding: 20px; margin-top: 20px">
+<div style="font-size: 14px; color: #5E5C57">Chai &amp; Co. · Instagram · Fri 6:30 PM</div>
+<div style="margin-top: 12px; height: 150px; border-radius: 14px; background: #FCE38A"></div>
+<p style="margin: 12px 0 0; font-size: 15px; line-height: 1.45">Monsoon menu drops Friday. Masala chai on us for the first 50.</p>
+<div style="display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap"><span style="flex: 1; text-align: center; background: #151515; color: #fff; border-radius: 12px; padding: 12px; font-weight: 700; font-size: 15px">Approve</span><span style="flex: 1; text-align: center; border: 1.5px solid #151515; border-radius: 12px; padding: 12px; font-weight: 700; font-size: 15px">Request changes</span></div>
+</div>
+<h2 style="margin: 18px 0 0; font-size: 24px; font-weight: 800; letter-spacing: -.02em">No login for your client.</h2>
+</div>
+
+<div class="tile" style="grid-column: span 4; background: #FCE38A">
+<span class="mono">CERTIFICATE</span>
+<div style="margin-top: 18px; background: #fff; border-radius: 18px; padding: 18px; border: 1.5px dashed #151515">
+<div style="font-weight: 800; font-size: 18px">Approval certificate</div>
+<div class="mono" style="margin-top: 6px; color: #5E5C57">No. AC-2026-0142</div>
+<div style="margin-top: 12px; font-size: 14px; line-height: 1.5">Approved by the client<br>Tue, 4:12 PM · version locked</div>
+</div>
+<h2 style="margin: 18px 0 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em">Proof anyone can verify.</h2>
+</div>
+
+<div class="tile" style="grid-column: span 4; background: #BFEBD4">
+<span class="mono">PUBLISHING STATUS</span>
+<div style="margin-top: 18px; display: flex; flex-direction: column; gap: 8px">
+<div style="background: #fff; border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; font-size: 15px"><span>Instagram</span><strong style="color: #146B3A">Published</strong></div>
+<div style="background: #fff; border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; font-size: 15px"><span>Facebook</span><strong style="color: #146B3A">Published</strong></div>
+<div style="background: #fff; border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; font-size: 15px"><span>LinkedIn</span><strong style="color: #A3360F">Reconnect account</strong></div>
+</div>
+<h2 style="margin: 18px 0 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em">Nothing fails quietly.</h2>
+</div>
+
+<div class="tile" style="grid-column: span 4; background: #BFDDF7">
+<span class="mono">CALENDAR</span>
+<div style="margin-top: 18px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center; font-size: 13px">
+<span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+<span style="background: #fff; border-radius: 10px; padding: 10px 0">8</span><span style="background: #151515; color: #fff; border-radius: 10px; padding: 10px 0">9</span><span style="background: #fff; border-radius: 10px; padding: 10px 0">10</span><span style="background: #D9CCFF; border-radius: 10px; padding: 10px 0">11</span><span style="background: #FCE38A; border-radius: 10px; padding: 10px 0">12</span><span style="background: #fff; border-radius: 10px; padding: 10px 0">13</span><span style="background: #fff; border-radius: 10px; padding: 10px 0">14</span>
+</div>
+<h2 style="margin: 18px 0 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em">Every brand, one calendar.</h2>
+</div>
+
+<div class="tile" style="grid-column: span 6; background: #151515; color: #fff; display: flex; gap: 24px; align-items: center; flex-wrap: wrap">
+<div style="width: 96px; height: 96px; border-radius: 50%; border: 8px solid #333; border-top-color: #BFEBD4; border-right-color: #BFEBD4; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; flex: none">182</div>
+<div style="flex: 1 1 220px"><span class="mono" style="color: #BDBAB2">POST STUDIO</span><h2 style="margin: 8px 0 6px; font-size: 24px; font-weight: 800; letter-spacing: -.02em">Write once, fit everywhere.</h2><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #CFCCC4">Per-platform preview and live character limits.</p></div>
+</div>
+
+<div class="tile" style="grid-column: span 6; background: #fff; display: flex; gap: 24px; align-items: center; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 6px; flex: none"><span style="background: #F3F1EC; border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 700">Draft</span><span style="background: #FCE38A; border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 700">In review</span><span style="background: #BFEBD4; border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 700">Approved · locked</span></div>
+<div style="flex: 1 1 220px"><span class="mono" style="color: #5B3FD6">LOCKED APPROVALS</span><h2 style="margin: 8px 0 6px; font-size: 24px; font-weight: 800; letter-spacing: -.02em">Edit it, and it asks again.</h2><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #44433F">The approved version is exactly what gets posted.</p></div>
+</div>
+
+</div>
+</section>
+
+<section id="how" style="max-width: 1280px; margin: 0 auto; padding: 0 32px 96px">
+<h2 style="margin: 0; font-size: clamp(36px, 4.4vw, 60px); line-height: 1; font-weight: 900; letter-spacing: -.045em">Four steps. No chasing.</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 40px">
+<div class="tile" style="background: #fff"><span class="mono" style="color: #5B3FD6">01</span><h3 style="margin: 10px 0 6px; font-size: 21px; font-weight: 800">Set up your brand</h3><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #44433F">Logo, tone, audience, accounts.</p></div>
+<div class="tile" style="background: #fff"><span class="mono" style="color: #5B3FD6">02</span><h3 style="margin: 10px 0 6px; font-size: 21px; font-weight: 800">Create the post</h3><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #44433F">Caption, media, hashtags.</p></div>
+<div class="tile" style="background: #fff"><span class="mono" style="color: #5B3FD6">03</span><h3 style="margin: 10px 0 6px; font-size: 21px; font-weight: 800">Get the yes</h3><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #44433F">Team or client approves; it locks.</p></div>
+<div class="tile" style="background: #fff"><span class="mono" style="color: #5B3FD6">04</span><h3 style="margin: 10px 0 6px; font-size: 21px; font-weight: 800">Schedule &amp; publish</h3><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #44433F">On time, with the result shown.</p></div>
+</div>
+</section>
+
+<section style="max-width: 1280px; margin: 0 auto 96px; padding: 0 32px">
+<div class="tile" style="background: #5B3FD6; color: #fff; padding: 72px 48px; display: flex; flex-wrap: wrap; gap: 28px; align-items: center; justify-content: space-between">
+<h2 style="margin: 0; font-size: clamp(40px, 5vw, 72px); line-height: .98; font-weight: 900; letter-spacing: -.045em; max-width: 680px">Put your approvals on one board.</h2>
+<div style="display: flex; gap: 10px; flex-wrap: wrap"><a href="#" class="b" style="background: #fff; min-height: 56px; padding: 0 28px; font-size: 17px">Start for free</a><a href="#" class="b" style="border: 2px solid #fff; color: #fff; min-height: 56px; padding: 0 28px; font-size: 17px">Log in</a></div>
+</div>
+</section>
+
+<footer style="max-width: 1280px; margin: 0 auto; padding: 0 32px 40px">
+<div class="tile" style="background: #fff; display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between; padding: 40px">
+<div style="flex: 1 1 260px"><div style="font-weight: 900; font-size: 22px; letter-spacing: -.03em">yourbrand<span style="color: #5B3FD6">.</span></div><p style="margin: 8px 0 0; font-size: 15px; line-height: 1.6; color: #44433F; max-width: 280px">Create, approve and publish social posts — with proof.</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 56px; font-size: 15px">
+<div style="display: flex; flex-direction: column; gap: 10px"><span class="mono" style="color: #5E5C57">PRODUCT</span><a href="#">Features</a><a href="#">Pricing</a><a href="#">Security</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><span class="mono" style="color: #5E5C57">COMPANY</span><a href="#">About</a><a href="#">Contact</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><span class="mono" style="color: #5E5C57">LEGAL</span><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Data Deletion</a><a href="#">Cookie Policy</a></div>
+</div>
+</div>
+<p class="mono" style="margin: 20px 8px 0; color: #5E5C57">© 2026 [Company name]. All rights reserved.</p>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2350}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option 39 — Forest Fireflies Pro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,600;1,400;1,600&amp;family=Mulish:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B1A19}
+a{color:#EAF0E6}a:hover{color:#F2C14E}
+.al{font-family:'Alegreya',serif}.mut{color:#B9C8C0}.eye{font-size:12px;font-weight:800;letter-spacing:.22em;color:#D9F26B}
+@keyframes slide{to{background-position:-3360px 0,-3360px 100%}} @keyframes fly{0%{transform:translate(0,0);opacity:.15}25%{opacity:1}50%{transform:translate(70px,-60px);opacity:.35}75%{opacity:1}100%{transform:translate(0,0);opacity:.15}} @keyframes fl{0%,100%{transform:translateY(0) rotateY(var(--ry,0deg))}50%{transform:translateY(-16px) rotateY(var(--ry,0deg))}} @keyframes glow{0%,100%{box-shadow:0 0 0 rgba(242,193,78,0);background:#1C3A36}40%,60%{box-shadow:0 0 34px 10px rgba(242,193,78,.55);background:#F2C14E}} @keyframes fog{0%,100%{transform:translateX(-80px)}50%{transform:translateX(80px)}} @keyframes swing{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.pine{position:absolute;left:0;right:0;bottom:0;background-repeat:repeat-x;animation:slide linear infinite}
+.ff{position:absolute;width:6px;height:6px;border-radius:50%;background:#D9F26B;box-shadow:0 0 14px 5px rgba(217,242,107,.6);animation:fly ease-in-out infinite}
+.fl{transform-style:preserve-3d;animation:fl 7s ease-in-out infinite}
+.glass{background:rgba(20,46,43,.72);border:1px solid rgba(234,240,230,.16);border-radius:24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:54px;padding:0 28px;border-radius:999px;text-decoration:none;font-weight:800;font-size:16px;transition:transform .25s,box-shadow .25s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 0 30px rgba(242,193,78,.5)}
+.trail{position:relative}.trail::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed rgba(242,193,78,.45)}
+.tr{position:relative;display:grid;grid-template-columns:1fr 64px 1fr;align-items:center;margin-bottom:28px}
+.dot{justify-self:center;width:18px;height:18px;border-radius:50%;background:#F2C14E;box-shadow:0 0 0 6px rgba(242,193,78,.18),0 0 24px rgba(242,193,78,.7);grid-column:2;grid-row:1}
+.stop{padding:28px;transition:transform .4s,border-color .4s,box-shadow .4s}.stop:hover{transform:translateY(-6px) scale(1.01);border-color:#F2C14E;box-shadow:0 0 50px rgba(242,193,78,.16)}
+.L{grid-column:1;grid-row:1}.R{grid-column:3;grid-row:1}
+.ui{background:rgba(11,26,25,.75);border:1px solid rgba(234,240,230,.12);border-radius:14px;padding:14px;margin-top:16px;font-size:14px}
+.pl{display:inline-block;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800}
+.lamp{width:54px;height:74px;margin:0 auto;border-radius:12px 12px 16px 16px;border:3px solid #3B2A18;animation:glow 8s ease-in-out infinite}
+details{border-bottom:1px solid rgba(234,240,230,.16);padding:22px 4px}summary{cursor:pointer;font-size:18px;font-weight:700}
+@media (max-width:860px){.trail::before{display:none}.tr{grid-template-columns:1fr}.dot{display:none}.L,.R{grid-column:1}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="font-family: 'Mulish', sans-serif; color: #EAF0E6; background: #0B1A19; overflow: hidden">
+
+<section style="position: relative; min-height: 1240px; overflow: hidden; background: radial-gradient(700px 420px at 50% 62%, rgba(242,193,78,.16), transparent 70%), linear-gradient(180deg, #081419 0%, #123434 58%, #1D4640 100%)">
+<div aria-hidden="true" style="position: absolute; left: 50%; top: 110px; width: 420px; height: 420px; margin-left: -210px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #F3EDD8, #D9CFAE 60%, #B9AE8C); opacity: .16"></div>
+<div class="pine" aria-hidden="true" style="height: 420px; opacity: .55; animation-duration: 240s; background-image: conic-gradient(from 160deg at 50% 0, #1E4A44 0 40deg, transparent 40deg), conic-gradient(from 160deg at 50% 0, #1E4A44 0 40deg, transparent 40deg); background-size: 70px 100%, 96px 78%; background-position: 0 0, 0 100%"></div>
+<div aria-hidden="true" style="position: absolute; left: 5%; bottom: 150px; width: 90%; height: 80px; border-radius: 50%; background: rgba(234,240,230,.22); filter: blur(30px); animation: fog 18s ease-in-out infinite"></div>
+<div class="pine" aria-hidden="true" style="height: 280px; animation-duration: 130s; background-image: conic-gradient(from 160deg at 50% 0, #0B1A19 0 40deg, transparent 40deg), conic-gradient(from 160deg at 50% 0, #0B1A19 0 40deg, transparent 40deg); background-size: 70px 100%, 96px 74%; background-position: 0 0, 0 100%"></div>
+<div aria-hidden="true"><span class="ff" style="left: 8%; top: 720px; animation-duration: 7s"></span><span class="ff" style="left: 17%; top: 860px; animation-duration: 9s; animation-delay: -2s"></span><span class="ff" style="left: 28%; top: 640px; animation-duration: 8s; animation-delay: -4s"></span><span class="ff" style="left: 72%; top: 660px; animation-duration: 10s; animation-delay: -1s"></span><span class="ff" style="left: 83%; top: 820px; animation-duration: 7.5s; animation-delay: -3s"></span><span class="ff" style="left: 92%; top: 700px; animation-duration: 9.5s; animation-delay: -5s"></span><span class="ff" style="left: 12%; top: 420px; animation-duration: 11s; animation-delay: -6s"></span><span class="ff" style="left: 88%; top: 380px; animation-duration: 8.5s; animation-delay: -7s"></span><span class="ff" style="left: 50%; top: 1080px; animation-duration: 9s; animation-delay: -2.5s"></span></div>
+
+<header style="position: relative; max-width: 1240px; margin: 0 auto; padding: 22px 32px">
+<div class="glass" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; border-radius: 999px; padding: 10px 12px 10px 26px">
+<a href="#" class="al" style="text-decoration: none; font-size: 28px; font-weight: 600">yourbrand</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 26px; font-size: 15px; font-weight: 500"><a href="#features" style="text-decoration: none">Features</a><a href="#how" style="text-decoration: none">How it works</a><a href="#faq" style="text-decoration: none">FAQ</a><a href="#" style="text-decoration: none">Pricing</a></nav>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><a class="btn" href="#" style="min-height: 46px; border: 1.5px solid rgba(234,240,230,.4)">Log in</a><a class="btn" href="#" style="min-height: 46px; background: #F2C14E; color: #0B1A19">Get started</a></div>
+</div>
+</header>
+
+<div style="position: relative; max-width: 980px; margin: 0 auto; padding: 56px 32px 0; text-align: center">
+<p class="eye" style="margin: 0">QUIET EVENINGS START HERE</p>
+<h1 class="al" style="margin: 16px 0 0; font-size: clamp(56px, 7.2vw, 108px); line-height: .98; font-weight: 400">Approvals that<br><em style="color: #F2C14E; text-shadow: 0 0 40px rgba(242,193,78,.45)">light the way.</em></h1>
+<p class="mut" style="margin: 22px auto 0; font-size: 20px; line-height: 1.65; max-width: 600px">Create posts, let clients approve from a single link, and publish to Facebook, Instagram and LinkedIn — while the day winds down, with proof of every yes.</p>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 30px"><a class="btn" href="#" style="background: #F2C14E; color: #0B1A19; min-height: 58px; padding: 0 32px; font-size: 17px">Start for free<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><a class="btn" href="#how" style="border: 1.5px solid rgba(234,240,230,.4); background: rgba(11,26,25,.5); min-height: 58px; padding: 0 32px; font-size: 17px">See how it works</a></div>
+</div>
+
+<div aria-hidden="true" style="position: relative; max-width: 1040px; margin: 56px auto 0; padding: 0 32px 90px; display: flex; flex-wrap: wrap; gap: 28px; align-items: center; justify-content: center; perspective: 1400px">
+<div class="glass fl" style="--ry: 16deg; width: 260px; padding: 20px; text-align: left">
+<p class="eye" style="margin: 0; font-size: 11px">WHILE YOU WERE OFFLINE</p>
+<div style="display: flex; flex-direction: column; gap: 12px; margin-top: 14px; font-size: 14px"><div style="display: flex; gap: 10px"><span style="width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: #6E8F86; flex: none"></span><span>6:30 PM · reminder sent</span></div><div style="display: flex; gap: 10px"><span style="width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: #F2C14E; flex: none"></span><span>9:10 PM · client approved</span></div><div style="display: flex; gap: 10px"><span style="width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: #D9F26B; flex: none"></span><span>9:10 PM · version locked</span></div></div>
+</div>
+<div class="fl" style="animation-delay: -2s; width: 250px; height: 500px; border-radius: 42px; background: #06100F; padding: 11px; box-sizing: border-box; box-shadow: 0 50px 90px rgba(0,0,0,.6), 0 0 90px rgba(242,193,78,.25)">
+<div style="height: 100%; border-radius: 32px; background: #F3EFE2; color: #142E2B; padding: 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; text-align: left">
+<div style="font-size: 12px; color: #4F625B">Approval request · Chai &amp; Co.</div>
+<div style="flex: 1; border-radius: 16px; background: linear-gradient(180deg, #123434 0 55%, #1D4640 55%); position: relative; overflow: hidden"><span style="position: absolute; left: 50%; top: 22%; width: 54px; height: 54px; margin-left: -27px; border-radius: 50%; background: #F2C14E; box-shadow: 0 0 30px #F2C14E"></span></div>
+<p style="margin: 0; font-size: 13px; line-height: 1.45">Bonfire night this Friday. Bring a blanket, we'll bring the chai.</p>
+<span style="text-align: center; background: #142E2B; color: #F3EFE2; border-radius: 12px; padding: 12px; font-weight: 800; font-size: 14px">Approve</span>
+<span style="text-align: center; border: 1.5px solid #142E2B; border-radius: 12px; padding: 10px; font-weight: 800; font-size: 14px">Request changes</span>
+</div>
+</div>
+<div class="glass fl" style="--ry: -16deg; animation-delay: -4s; width: 260px; padding: 20px; text-align: left; border-color: rgba(242,193,78,.55)">
+<p class="eye" style="margin: 0; font-size: 11px; color: #F2C14E">CERTIFICATE</p>
+<p class="al" style="margin: 10px 0 0; font-size: 26px; line-height: 1.1">Approved by the client</p>
+<p class="mut" style="margin: 8px 0 0; font-size: 13px; line-height: 1.5">No. AC-2026-0142<br>Tue 9:10 PM · version locked</p>
+<span class="pl" style="margin-top: 12px; background: #D9F26B; color: #0B1A19">Verified</span>
+</div>
+</div>
+</section>
+
+<div style="border-bottom: 1px solid rgba(234,240,230,.12); padding: 26px 32px; display: flex; flex-wrap: wrap; gap: 12px 16px; justify-content: center; align-items: center"><span class="eye" style="margin-right: 14px">PUBLISHES TO</span><span class="glass al" style="border-radius: 999px; padding: 8px 22px; font-size: 22px">Facebook</span><span class="glass al" style="border-radius: 999px; padding: 8px 22px; font-size: 22px">Instagram</span><span class="glass al" style="border-radius: 999px; padding: 8px 22px; font-size: 22px">LinkedIn</span></div>
+
+<section id="features" style="max-width: 1140px; margin: 0 auto; padding: 110px 32px 50px">
+<p class="eye" style="margin: 0; text-align: center">THE TRAIL</p>
+<h2 class="al" style="margin: 12px 0 0; text-align: center; font-size: clamp(44px, 5.2vw, 74px); line-height: 1.04; font-weight: 400">Six lights that <em style="color: #F2C14E">guide every post.</em></h2>
+<div class="trail" style="margin-top: 64px">
+<div class="tr"><div class="glass stop L"><h3 class="al" style="margin: 0 0 6px; font-size: 30px; font-weight: 600">Post Studio</h3><p class="mut" style="margin: 0; font-size: 16px; line-height: 1.6">Write once, preview every platform, see limits as you type.</p><div class="ui"><span class="pl" style="background: #F2C14E; color: #0B1A19">Instagram</span> <span class="pl" style="background: #1C3A36">Facebook</span> <span class="pl" style="background: #1C3A36">LinkedIn</span><div class="mut" style="margin-top: 10px">182 / 2,200 characters</div></div></div><span class="dot"></span></div>
+<div class="tr"><span class="dot"></span><div class="glass stop R"><h3 class="al" style="margin: 0 0 6px; font-size: 30px; font-weight: 600">Client approval links</h3><p class="mut" style="margin: 0; font-size: 16px; line-height: 1.6">Clients approve from a link. No account, no app.</p><div class="ui" style="display: flex; gap: 8px"><span style="flex: 1; text-align: center; background: #F2C14E; color: #0B1A19; border-radius: 10px; padding: 10px; font-weight: 800">Approve</span><span style="flex: 1; text-align: center; border: 1px solid rgba(234,240,230,.3); border-radius: 10px; padding: 10px; font-weight: 800">Request changes</span></div></div></div>
+<div class="tr"><div class="glass stop L"><h3 class="al" style="margin: 0 0 6px; font-size: 30px; font-weight: 600">Locked approvals</h3><p class="mut" style="margin: 0; font-size: 16px; line-height: 1.6">The approved version is exactly what gets posted. Edits ask again.</p><div class="ui"><span class="pl" style="background: #1C3A36">Draft</span> → <span class="pl" style="background: #2B544D">In review</span> → <span class="pl" style="background: #F2C14E; color: #0B1A19">Approved · locked</span></div></div><span class="dot"></span></div>
+<div class="tr"><span class="dot"></span><div class="glass stop R"><h3 class="al" style="margin: 0 0 6px; font-size: 30px; font-weight: 600">Certificates</h3><p class="mut" style="margin: 0; font-size: 16px; line-height: 1.6">Who approved, what and when — verifiable by anyone.</p><div class="ui" style="border: 1px dashed #F2C14E"><strong>No. AC-2026-0142</strong><div class="mut" style="margin-top: 4px">Approved by the client · locked</div></div></div></div>
+<div class="tr"><div class="glass stop L"><h3 class="al" style="margin: 0 0 6px; font-size: 30px; font-weight: 600">Deadlines &amp; reminders</h3><p class="mut" style="margin: 0; font-size: 16px; line-height: 1.6">Set a due date. Gentle emails do the chasing for you.</p><div class="ui">Due Thu 5:00 PM <span class="pl" style="margin-left: 8px; background: #D9F26B; color: #0B1A19">Reminder sent</span></div></div><span class="dot"></span></div>
+<div class="tr" style="margin-bottom: 0"><span class="dot"></span><div class="glass stop R"><h3 class="al" style="margin: 0 0 6px; font-size: 30px; font-weight: 600">Clear publishing status</h3><p class="mut" style="margin: 0; font-size: 16px; line-height: 1.6">Each platform's result, with a plain reason if one fails.</p><div class="ui" style="display: flex; justify-content: space-between"><span>Instagram</span><strong style="color: #D9F26B">Published</strong></div><div class="ui" style="display: flex; justify-content: space-between; margin-top: 8px"><span>LinkedIn</span><strong style="color: #F2C14E">Reconnect account</strong></div></div></div>
+</div>
+</section>
+
+<section id="how" style="max-width: 1240px; margin: 0 auto; padding: 70px 32px 110px">
+<div class="glass" style="padding: 64px 40px; text-align: center">
+<p class="eye" style="margin: 0">HOW IT WORKS</p>
+<h2 class="al" style="margin: 12px 0 0; font-size: clamp(44px, 5.2vw, 74px); line-height: 1.04; font-weight: 400">Four lanterns, lit <em style="color: #F2C14E">one by one.</em></h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px; margin-top: 56px">
+<div><div class="lamp" aria-hidden="true"></div><h3 style="margin: 20px 0 6px; font-size: 20px; font-weight: 800">1. Set up your brand</h3><p class="mut" style="margin: 0; font-size: 16px; line-height: 1.55">Logo, tone, audience, accounts.</p></div>
+<div><div class="lamp" aria-hidden="true" style="animation-delay: 2s"></div><h3 style="margin: 20px 0 6px; font-size: 20px; font-weight: 800">2. Create the post</h3><p class="mut" style="margin: 0; font-size: 16px; line-height: 1.55">Words, photos, hashtags.</p></div>
+<div><div class="lamp" aria-hidden="true" style="animation-delay: 4s"></div><h3 style="margin: 20px 0 6px; font-size: 20px; font-weight: 800">3. Get the yes</h3><p class="mut" style="margin: 0; font-size: 16px; line-height: 1.55">Approved, locked, certified.</p></div>
+<div><div class="lamp" aria-hidden="true" style="animation-delay: 6s"></div><h3 style="margin: 20px 0 6px; font-size: 20px; font-weight: 800">4. Published</h3><p class="mut" style="margin: 0; font-size: 16px; line-height: 1.55">On time, result shown.</p></div>
+</div>
+</div>
+</section>
+
+<section id="faq" style="max-width: 860px; margin: 0 auto; padding: 0 32px 110px">
+<h2 class="al" style="margin: 0; text-align: center; font-size: clamp(42px, 5vw, 68px); line-height: 1.04; font-weight: 400">Questions by the <em style="color: #F2C14E">campfire</em></h2>
+<div style="margin-top: 40px; border-top: 1px solid rgba(234,240,230,.16)">
+<details><summary>Which platforms can I publish to?</summary><p class="mut" style="margin: 12px 0 0; font-size: 16px; line-height: 1.6">Facebook, Instagram and LinkedIn.</p></details>
+<details><summary>Does my client need an account?</summary><p class="mut" style="margin: 12px 0 0; font-size: 16px; line-height: 1.6">No. They approve or ask for changes from a secure link.</p></details>
+<details><summary>What if a post fails to publish?</summary><p class="mut" style="margin: 12px 0 0; font-size: 16px; line-height: 1.6">You see it on the post, per platform, with the reason and what to do next.</p></details>
+<details><summary>Can I prove what the client approved?</summary><p class="mut" style="margin: 12px 0 0; font-size: 16px; line-height: 1.6">Yes. Every approval gets a certificate anyone can verify.</p></details>
+</div>
+</section>
+
+<section style="position: relative; overflow: hidden; background: radial-gradient(600px 360px at 50% 40%, rgba(242,193,78,.2), transparent 70%), linear-gradient(180deg, #0B1A19 0%, #123434 100%)">
+<div class="pine" aria-hidden="true" style="height: 220px; animation-duration: 150s; background-image: conic-gradient(from 160deg at 50% 0, #06100F 0 40deg, transparent 40deg), conic-gradient(from 160deg at 50% 0, #06100F 0 40deg, transparent 40deg); background-size: 70px 100%, 96px 74%; background-position: 0 0, 0 100%"></div>
+<div aria-hidden="true"><span class="ff" style="left: 18%; top: 120px; animation-duration: 8s"></span><span class="ff" style="left: 80%; top: 160px; animation-duration: 9s; animation-delay: -3s"></span><span class="ff" style="left: 64%; top: 60px; animation-duration: 7s; animation-delay: -5s"></span><span class="ff" style="left: 34%; top: 300px; animation-duration: 10s; animation-delay: -2s"></span></div>
+<div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 100px 32px 270px; text-align: center">
+<h2 class="al" style="margin: 0 auto; font-size: clamp(46px, 5.8vw, 86px); line-height: 1.02; font-weight: 400; max-width: 900px">Log off early. <em style="color: #F2C14E">We'll keep the light on.</em></h2>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 36px"><a class="btn" href="#" style="background: #F2C14E; color: #0B1A19; min-height: 58px; padding: 0 32px; font-size: 17px">Start for free</a><a class="btn" href="#" style="border: 1.5px solid rgba(234,240,230,.4); background: rgba(11,26,25,.5); min-height: 58px; padding: 0 32px; font-size: 17px">Log in</a></div>
+</div>
+</section>
+
+<footer style="background: #06100F">
+<div style="max-width: 1240px; margin: 0 auto; padding: 48px 32px 28px; display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between">
+<div style="flex: 1 1 260px"><div class="al" style="font-size: 28px; font-weight: 600">yourbrand</div><p class="mut" style="margin: 8px 0 0; font-size: 15px; line-height: 1.6; max-width: 280px">Create, approve and publish social posts — with proof.</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 56px; font-size: 15px">
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #D9F26B">Product</strong><a href="#">Features</a><a href="#">Pricing</a><a href="#">Security</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #D9F26B">Company</strong><a href="#">About</a><a href="#">Contact</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #D9F26B">Legal</strong><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Data Deletion</a><a href="#">Cookie Policy</a></div>
+</div>
+</div>
+<p class="mut" style="max-width: 1240px; margin: 0 auto; padding: 18px 32px 36px; font-size: 14px">© 2026 [Company name]. All rights reserved.</p>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5300}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
