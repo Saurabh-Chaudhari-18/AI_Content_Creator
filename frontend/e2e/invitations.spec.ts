@@ -134,7 +134,7 @@ test("someone with a login signs in on the invitation and lands in the new team"
   await expectJoined(page, `You joined ${name}.`);
   await expect(page.getByRole("heading", { name: /Your Studio/ }).first()).toBeVisible();
   // In the team she joined, not in her own workspace; both are in the menu.
-  const ws = page.getByRole("button", { name: `Workspace: ${name}. Switch workspace` }).locator("visible=true").first();
+  const ws = page.getByRole("button", { name: new RegExp(`${name}.*Switch workspace`) }).locator("visible=true").first();
   await expect(ws).toBeVisible();
   await ws.click();
   await expect(page.getByRole("menuitemradio")).toHaveCount(2);
@@ -191,7 +191,7 @@ for (const lost of ["request", "answer"] as const) {
     await expect(page.getByRole("alert").filter({ hasText: "Can’t reach the server" })).toBeVisible();
     await page.getByRole("button", { name: "Join the team" }).click();
     await expectJoined(page, `You joined ${name}.`);
-    await expect(page.getByRole("button", { name: `Workspace: ${name}. Switch workspace` }).locator("visible=true").first()).toBeVisible();
+    await expect(page.getByRole("button", { name: new RegExp(`${name}.*Switch workspace`) }).locator("visible=true").first()).toBeVisible();
   });
 }
 

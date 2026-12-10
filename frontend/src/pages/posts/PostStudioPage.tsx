@@ -946,7 +946,8 @@ export function PostStudioPage() {
                     )}
                   >
                     <PlatformMark platform={pl} size="sm" />
-                    <span className="hidden sm:inline">{platformName(pl)}</span>
+                    {/* Icon only on a phone, but the tab is still named for screen readers. */}
+                    <span className="sr-only sm:not-sr-only">{platformName(pl)}</span>
                   </button>
                 ))}
               </div>

@@ -59,6 +59,15 @@ const SETTINGS: NavItem = { to: "/settings", label: "Settings", icon: Settings2 
 const PHONE_BAR = [NAV[0]!, NAV[1]!, NAV[2]!, NAV[4]!];
 const PHONE_MORE = [NAV[3]!, NAV[5]!, SETTINGS];
 
+/**
+ * Initials on an avatar or tile, drawn by CSS: decorative, since the button
+ * they sit in is named in full ("Account menu for Asha Rao"). As real text
+ * they would be part of the visible label but missing from that name.
+ */
+function Initials({ text }: { text: string }) {
+  return <span aria-hidden="true" data-initials={text} className="after:content-[attr(data-initials)]" />;
+}
+
 /** Sections the workspace's plan doesn't include are left out of every menu. */
 function usePlanNav(): <T extends { to: string }>(items: T[]) => T[] {
   const templatesOff = useFeatureOff("caption_templates");
@@ -107,7 +116,7 @@ function AccountMenu({ side, wide = false }: { side: "right" | "bottom"; wide?: 
   const role = useMyRole();
   const avatar = (
     <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-xs font-medium text-primary-foreground">
-      {initials(user?.full_name) || "?"}
+      <Initials text={initials(user?.full_name) || "?"} />
     </span>
   );
   return (
@@ -117,13 +126,14 @@ function AccountMenu({ side, wide = false }: { side: "right" | "bottom"; wide?: 
           wide ? "flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-xl px-2 text-left hover:bg-surface-hover" : "rounded-full",
           focusRing,
         )}
-        aria-label={`Account menu for ${user?.full_name ?? "you"}`}
+        aria-label={wide ? undefined : `Account menu for ${user?.full_name ?? "you"}`}
       >
         {avatar}
         {wide && (
           <span className="flex min-w-0 flex-col leading-tight">
             <span className="truncate text-sm font-semibold">{user?.full_name}</span>
             <span className="truncate text-xs text-muted-foreground">{role ? ROLE_LABEL[role] : " "}</span>
+            <span className="sr-only">, account menu</span>
           </span>
         )}
       </DropdownMenuTrigger>
@@ -165,11 +175,12 @@ function AccountMenu({ side, wide = false }: { side: "right" | "bottom"; wide?: 
 function BrandMenu({ side, compact = false, wide = false }: { side: "right" | "bottom"; compact?: boolean; wide?: boolean }) {
   const { brands, brandId, setBrandId } = useWorkspace();
   const current = brands.find((b) => b.id === brandId);
-  const tile = current ? initials(current.name) : <LayoutGrid className="size-[18px]" strokeWidth={1.5} aria-hidden="true" />;
+  const tile = current ? <Initials text={initials(current.name)} /> : <LayoutGrid className="size-[18px]" strokeWidth={1.5} aria-hidden="true" />;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={current ? `Showing ${current.name}. Switch brand` : "Showing all brands. Switch brand"}
+        // The wide button shows "Brand" and the brand's name, so its name comes from that text.
+        aria-label={wide ? undefined : current ? `Showing ${current.name}. Switch brand` : "Showing all brands. Switch brand"}
         style={current && !wide ? brandStyle(current) : undefined}
         className={cn(
           wide
@@ -199,6 +210,7 @@ function BrandMenu({ side, compact = false, wide = false }: { side: "right" | "b
               </span>
               <span className="truncate font-semibold">{current?.name ?? "All brands"}</span>
             </span>
+            <span className="sr-only">. Switch brand</span>
             <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           </>
         ) : (
@@ -291,18 +303,17 @@ function SidebarWorkspace() {
   );
   if (workspaces.length <= 1) {
     return (
-      <Link to="/" aria-label={`${PRODUCT_NAME} home`} className={cn("flex rounded-xl px-1 py-1 no-underline", focusRing)}>
+      <Link to="/" className={cn("flex rounded-xl px-1 py-1 no-underline", focusRing)}>
         {body}
+        <span className="sr-only">, home</span>
       </Link>
     );
   }
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={`Workspace: ${workspace?.name ?? ""}. Switch workspace`}
-        className={cn("flex items-center gap-2 rounded-xl px-1 py-1 hover:bg-surface-hover", focusRing)}
-      >
+      <DropdownMenuTrigger className={cn("flex items-center gap-2 rounded-xl px-1 py-1 hover:bg-surface-hover", focusRing)}>
         {body}
+        <span className="sr-only">. Switch workspace</span>
         <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       </DropdownMenuTrigger>
       <WorkspaceMenuContent side="right" />
