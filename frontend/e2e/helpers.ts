@@ -81,6 +81,11 @@ export function setFeature(workspaceId: string, key: string, state: "on" | "off"
   execFileSync(PYTHON, [path.join(E2E_DIR, "set_feature.py"), workspaceId, key, state], { encoding: "utf-8" });
 }
 
+/** Switch a feature on or off for the whole test platform (the staff kill switch). Put it back after. */
+export function setGlobalFeature(key: string, state: "on" | "off") {
+  execFileSync(PYTHON, [path.join(E2E_DIR, "set_feature.py"), "--global", key, state], { encoding: "utf-8" });
+}
+
 /** The first link in an email that matches a pattern. */
 export function linkIn(text: string, pattern: RegExp): string {
   const found = text.match(pattern);

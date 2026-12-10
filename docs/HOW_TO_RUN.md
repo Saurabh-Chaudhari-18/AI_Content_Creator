@@ -64,6 +64,13 @@ The first output is `SECRET_KEY`, the second is `FERNET_KEY`.
 
 > ⚠️ Never commit `.env` (git already ignores it). Never change `FERNET_KEY` after social accounts are connected — the saved tokens can no longer be read.
 
+**AI writing (optional).** Two ways to turn it on:
+
+- **Real AI:** put a key from console.anthropic.com in `ANTHROPIC_API_KEY`, and set a monthly spend limit on that account.
+- **Practice writer (no key, no cost):** add `AI_PRACTICE_MODE=true`. The buttons work, but the text is obvious placeholder text. Development only: the server refuses to start in production with it on.
+
+Either way, the AI features are switched off for everyone until staff turn them on: Staff console → Feature switches → **AI captions** and **AI tokens per month**. A workspace's plan then decides (Founding: on, unlimited; Pro: 500,000 tokens a month; Free: off). The model is a platform setting (`ai_model`).
+
 ### A3. Install backend packages (in the project's own Python environment)
 
 **Where:** `backend`

@@ -5,12 +5,14 @@ import {
   CalendarClock,
   Check,
   FileCheck,
+  Hash,
   ImagePlus,
   LayoutTemplate,
   Lock,
   PenLine,
   Save,
   ShieldCheck,
+  Sparkles,
   Stamp,
   Trash2,
   TriangleAlert,
@@ -36,19 +38,22 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { api, ApiError, type Post } from "@/lib/api";
+import { REWRITE_LABEL, type AIUse, type RewriteStyle } from "@/lib/ai";
 import { useAuth } from "@/lib/auth";
 import { brandColor, brandStyle } from "@/lib/brandColor";
 import { daysUntil, humanize, PLATFORMS, platformName, toLocalInputValue, type Platform } from "@/lib/format";
-import { keys, useAccounts, useFeatureOff, useMembers, useMyRole, useTemplates, type Template } from "@/lib/queries";
+import { keys, useAccounts, useAiAllowance, useFeatureOff, useMembers, useMyRole, useTemplates, type Template } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { useWorkspace } from "@/lib/workspace";
 
+import { AIHashtagsDialog, AIRewriteDialog, AIWriteDialog } from "./AIDialogs";
 import { ApprovalActions, ApprovalRecord, usePostHistory } from "./ApprovalPanel";
 import { CHAR_LIMIT, HashtagInput, limitState, LimitRing, linkedinMediaNotice, PlatformMark, PlatformPreview, renderPostText } from "./parts";
 import { focusPublishPanel, JobsPanel, PublishPanel } from "./PublishPanel";
@@ -300,8 +305,12 @@ export function PostStudioPage() {
 
   /** Save what's on screen (creating the draft if needed). Resolves to the saved post, or null if it failed. */
   async function persist(opts: Omit<SaveVars, "payload"> = {}): Promise<Post | null> {
-    const payload = toPayload(formRef.current);
-    lastSentRef.current = stableKey(payload);
+    const text = toPayload(formRef.current);
+    lastSentRef.current = stableKey(text);
+    // AI suggestions whose text is in this save: the server marks the post AI-assisted.
+    const aiIds = [...aiIdsRef.current];
+    const payload = aiIds.length ? { ...text, ai_generation_ids: aiIds } : text;
+    const sent = () => aiIds.forEach((x) => aiIdsRef.current.delete(x));
     try {
       if (!postIdRef.current) {
         if (creatingRef.current) {
@@ -310,13 +319,17 @@ export function PostStudioPage() {
           const pending = create.mutateAsync({ ...opts, payload });
           creatingRef.current = pending;
           try {
-            return await pending;
+            const created = await pending;
+            sent();
+            return created;
           } finally {
             creatingRef.current = null;
           }
         }
       }
-      return await save.mutateAsync({ ...opts, payload, postId: postIdRef.current! });
+      const saved = await save.mutateAsync({ ...opts, payload, postId: postIdRef.current! });
+      sent();
+      return saved;
     } catch {
       return null;
     }
@@ -433,6 +446,32 @@ export function PostStudioPage() {
     params.delete("template");
     setParams(params, { replace: true });
   }, [templateParam, fromLink.data, brand, params, setParams]);
+
+  // ── AI writing ───────────────────────────────────────────────────────
+  const aiAllowance = useAiAllowance();
+  // Shown when it can be used, or when this month's allowance is used up (then disabled, with the reason).
+  const aiShown = !!aiAllowance.data && (aiAllowance.data.available || aiAllowance.data.reason === "allowance_used");
+  const aiUsedUp = aiAllowance.data?.reason === "allowance_used";
+  const aiIdsRef = useRef<Set<string>>(new Set());
+  const [aiWriteOpen, setAiWriteOpen] = useState(false);
+  const [rewriteStyle, setRewriteStyle] = useState<RewriteStyle | null>(null);
+  const [aiTagsOpen, setAiTagsOpen] = useState(false);
+  const rewriteStyles: RewriteStyle[] = ["shorter", "friendlier", "more_formal", ...(brand && brand.language !== "en" ? (["brand_language"] as const) : [])];
+
+  function applyAI(u: AIUse) {
+    aiIdsRef.current.add(u.generationId);
+    setForm((f) => ({
+      ...f,
+      caption: u.caption ?? f.caption,
+      hashtags: u.hashtags ? [...new Map([...f.hashtags, ...u.hashtags].map((h) => [h.toLowerCase(), h])).values()].slice(0, 30) : f.hashtags,
+      cta: f.cta || u.cta || "",
+    }));
+    setCaptionError(null);
+    setAiWriteOpen(false);
+    setRewriteStyle(null);
+    setAiTagsOpen(false);
+    toast.success("Added. Read it through and edit it before you send it for approval.");
+  }
 
   function applyTemplate(r: TemplateResult) {
     setForm((f) => ({
@@ -636,6 +675,14 @@ export function PostStudioPage() {
 
         <div className="flex items-center gap-3" role="status">
           {p && <StatusBadge status={status} />}
+          {p?.ai_assisted && (
+            <span
+              title="Text from the AI writer was saved into this post. It shows on the approval certificate."
+              className="inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs font-medium whitespace-nowrap text-secondary-foreground"
+            >
+              <Sparkles className="size-3.5" aria-hidden="true" /> AI-assisted
+            </span>
+          )}
           <SaveState saving={saving} error={autosaveError} dirty={dirty} autosaves={autosaves} saved={!!postIdRef.current} onRetry={() => void persist()} />
         </div>
 
@@ -798,16 +845,41 @@ export function PostStudioPage() {
                           <LayoutTemplate aria-hidden="true" /> Smart Template
                         </Button>
                       )}
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <span tabIndex={0}>
-                            <Button variant="ghost" size="sm" className="pointer-events-none text-muted-foreground" disabled>
-                              <PenLine aria-hidden="true" /> Rewrite with AI
-                            </Button>
-                          </span>
-                        </TooltipTrigger>
-                        <TooltipContent side="bottom">Arrives in Phase 2</TooltipContent>
-                      </Tooltip>
+                      {aiShown && (
+                        <span className="flex items-center gap-1">
+                          {aiUsedUp && <span className="sr-only">This month’s AI writing allowance is used up.</span>}
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-secondary-foreground"
+                            disabled={!editable || aiUsedUp || !brand}
+                            title={aiUsedUp ? "This month’s AI writing allowance is used up" : undefined}
+                            onClick={() => setAiWriteOpen(true)}
+                          >
+                            <Sparkles aria-hidden="true" /> Write with AI
+                          </Button>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-secondary-foreground"
+                                disabled={!editable || aiUsedUp || !brand || !form.caption.trim()}
+                                title={!form.caption.trim() ? "Write or pick a caption first" : undefined}
+                              >
+                                <PenLine aria-hidden="true" /> Rewrite
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              {rewriteStyles.map((st) => (
+                                <DropdownMenuItem key={st} onSelect={() => setRewriteStyle(st)}>
+                                  {REWRITE_LABEL[st]}
+                                </DropdownMenuItem>
+                              ))}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </span>
+                      )}
                     </div>
                     <textarea
                       id="caption"
@@ -884,7 +956,14 @@ export function PostStudioPage() {
             {tab === "all" && (
               <>
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="hashtags">Hashtags</Label>
+                  <div className="flex items-center justify-between gap-2">
+                    <Label htmlFor="hashtags">Hashtags</Label>
+                    {aiShown && editable && (
+                      <Button variant="ghost" size="sm" className="text-secondary-foreground" disabled={aiUsedUp || !brand || !form.caption.trim()} onClick={() => setAiTagsOpen(true)}>
+                        <Hash aria-hidden="true" /> Suggest hashtags
+                      </Button>
+                    )}
+                  </div>
                   <HashtagInput id="hashtags" value={form.hashtags} disabled={!editable} onChange={(h) => setForm({ ...form, hashtags: h })} />
                   <span className="num text-xs text-muted-foreground">{form.hashtags.length} of 30</span>
                 </div>
@@ -989,6 +1068,13 @@ export function PostStudioPage() {
       {p && <ReviewerDialog post={p} brandName={brand?.name ?? "—"} mode="submit" open={submitOpen} onOpenChange={setSubmitOpen} />}
       <TemplateBrowserDialog open={browseOpen} industry={brand?.industry} onClose={() => setBrowseOpen(false)} onPick={(t) => setFilling(t)} />
       <TemplateFillDialog key={filling?.id ?? "none"} template={filling} brand={brand} onClose={() => setFilling(null)} onUse={applyTemplate} />
+      {aiShown && (
+        <>
+          <AIWriteDialog open={aiWriteOpen} brand={brand} onClose={() => setAiWriteOpen(false)} onUse={applyAI} />
+          <AIRewriteDialog style={rewriteStyle} brand={brand} caption={form.caption} hashtags={form.hashtags} cta={form.cta} onClose={() => setRewriteStyle(null)} onUse={applyAI} />
+          <AIHashtagsDialog open={aiTagsOpen} brand={brand} caption={form.caption} current={form.hashtags} onClose={() => setAiTagsOpen(false)} onUse={applyAI} />
+        </>
+      )}
 
       <AlertDialog open={confirmReapproval} onOpenChange={setConfirmReapproval}>
         <AlertDialogContent>

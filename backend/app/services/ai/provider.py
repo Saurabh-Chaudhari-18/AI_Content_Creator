@@ -96,5 +96,10 @@ def get_ai_provider() -> AIProvider | None:
     if not settings.ai_configured:
         return None
     if _provider is None:
-        _provider = AnthropicProvider(settings.ANTHROPIC_API_KEY.strip(), settings.AI_REQUEST_TIMEOUT_SECONDS)
+        if settings.ANTHROPIC_API_KEY.strip():
+            _provider = AnthropicProvider(settings.ANTHROPIC_API_KEY.strip(), settings.AI_REQUEST_TIMEOUT_SECONDS)
+        else:
+            from app.services.ai.practice import PracticeProvider
+
+            _provider = PracticeProvider()
     return _provider

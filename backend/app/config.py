@@ -116,6 +116,10 @@ class Settings(BaseSettings):
     # The model and limits are platform settings, changeable without a deploy.
     ANTHROPIC_API_KEY: str = ""
     AI_REQUEST_TIMEOUT_SECONDS: float = 60.0
+    # Development and browser tests only: a practice writer that returns
+    # obvious placeholder text, with no key, no network and no cost.
+    # Refused in production, like mock social accounts.
+    AI_PRACTICE_MODE: bool = False
 
     # --- Error reporting (Sentry). Empty DSN = off. ---
     SENTRY_DSN: str = ""
@@ -185,6 +189,8 @@ class Settings(BaseSettings):
             if self.EMAIL_BACKEND not in ("smtp", "off"):
                 # "console" would write password-reset links into the logs.
                 raise ValueError("EMAIL_BACKEND must be smtp or off in production.")
+            if self.AI_PRACTICE_MODE:
+                raise ValueError("AI_PRACTICE_MODE must be off in production: customers would get placeholder text.")
         if self.EMAIL_BACKEND not in ("console", "smtp", "off", "memory"):
             raise ValueError("EMAIL_BACKEND must be one of: console, smtp, off, memory.")
         if self.EMAIL_BACKEND == "smtp" and not (self.SMTP_HOST and self.EMAIL_FROM_ADDRESS):
@@ -213,8 +219,9 @@ class Settings(BaseSettings):
 
     @property
     def ai_configured(self) -> bool:
-        """Is an AI provider key set? (Plans and the kill switch can still say no.)"""
-        return bool(self.ANTHROPIC_API_KEY.strip())
+        """Is an AI provider key set, or the practice writer on (never in
+        production)? Plans and the kill switch can still say no."""
+        return bool(self.ANTHROPIC_API_KEY.strip()) or (self.AI_PRACTICE_MODE and not self.is_production)
 
 
 @lru_cache

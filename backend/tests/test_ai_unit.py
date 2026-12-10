@@ -125,3 +125,30 @@ def test_provider_errors_become_a_safe_message():
     assert "try again" in str(caught.value).lower()
     with pytest.raises(AIUnavailable):
         run(provider_with(FakeMessages(error=anthropic.APIConnectionError(request=request))))
+
+
+# ── The practice writer (development and browser tests only) ──────────
+def test_practice_writer_answers_in_the_same_shapes():
+    from app.services.ai.practice import PracticeProvider
+
+    def ask(output, prompt):
+        return asyncio.run(PracticeProvider().generate(model="x", system="s", prompt=prompt, output=output,
+                                                       max_tokens=1, effort="low"))
+
+    written = ask(prompts.CaptionOptions, prompts.write_prompt("Diwali offer on cakes"))
+    assert [o.caption for o in written.data.options][0] == "[Practice option 1] Diwali offer on cakes"
+    assert written.data.options[0].hashtags == ["Diwali", "Offer", "Cakes"]
+    rewritten = ask(prompts.RewriteOptions, prompts.rewrite_prompt("One. Two.", "shorter"))
+    assert rewritten.data.options[0].caption == "[Practice rewrite 1] One."
+    assert ask(prompts.HashtagSuggestion, prompts.hashtags_prompt("Fresh coffee daily")).data.hashtags == \
+        ["Fresh", "Coffee", "Daily"]
+
+
+def test_practice_mode_is_refused_in_production():
+    from pydantic import ValidationError
+
+    from app.config import Settings
+
+    with pytest.raises(ValidationError, match="AI_PRACTICE_MODE"):
+        Settings(ENVIRONMENT="production", AI_PRACTICE_MODE=True, DEBUG=False, COOKIE_SECURE=True,
+                 EMAIL_BACKEND="off", SECRET_KEY="x" * 40)

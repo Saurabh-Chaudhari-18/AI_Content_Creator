@@ -1148,6 +1148,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspace_id}/ai/allowance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ai Allowance
+         * @description Whether AI writing can be used in this workspace now, and how much of
+         *     the month's allowance is used. Any member may ask.
+         */
+        get: operations["ai_allowance_api_v1_workspaces__workspace_id__ai_allowance_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands/{brand_id}/ai/captions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Write Captions
+         * @description Three post options (caption, hashtags, call to action) from a short brief.
+         */
+        post: operations["write_captions_api_v1_brands__brand_id__ai_captions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands/{brand_id}/ai/rewrite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rewrite Caption
+         * @description Three rewrites of a caption: shorter, friendlier, more formal, or in the brand's language.
+         */
+        post: operations["rewrite_caption_api_v1_brands__brand_id__ai_rewrite_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands/{brand_id}/ai/hashtags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Suggest Hashtags
+         * @description Hashtags for a caption (one option holding the list).
+         */
+        post: operations["suggest_hashtags_api_v1_brands__brand_id__ai_hashtags_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces/{workspace_id}/calendar": {
         parameters: {
             query?: never;
@@ -2096,6 +2177,81 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AIAllowance */
+        AIAllowance: {
+            /** Available */
+            available: boolean;
+            /** Reason */
+            reason?: string | null;
+            /** Used Tokens */
+            used_tokens: number;
+            /** Limit Tokens */
+            limit_tokens?: number | null;
+            /**
+             * Resets At
+             * Format: date-time
+             */
+            resets_at: string;
+        };
+        /** AIHashtagsRequest */
+        AIHashtagsRequest: {
+            /** Platforms */
+            platforms?: string[];
+            /** Caption */
+            caption: string;
+        };
+        /** AIOption */
+        AIOption: {
+            /** Caption */
+            caption?: string | null;
+            /**
+             * Hashtags
+             * @default []
+             */
+            hashtags: string[];
+            /** Cta */
+            cta?: string | null;
+            /**
+             * Problems
+             * @default []
+             */
+            problems: string[];
+        };
+        /** AIResponse */
+        AIResponse: {
+            /**
+             * Generation Id
+             * Format: uuid
+             */
+            generation_id: string;
+            /** Model */
+            model: string;
+            /** Options */
+            options: components["schemas"]["AIOption"][];
+        };
+        /** AIRewriteRequest */
+        AIRewriteRequest: {
+            /** Platforms */
+            platforms?: string[];
+            /** Caption */
+            caption: string;
+            /**
+             * Style
+             * @enum {string}
+             */
+            style: "shorter" | "friendlier" | "more_formal" | "brand_language";
+            /** Hashtags */
+            hashtags?: string[];
+            /** Cta */
+            cta?: string | null;
+        };
+        /** AIWriteRequest */
+        AIWriteRequest: {
+            /** Platforms */
+            platforms?: string[];
+            /** Brief */
+            brief: string;
+        };
         /** AccessTokenResponse */
         AccessTokenResponse: {
             /** Access Token */
@@ -3856,6 +4012,8 @@ export interface components {
             cta?: string | null;
             /** Platform Targets */
             platform_targets?: Record<string, never> | null;
+            /** Ai Generation Ids */
+            ai_generation_ids?: string[];
         };
         /** PostListResponse */
         PostListResponse: {
@@ -3952,6 +4110,11 @@ export interface components {
             approval_due_at?: string | null;
             /** Approval Due Tz */
             approval_due_tz?: string | null;
+            /**
+             * Ai Assisted
+             * @default false
+             */
+            ai_assisted: boolean;
         };
         /**
          * PostStatus
@@ -3970,6 +4133,8 @@ export interface components {
             cta?: string | null;
             /** Platform Targets */
             platform_targets?: Record<string, never> | null;
+            /** Ai Generation Ids */
+            ai_generation_ids?: string[] | null;
         };
         /** PublicCertificateResponse */
         PublicCertificateResponse: {
@@ -3996,6 +4161,11 @@ export interface components {
             approver_kind: string;
             /** Fingerprint */
             fingerprint: string;
+            /**
+             * Ai Assisted
+             * @default false
+             */
+            ai_assisted: boolean;
             /** Published */
             published: Record<string, never>[];
         };
@@ -4398,6 +4568,11 @@ export interface components {
             approval_due_at?: string | null;
             /** Approval Due Tz */
             approval_due_tz?: string | null;
+            /**
+             * Ai Assisted
+             * @default false
+             */
+            ai_assisted: boolean;
             approval_link?: components["schemas"]["NewLinkResponse"] | null;
         };
         /** SuggestedReviewer */
@@ -7071,6 +7246,142 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ai_allowance_api_v1_workspaces__workspace_id__ai_allowance_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AIAllowance"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    write_captions_api_v1_brands__brand_id__ai_captions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AIWriteRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AIResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rewrite_caption_api_v1_brands__brand_id__ai_rewrite_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AIRewriteRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AIResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggest_hashtags_api_v1_brands__brand_id__ai_hashtags_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AIHashtagsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AIResponse"];
                 };
             };
             /** @description Validation Error */

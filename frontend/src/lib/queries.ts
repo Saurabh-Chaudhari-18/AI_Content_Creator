@@ -120,6 +120,19 @@ export function useFeatureOff(key: string): boolean {
   return featureEnabled(useFeatures().data, key) === false;
 }
 
+export type AiAllowance = Schemas["AIAllowance"];
+
+/** Can AI writing be used in this workspace now, and how much of the month is left. */
+export function useAiAllowance() {
+  const { workspace } = useWorkspace();
+  return useQuery({
+    queryKey: ["ai-allowance", workspace?.id],
+    queryFn: () => api<AiAllowance>(`/workspaces/${workspace!.id}/ai/allowance`),
+    enabled: !!workspace,
+    staleTime: 60_000,
+  });
+}
+
 /** Smart Templates, as this workspace's plan allows them (not asked for when they are off). */
 export function useTemplates(filters: { industry?: string; category?: string; search?: string } = {}) {
   const { workspace } = useWorkspace();
