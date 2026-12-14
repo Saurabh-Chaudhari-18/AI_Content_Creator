@@ -103,6 +103,23 @@ class Settings(BaseSettings):
 
     # --- Frontend (OAuth callback redirects back here) ---
     FRONTEND_URL: str = "http://localhost:5173"
+    # --- Public website (marketing pages, legal pages). Empty = FRONTEND_URL.
+    # Meta's data-deletion status page lives there (/data-deletion).
+    WEBSITE_URL: str = ""
+    # Date of the Terms/Privacy text people agree to at sign-up; stored on the
+    # user. Change it when the legal pages change materially.
+    TERMS_VERSION: str = "2026-12-09"
+
+    # --- AI captions (docs/post_types_reports_ai_plan.md §4) ---
+    # The provider key is a secret: environment only, never the database.
+    # Empty = AI writing is unavailable on this server, whatever plans say.
+    # The model and limits are platform settings, changeable without a deploy.
+    ANTHROPIC_API_KEY: str = ""
+    AI_REQUEST_TIMEOUT_SECONDS: float = 60.0
+    # Development and browser tests only: a practice writer that returns
+    # obvious placeholder text, with no key, no network and no cost.
+    # Refused in production, like mock social accounts.
+    AI_PRACTICE_MODE: bool = False
 
     # --- Error reporting (Sentry). Empty DSN = off. ---
     SENTRY_DSN: str = ""
@@ -172,6 +189,8 @@ class Settings(BaseSettings):
             if self.EMAIL_BACKEND not in ("smtp", "off"):
                 # "console" would write password-reset links into the logs.
                 raise ValueError("EMAIL_BACKEND must be smtp or off in production.")
+            if self.AI_PRACTICE_MODE:
+                raise ValueError("AI_PRACTICE_MODE must be off in production: customers would get placeholder text.")
         if self.EMAIL_BACKEND not in ("console", "smtp", "off", "memory"):
             raise ValueError("EMAIL_BACKEND must be one of: console, smtp, off, memory.")
         if self.EMAIL_BACKEND == "smtp" and not (self.SMTP_HOST and self.EMAIL_FROM_ADDRESS):
@@ -189,9 +208,20 @@ class Settings(BaseSettings):
         return self.ENVIRONMENT == "production"
 
     @property
+    def website_url(self) -> str:
+        """The public website's address, without a trailing slash."""
+        return (self.WEBSITE_URL or self.FRONTEND_URL).rstrip("/")
+
+    @property
     def email_enabled(self) -> bool:
         """Can this server send email at all? (Plans and people can still say no.)"""
         return self.EMAIL_BACKEND != "off"
+
+    @property
+    def ai_configured(self) -> bool:
+        """Is an AI provider key set, or the practice writer on (never in
+        production)? Plans and the kill switch can still say no."""
+        return bool(self.ANTHROPIC_API_KEY.strip()) or (self.AI_PRACTICE_MODE and not self.is_production)
 
 
 @lru_cache

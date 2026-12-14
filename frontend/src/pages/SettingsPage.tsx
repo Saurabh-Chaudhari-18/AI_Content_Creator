@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router";
 import { toast } from "sonner";
 
-import { InlineLoadError, PageHeader, TileTitle } from "@/components/common";
+import { InlineLoadError, NotInPlan, PageHeader, TileTitle } from "@/components/common";
 import { BentoGrid, Tile } from "@/components/Tile";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,7 +16,7 @@ import { deadlineHourPresets, describeHours, describeMinutes, useDeadlineOptions
 import { api, ApiError, type UsageSummary, type Workspace } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatBytes, formatDate, initials, ROLE_LABEL } from "@/lib/format";
-import { keys, useFeatures, useMembers, useMyRole } from "@/lib/queries";
+import { featureEnabled, keys, useFeatures, useMembers, useMyRole } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { useWorkspace } from "@/lib/workspace";
 
@@ -28,6 +28,12 @@ const PLAN_ITEMS = [
   { key: "instagram_publishing", label: "Posting to Instagram" },
   { key: "linkedin_publishing", label: "Posting to LinkedIn" },
   { key: "scheduling", label: "Scheduling and calendar" },
+  { key: "caption_templates", label: "Smart Templates" },
+  { key: "video_uploads", label: "Videos" },
+  { key: "approval_workflow", label: "Second-person approval" },
+  { key: "client_approval_links", label: "Client approval links" },
+  { key: "approval_reminders", label: "Approval deadlines and reminders" },
+  { key: "email_notifications", label: "Email notifications" },
 ];
 
 const USAGE_LABEL: Record<string, string> = {
@@ -48,6 +54,10 @@ export function SettingsPage() {
   const linkOptions = useLinkOptions();
   const deadlineOptions = useDeadlineOptions();
   const features = useFeatures();
+  // Requiring a second approver, and client links, are plan features (display only: the API decides).
+  const workflowOff = featureEnabled(features.data, "approval_workflow") === false;
+  const linksOff = featureEnabled(features.data, "client_approval_links") === false;
+  const lockedOn = workflowOff && !!workspace?.allow_self_approval;
   const location = useLocation();
   // Arriving from a "See your plan" link or a "joined the team" notice: show that section.
   useEffect(() => {
@@ -120,43 +130,46 @@ export function SettingsPage() {
               On for one-person businesses. Turns off by itself when a second person joins, so someone else always checks. Only
               the owner can change it.
             </span>
+            {lockedOn && <NotInPlan what="Requiring a second person to approve" />}
           </div>
           <Switch
             id="self-approval"
             checked={!!workspace?.allow_self_approval}
-            disabled={!isOwner || updateWorkspace.isPending}
+            disabled={!isOwner || updateWorkspace.isPending || lockedOn}
             onCheckedChange={(v) => updateWorkspace.mutate({ allow_self_approval: v })}
           />
         </div>
 
-        <div className="flex flex-wrap items-start justify-between gap-4 rounded-[12px] bg-muted px-4 py-3.5">
-          <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
-            <Label htmlFor="link-default" className="font-semibold">
-              Client links expire after
-            </Label>
-            <span className="text-[13px] text-muted-foreground">
-              The default when you share a post with a client. Members can choose a shorter time, never a longer one. Owners and managers
-              can change it.
-            </span>
+        {!linksOff && (
+          <div className="flex flex-wrap items-start justify-between gap-4 rounded-[12px] bg-muted px-4 py-3.5">
+            <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
+              <Label htmlFor="link-default" className="font-semibold">
+                Client links expire after
+              </Label>
+              <span className="text-[13px] text-muted-foreground">
+                The default when you share a post with a client. Members can choose a shorter time, never a longer one. Owners and managers
+                can change it.
+              </span>
+            </div>
+            <Select
+              value={String(workspace?.approval_link_default_minutes ?? 0)}
+              disabled={!isAdmin || updateWorkspace.isPending || !linkOptions.data}
+              onValueChange={(v) => updateWorkspace.mutate({ approval_link_default_minutes: Number(v) })}
+            >
+              <SelectTrigger id="link-default" className="w-44">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="0">Platform default</SelectItem>
+                {(linkOptions.data?.presets ?? []).map((m) => (
+                  <SelectItem key={m} value={String(m)}>
+                    {describeMinutes(m)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
-          <Select
-            value={String(workspace?.approval_link_default_minutes ?? 0)}
-            disabled={!isAdmin || updateWorkspace.isPending || !linkOptions.data}
-            onValueChange={(v) => updateWorkspace.mutate({ approval_link_default_minutes: Number(v) })}
-          >
-            <SelectTrigger id="link-default" className="w-44">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="0">Platform default</SelectItem>
-              {(linkOptions.data?.presets ?? []).map((m) => (
-                <SelectItem key={m} value={String(m)}>
-                  {describeMinutes(m)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        )}
 
         {deadlineOptions.data?.enabled && (
           <div className="flex flex-wrap items-start justify-between gap-4 rounded-[12px] bg-muted px-4 py-3.5">

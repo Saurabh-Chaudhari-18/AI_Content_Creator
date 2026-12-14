@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option 32 — Forest Fireflies</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,600;1,400&amp;family=Mulish:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0D201E}
+a{color:#EAF0E6}a:hover{color:#F2C14E}
+.al{font-family:'Alegreya',serif}
+@keyframes pan{from{transform:translateX(0)}to{transform:translateX(-50%)}} @keyframes fly{0%{transform:translate(0,0);opacity:.2}25%{opacity:1}50%{transform:translate(60px,-50px);opacity:.4}75%{opacity:1}100%{transform:translate(0,0);opacity:.2}} @keyframes spinY{from{transform:rotateY(0)}to{transform:rotateY(360deg)}} @keyframes swing{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}} @keyframes fog{0%,100%{transform:translateX(-80px)}50%{transform:translateX(80px)}}
+.layer{position:absolute;left:0;bottom:0;width:200%;animation:pan linear infinite}
+.ff{position:absolute;width:6px;height:6px;border-radius:50%;background:#D9F26B;box-shadow:0 0 12px 4px rgba(217,242,107,.6);animation:fly ease-in-out infinite}
+.swing{transform-origin:50% 0;animation:swing 6s ease-in-out infinite}.lant{position:relative;width:120px;height:160px;transform-style:preserve-3d;animation:spinY 14s linear infinite}
+.pane{position:absolute;inset:0;background:rgba(242,193,78,.28);border:4px solid #3B2A18;box-sizing:border-box}
+.fog{animation:fog 18s ease-in-out infinite}
+.wrap{perspective:900px}.card{transform-style:preserve-3d;background:#142E2B;border:1px solid #24443F;border-radius:22px;padding:30px;transition:transform .5s,border-color .5s,box-shadow .5s}
+.card:hover{transform:rotateX(8deg) rotateY(-10deg);border-color:#F2C14E;box-shadow:0 0 40px rgba(242,193,78,.18)}.card:hover .pop{transform:translateZ(40px)}.pop{transition:transform .5s}
+.btn{display:inline-flex;align-items:center;min-height:54px;padding:0 28px;border-radius:999px;text-decoration:none;font-weight:700;font-size:16px;transition:transform .25s,box-shadow .25s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 0 24px rgba(242,193,78,.45)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="font-family: 'Mulish', sans-serif; color: #EAF0E6; background: #0D201E; overflow: hidden">
+
+<section style="position: relative; min-height: 900px; overflow: hidden; background: linear-gradient(180deg, #0B1B22 0%, #143A3A 60%, #1F4A44 100%)">
+<div aria-hidden="true" style="position: absolute; left: 14%; top: 90px; width: 110px; height: 110px; border-radius: 50%; background: #EDE6CF; box-shadow: 0 0 80px rgba(237,230,207,.3)"></div>
+<svg class="layer" aria-hidden="true" viewBox="0 0 2880 300" preserveAspectRatio="none" style="height: 330px; animation-duration: 160s"><path d="M0 200 L30 80 L60 200 Z M60 200 L90 72 L120 200 Z M120 200 L150 97 L180 200 Z M180 200 L210 60 L240 200 Z M240 200 L270 49 L300 200 Z M300 200 L330 91 L360 200 Z M360 200 L390 99 L420 200 Z M420 200 L450 102 L480 200 Z M480 200 L510 108 L540 200 Z M540 200 L570 59 L600 200 Z M600 200 L630 40 L660 200 Z M660 200 L690 73 L720 200 Z M720 200 L750 103 L780 200 Z M780 200 L810 82 L840 200 Z M840 200 L870 44 L900 200 Z M900 200 L930 42 L960 200 Z M960 200 L990 64 L1020 200 Z M1020 200 L1050 75 L1080 200 Z M1080 200 L1110 88 L1140 200 Z M1140 200 L1170 97 L1200 200 Z M1200 200 L1230 77 L1260 200 Z M1260 200 L1290 83 L1320 200 Z M1320 200 L1350 107 L1380 200 Z M1380 200 L1410 77 L1440 200 Z M1440 200 L1470 80 L1500 200 Z M1500 200 L1530 72 L1560 200 Z M1560 200 L1590 97 L1620 200 Z M1620 200 L1650 60 L1680 200 Z M1680 200 L1710 49 L1740 200 Z M1740 200 L1770 91 L1800 200 Z M1800 200 L1830 99 L1860 200 Z M1860 200 L1890 102 L1920 200 Z M1920 200 L1950 108 L1980 200 Z M1980 200 L2010 59 L2040 200 Z M2040 200 L2070 40 L2100 200 Z M2100 200 L2130 73 L2160 200 Z M2160 200 L2190 103 L2220 200 Z M2220 200 L2250 82 L2280 200 Z M2280 200 L2310 44 L2340 200 Z M2340 200 L2370 42 L2400 200 Z M2400 200 L2430 64 L2460 200 Z M2460 200 L2490 75 L2520 200 Z M2520 200 L2550 88 L2580 200 Z M2580 200 L2610 97 L2640 200 Z M2640 200 L2670 77 L2700 200 Z M2700 200 L2730 83 L2760 200 Z M2760 200 L2790 107 L2820 200 Z M2820 200 L2850 77 L2880 200 Z M0 198 H2880 V300 H0 Z" fill="#1A3B37"></path></svg>
+<div class="fog" aria-hidden="true" style="position: absolute; left: 5%; bottom: 150px; width: 90%; height: 70px; border-radius: 50%; background: rgba(234,240,230,.25); filter: blur(28px)"></div>
+<svg class="layer" aria-hidden="true" viewBox="0 0 2880 300" preserveAspectRatio="none" style="height: 240px; animation-duration: 90s"><path d="M0 260 L24 158 L48 260 Z M48 260 L72 145 L96 260 Z M96 260 L120 123 L144 260 Z M144 260 L168 187 L192 260 Z M192 260 L216 131 L240 260 Z M240 260 L264 159 L288 260 Z M288 260 L312 184 L336 260 Z M336 260 L360 170 L384 260 Z M384 260 L408 176 L432 260 Z M432 260 L456 143 L480 260 Z M480 260 L504 130 L528 260 Z M528 260 L552 159 L576 260 Z M576 260 L600 142 L624 260 Z M624 260 L648 121 L672 260 Z M672 260 L696 177 L720 260 Z M720 260 L744 159 L768 260 Z M768 260 L792 189 L816 260 Z M816 260 L840 163 L864 260 Z M864 260 L888 138 L912 260 Z M912 260 L936 155 L960 260 Z M960 260 L984 167 L1008 260 Z M1008 260 L1032 141 L1056 260 Z M1056 260 L1080 170 L1104 260 Z M1104 260 L1128 181 L1152 260 Z M1152 260 L1176 173 L1200 260 Z M1200 260 L1224 134 L1248 260 Z M1248 260 L1272 174 L1296 260 Z M1296 260 L1320 174 L1344 260 Z M1344 260 L1368 190 L1392 260 Z M1392 260 L1416 190 L1440 260 Z M1440 260 L1464 158 L1488 260 Z M1488 260 L1512 145 L1536 260 Z M1536 260 L1560 123 L1584 260 Z M1584 260 L1608 187 L1632 260 Z M1632 260 L1656 131 L1680 260 Z M1680 260 L1704 159 L1728 260 Z M1728 260 L1752 184 L1776 260 Z M1776 260 L1800 170 L1824 260 Z M1824 260 L1848 176 L1872 260 Z M1872 260 L1896 143 L1920 260 Z M1920 260 L1944 130 L1968 260 Z M1968 260 L1992 159 L2016 260 Z M2016 260 L2040 142 L2064 260 Z M2064 260 L2088 121 L2112 260 Z M2112 260 L2136 177 L2160 260 Z M2160 260 L2184 159 L2208 260 Z M2208 260 L2232 189 L2256 260 Z M2256 260 L2280 163 L2304 260 Z M2304 260 L2328 138 L2352 260 Z M2352 260 L2376 155 L2400 260 Z M2400 260 L2424 167 L2448 260 Z M2448 260 L2472 141 L2496 260 Z M2496 260 L2520 170 L2544 260 Z M2544 260 L2568 181 L2592 260 Z M2592 260 L2616 173 L2640 260 Z M2640 260 L2664 134 L2688 260 Z M2688 260 L2712 174 L2736 260 Z M2736 260 L2760 174 L2784 260 Z M2784 260 L2808 190 L2832 260 Z M2832 260 L2856 190 L2880 260 Z M0 258 H2880 V300 H0 Z" fill="#0D201E"></path></svg>
+<div aria-hidden="true">
+<span class="ff" style="left: 10%; top: 560px; animation-duration: 7s"></span><span class="ff" style="left: 24%; top: 640px; animation-duration: 9s; animation-delay: -2s"></span><span class="ff" style="left: 38%; top: 590px; animation-duration: 8s; animation-delay: -4s"></span><span class="ff" style="left: 55%; top: 680px; animation-duration: 10s; animation-delay: -1s"></span><span class="ff" style="left: 68%; top: 600px; animation-duration: 7.5s; animation-delay: -3s"></span><span class="ff" style="left: 80%; top: 700px; animation-duration: 9.5s; animation-delay: -5s"></span><span class="ff" style="left: 90%; top: 560px; animation-duration: 8.5s; animation-delay: -6s"></span><span class="ff" style="left: 47%; top: 520px; animation-duration: 11s; animation-delay: -7s"></span>
+</div>
+
+<header style="position: relative; max-width: 1240px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="#" class="al" style="text-decoration: none; font-size: 30px; font-weight: 600">yourbrand</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 28px; font-size: 16px; font-weight: 500"><a href="#features" style="text-decoration: none">Features</a><a href="#how" style="text-decoration: none">How it works</a><a href="#" style="text-decoration: none">Pricing</a><a href="#" style="text-decoration: none">About</a></nav>
+<div style="display: flex; gap: 10px; flex-wrap: wrap"><a class="btn" href="#" style="border: 1.5px solid rgba(234,240,230,.5)">Log in</a><a class="btn" href="#" style="background: #F2C14E; color: #0D201E">Get started</a></div>
+</header>
+
+<div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 56px 32px 0; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start">
+<div style="flex: 1 1 560px; min-width: 0">
+<p style="margin: 0; font-size: 14px; font-weight: 700; letter-spacing: .24em; color: #D9F26B">QUIET EVENINGS START HERE</p>
+<h1 class="al" style="margin: 18px 0 0; font-size: clamp(56px, 7vw, 104px); line-height: 1; font-weight: 400">Approvals that<br><em style="color: #F2C14E">light the way.</em></h1>
+<p style="margin: 24px 0 0; font-size: 20px; line-height: 1.65; max-width: 520px; color: #CFDAD3">Create posts, let clients approve from a single link, and publish to Facebook, Instagram and LinkedIn — while the day winds down, with proof of every yes.</p>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px"><a class="btn" href="#" style="background: #F2C14E; color: #0D201E; min-height: 58px; padding: 0 32px; font-size: 17px">Start for free</a><a class="btn" href="#how" style="background: rgba(13,32,30,.5); border: 1.5px solid rgba(234,240,230,.5); min-height: 58px; padding: 0 32px; font-size: 17px">See how it works</a></div>
+</div>
+<div style="flex: 1 1 360px; min-width: 0; display: flex; justify-content: center; perspective: 900px">
+<div class="swing" aria-hidden="true" style="display: flex; flex-direction: column; align-items: center">
+<div style="width: 2px; height: 90px; background: #6E7F72"></div>
+<div style="width: 60px; height: 16px; background: #3B2A18; border-radius: 8px 8px 0 0"></div>
+<div style="position: relative; display: flex; align-items: center; justify-content: center">
+<div aria-hidden="true" style="position: absolute; width: 60px; height: 60px; border-radius: 50%; background: #FFE29A; box-shadow: 0 0 60px 30px rgba(242,193,78,.55)"></div>
+<div class="lant">
+<div class="pane" style="transform: translateZ(60px)"></div><div class="pane" style="transform: rotateY(90deg) translateZ(60px)"></div><div class="pane" style="transform: rotateY(180deg) translateZ(60px)"></div><div class="pane" style="transform: rotateY(270deg) translateZ(60px)"></div>
+</div>
+</div>
+<div style="width: 140px; height: 14px; background: #3B2A18; border-radius: 0 0 8px 8px"></div>
+<div style="margin-top: 22px; background: rgba(13,32,30,.6); border: 1px solid rgba(242,193,78,.5); border-radius: 14px; padding: 10px 16px; font-size: 14px; color: #EAF0E6">Approved · Fri 6:30 PM</div>
+</div>
+</div>
+</div>
+</section>
+
+<div style="border-bottom: 1px solid #1F3A36; padding: 24px 32px; display: flex; flex-wrap: wrap; gap: 12px 52px; justify-content: center; align-items: center"><span style="font-size: 13px; letter-spacing: .24em; color: #D9F26B">PUBLISHES TO</span><span class="al" style="font-size: 28px">Facebook</span><span class="al" style="font-size: 28px">Instagram</span><span class="al" style="font-size: 28px">LinkedIn</span></div>
+
+<section id="features" style="max-width: 1240px; margin: 0 auto; padding: 104px 32px 56px">
+<h2 class="al" style="margin: 0; text-align: center; font-size: clamp(42px, 5vw, 70px); line-height: 1.06; font-weight: 400">Little lights that <em style="color: #F2C14E">guide every post.</em></h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 56px">
+<div class="wrap"><div class="card"><span class="pop" aria-hidden="true" style="display: block; width: 12px; height: 12px; border-radius: 50%; background: #D9F26B; box-shadow: 0 0 14px 4px rgba(217,242,107,.6)"></span><h3 class="al pop" style="margin: 16px 0 8px; font-size: 28px; font-weight: 600">Post Studio</h3><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #B9C8C0">Write once, preview every platform, limits as you type.</p></div></div>
+<div class="wrap"><div class="card"><span class="pop" aria-hidden="true" style="display: block; width: 12px; height: 12px; border-radius: 50%; background: #F2C14E; box-shadow: 0 0 14px 4px rgba(242,193,78,.6)"></span><h3 class="al pop" style="margin: 16px 0 8px; font-size: 28px; font-weight: 600">Locked approvals</h3><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #B9C8C0">The approved version is fixed. Edits need a new yes.</p></div></div>
+<div class="wrap"><div class="card"><span class="pop" aria-hidden="true" style="display: block; width: 12px; height: 12px; border-radius: 50%; background: #D9F26B; box-shadow: 0 0 14px 4px rgba(217,242,107,.6)"></span><h3 class="al pop" style="margin: 16px 0 8px; font-size: 28px; font-weight: 600">Client links</h3><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #B9C8C0">Clients approve from a link. No account needed.</p></div></div>
+<div class="wrap"><div class="card"><span class="pop" aria-hidden="true" style="display: block; width: 12px; height: 12px; border-radius: 50%; background: #F2C14E; box-shadow: 0 0 14px 4px rgba(242,193,78,.6)"></span><h3 class="al pop" style="margin: 16px 0 8px; font-size: 28px; font-weight: 600">Certificates</h3><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #B9C8C0">Who approved, what and when — verifiable by anyone.</p></div></div>
+<div class="wrap"><div class="card"><span class="pop" aria-hidden="true" style="display: block; width: 12px; height: 12px; border-radius: 50%; background: #D9F26B; box-shadow: 0 0 14px 4px rgba(217,242,107,.6)"></span><h3 class="al pop" style="margin: 16px 0 8px; font-size: 28px; font-weight: 600">Reminders</h3><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #B9C8C0">Deadlines and gentle emails, so approvals never stall.</p></div></div>
+<div class="wrap"><div class="card"><span class="pop" aria-hidden="true" style="display: block; width: 12px; height: 12px; border-radius: 50%; background: #F2C14E; box-shadow: 0 0 14px 4px rgba(242,193,78,.6)"></span><h3 class="al pop" style="margin: 16px 0 8px; font-size: 28px; font-weight: 600">Clear results</h3><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #B9C8C0">Each platform's status, with a reason if one fails.</p></div></div>
+</div>
+</section>
+
+<section id="how" style="max-width: 1240px; margin: 0 auto; padding: 56px 32px 104px">
+<h2 class="al" style="margin: 0; text-align: center; font-size: clamp(42px, 5vw, 70px); line-height: 1.06; font-weight: 400">A four-step trail</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 52px">
+<div class="card" style="flex: 1 1 240px"><p class="al" style="margin: 0; font-size: 36px; color: #F2C14E">1</p><h3 style="margin: 8px 0 6px; font-size: 19px; font-weight: 700">Set up your brand</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #B9C8C0">Logo, tone, audience, accounts.</p></div>
+<div class="card" style="flex: 1 1 240px"><p class="al" style="margin: 0; font-size: 36px; color: #F2C14E">2</p><h3 style="margin: 8px 0 6px; font-size: 19px; font-weight: 700">Create the post</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #B9C8C0">Words, photos, hashtags.</p></div>
+<div class="card" style="flex: 1 1 240px"><p class="al" style="margin: 0; font-size: 36px; color: #F2C14E">3</p><h3 style="margin: 8px 0 6px; font-size: 19px; font-weight: 700">Get the yes</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #B9C8C0">Approved and locked.</p></div>
+<div class="card" style="flex: 1 1 240px"><p class="al" style="margin: 0; font-size: 36px; color: #F2C14E">4</p><h3 style="margin: 8px 0 6px; font-size: 19px; font-weight: 700">Published</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #B9C8C0">On time, result shown.</p></div>
+</div>
+</section>
+
+<section style="max-width: 1240px; margin: 0 auto 96px; padding: 0 32px">
+<div style="background: #142E2B; border: 1px solid rgba(242,193,78,.4); border-radius: 36px; padding: 80px 40px; text-align: center">
+<h2 class="al" style="margin: 0 auto; font-size: clamp(42px, 5.4vw, 80px); line-height: 1.04; font-weight: 400; max-width: 880px">Log off early. <em style="color: #F2C14E">We'll keep the light on.</em></h2>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 34px"><a class="btn" href="#" style="background: #F2C14E; color: #0D201E; min-height: 58px; padding: 0 32px; font-size: 17px">Start for free</a><a class="btn" href="#" style="border: 1.5px solid rgba(234,240,230,.5); min-height: 58px; padding: 0 32px; font-size: 17px">Log in</a></div>
+</div>
+</section>
+
+<footer style="border-top: 1px solid #1F3A36">
+<div style="max-width: 1240px; margin: 0 auto; padding: 52px 32px 28px; display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between">
+<div style="flex: 1 1 260px"><div class="al" style="font-size: 28px; font-weight: 600">yourbrand</div><p style="margin: 8px 0 0; font-size: 15px; line-height: 1.6; max-width: 280px; color: #B9C8C0">Create, approve and publish social posts — with proof.</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 56px; font-size: 15px">
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #D9F26B">Product</strong><a href="#">Features</a><a href="#">Pricing</a><a href="#">Security</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #D9F26B">Company</strong><a href="#">About</a><a href="#">Contact</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #D9F26B">Legal</strong><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Data Deletion</a><a href="#">Cookie Policy</a></div>
+</div>
+</div>
+<p style="max-width: 1240px; margin: 0 auto; padding: 18px 32px 36px; font-size: 14px; color: #B9C8C0">© 2026 [Company name]. All rights reserved.</p>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2950}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

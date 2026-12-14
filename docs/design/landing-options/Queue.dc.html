@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option 49 — Clear the Queue</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F6FF}
+a{color:#15104A}a:hover{color:#4A2BE0}
+.w a{color:#fff}.w a:hover{color:#49E6FF}
+.ink{color:#4C4A82}
+@keyframes fl{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-16px) rotate(var(--r,0deg))}} @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(73,230,255,.7)}100%{box-shadow:0 0 0 20px rgba(73,230,255,0)}}
+.fl{animation:fl 7s ease-in-out infinite}
+button{font-family:inherit;cursor:pointer;border:0}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:54px;padding:0 30px;border-radius:999px;text-decoration:none;font-weight:800;font-size:16px;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(13,8,60,.35)}
+.pc{position:absolute;inset:0;background:#fff;color:#15104A;border-radius:26px;padding:18px;box-sizing:border-box;box-shadow:0 30px 60px rgba(13,8,60,.45);transition:transform .55s cubic-bezier(.3,1,.4,1),opacity .45s;text-align:left;display:flex;flex-direction:column;gap:12px}
+.act{flex:1;min-height:60px;border-radius:18px;font-size:18px;font-weight:800;transition:transform .15s}.act:hover{transform:translateY(-3px) scale(1.03)}.act:active{transform:scale(.95)}
+.dt{width:18px;height:18px;border-radius:50%;transition:background .4s,transform .4s}
+.card{background:#fff;border-radius:22px;padding:28px;box-shadow:0 10px 30px rgba(74,43,224,.08);transition:transform .35s,box-shadow .35s}.card:hover{transform:translateY(-10px) rotate(-1deg);box-shadow:0 30px 60px rgba(74,43,224,.18)}
+.gl{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:22px;padding:28px;transition:transform .35s,background .35s}.gl:hover{transform:translateY(-8px);background:rgba(255,255,255,.18)}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.flipc{perspective:1000px;height:220px;background:transparent;padding:0}
+.fin{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.2,.4,1)}
+.ff,.fb{position:absolute;inset:0;border-radius:24px;backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;padding:26px;box-sizing:border-box}
+.ff{align-items:center;color:#fff;box-shadow:0 14px 34px rgba(74,43,224,.25)}.fb{background:#fff;color:#15104A;text-align:left;transform:rotateY(180deg);box-shadow:0 14px 34px rgba(74,43,224,.16)}
+.flipc:hover .ff{box-shadow:0 22px 44px rgba(74,43,224,.4)}
+.oc{min-height:60px;padding:0 26px;border-radius:18px;background:#fff;color:#15104A;font-size:18px;font-weight:800;transition:opacity .4s,transform .15s}.oc:hover{transform:translateY(-3px)}
+.slot{border-radius:20px;padding:22px;border:1px dashed rgba(255,255,255,.5);min-height:110px;transition:background .4s,color .4s}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="font-family: 'Urbanist', sans-serif; color: #15104A; background: #F5F6FF; overflow: hidden">
+
+<section class="w" style="position: relative; overflow: hidden; color: #fff; background: radial-gradient(700px 480px at 76% 50%, rgba(110,150,255,.55), transparent 70%), linear-gradient(135deg, #1A0B5C 0%, #4A2BE0 55%, #2A7BFF 100%)">
+<div aria-hidden="true" style="position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.12) 1px, transparent 1.5px); background-size: 26px 26px"></div>
+<span class="fl" aria-hidden="true" style="position: absolute; left: 5%; top: 650px; width: 24px; height: 24px; border-radius: 50%; border: 5px solid #FFD84D"></span>
+<span class="fl" aria-hidden="true" style="position: absolute; left: 45%; top: 150px; width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-bottom: 20px solid #49E6FF; --r: 18deg; animation-delay: -3s"></span>
+
+<header style="position: relative; max-width: 1240px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="#" style="text-decoration: none; font-size: 26px; font-weight: 900">yourbrand</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 28px; font-size: 16px; font-weight: 600"><a href="#features" style="text-decoration: none">Features</a><a href="#how" style="text-decoration: none">How it works</a><a href="#" style="text-decoration: none">Pricing</a><a href="#" style="text-decoration: none">About</a></nav>
+<div style="display: flex; gap: 10px; flex-wrap: wrap"><a class="btn" href="#" style="min-height: 46px; padding: 0 24px; border: 1.5px solid rgba(255,255,255,.6)">Log in</a><a class="btn" href="#" style="min-height: 46px; padding: 0 24px; background: #49E6FF; color: #1A0B5C">Get started</a></div>
+</header>
+
+<div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 36px 32px 170px; display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
+<div style="flex: 1 1 500px; min-width: 0">
+<span style="display: inline-flex; align-items: center; gap: 10px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); border-radius: 999px; padding: 7px 16px 7px 8px; font-size: 15px; font-weight: 600"><span style="background: #FFD84D; color: #1A0B5C; border-radius: 999px; padding: 3px 10px; font-weight: 800">MINI GAME</span>3 posts are waiting for you</span>
+<h1 style="margin: 22px 0 0; font-size: clamp(46px, 5.8vw, 88px); line-height: 1; font-weight: 900; letter-spacing: -.03em">Clear the <span style="color: #49E6FF">approval queue.</span></h1>
+<p style="margin: 20px 0 0; font-size: 20px; line-height: 1.6; max-width: 500px; color: #DDD9FF">You're the client. Approve each post or send it back. This is how fast approvals feel when they take one tap.</p>
+<div style="display: flex; align-items: center; gap: 12px; margin-top: 28px"><span class="dt" style="background: {{k1}}"></span><span class="dt" style="background: {{k2}}"></span><span class="dt" style="background: {{k3}}"></span><span style="font-size: 17px; font-weight: 700; margin-left: 6px">{{line}}</span></div>
+<div style="display: {{ctaDisp}}; gap: 12px; flex-wrap: wrap; margin-top: 26px"><a class="btn" href="#" style="background: #FFD84D; color: #1A0B5C; min-height: 58px">Start for free</a><button class="btn" onClick="{{reset}}" style="background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.6)">Play again</button></div>
+</div>
+
+<div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 26px">
+<div style="position: relative; width: 340px; height: 400px">
+<div style="position: absolute; inset: 0; border-radius: 26px; border: 2px dashed rgba(255,255,255,.5); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; box-sizing: border-box; opacity: {{resOp}}; transition: opacity .6s .3s"><span style="font-size: 64px; font-weight: 900; color: #49E6FF; line-height: 1">3 taps.</span><span style="font-size: 26px; font-weight: 800; margin-top: 8px">Queue cleared.</span><span style="font-size: 16px; line-height: 1.5; margin-top: 12px; color: #DDD9FF">Every approved post is now locked, certified and scheduled.</span></div>
+<div class="pc" style="z-index: 1; transform: {{c3T}}; opacity: {{c3O}}"><div class="ink" style="font-size: 13px; font-weight: 600">FitLab · LinkedIn · Mon 9:00 AM</div><div style="flex: 1; border-radius: 16px; background: linear-gradient(135deg, #12B886, #0B7A8C)"></div><p style="margin: 0; font-size: 16px; line-height: 1.45">We're hiring two trainers. Know someone great? Send them our way.</p></div>
+<div class="pc" style="z-index: 2; transform: {{c2T}}; opacity: {{c2O}}"><div class="ink" style="font-size: 13px; font-weight: 600">Spice Route · Facebook · Sat 10:00 AM</div><div style="flex: 1; border-radius: 16px; background: linear-gradient(135deg, #7C5CFF, #3FA0FF)"></div><p style="margin: 0; font-size: 16px; line-height: 1.45">Weekend thali offer: buy one, share one. Saturday and Sunday only.</p></div>
+<div class="pc" style="z-index: 3; transform: {{c1T}}; opacity: {{c1O}}"><div class="ink" style="font-size: 13px; font-weight: 600">Chai &amp; Co. · Instagram · Fri 6:30 PM</div><div style="flex: 1; border-radius: 16px; background: linear-gradient(135deg, #FFB347, #FF7A3D)"></div><p style="margin: 0; font-size: 16px; line-height: 1.45">Monsoon menu drops Friday. Masala chai on us for the first 50.</p></div>
+</div>
+<div style="display: {{btnDisp}}; gap: 12px; width: 340px"><button class="act" onClick="{{sendBack}}" style="background: #fff; color: #15104A">Send back</button><button class="act" onClick="{{approve}}" style="background: #49E6FF; color: #1A0B5C; animation: pulse 1.8s infinite">Approve</button></div>
+</div>
+</div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: -1px; height: 130px; background: #F5F6FF; clip-path: polygon(0 100%, 100% 0, 100% 100%)"></div>
+</section>
+
+<div style="max-width: 1240px; margin: 0 auto; padding: 20px 32px 0; display: flex; flex-wrap: wrap; gap: 12px 48px; justify-content: center; align-items: center"><span class="ink" style="font-size: 16px; font-weight: 600">Publishes to</span><strong style="font-size: 26px; font-weight: 900">Facebook</strong><strong style="font-size: 26px; font-weight: 900">Instagram</strong><strong style="font-size: 26px; font-weight: 900">LinkedIn</strong></div>
+
+<section id="features" style="max-width: 1240px; margin: 0 auto; padding: 96px 32px 90px">
+<p style="margin: 0; text-align: center; font-size: 14px; font-weight: 800; letter-spacing: .22em; color: #4A2BE0">ROUND TWO · MYSTERY CARDS</p>
+<h2 style="margin: 12px auto 0; text-align: center; font-size: clamp(36px, 4.6vw, 64px); line-height: 1.06; font-weight: 900; letter-spacing: -.03em; max-width: 820px">Six cards. <span style="color: #4A2BE0">Flip them all.</span></h2>
+<p class="ink" style="margin: 16px 0 0; text-align: center; font-size: 19px; font-weight: 700">{{flLine}}</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 48px">
+<sc-for list="{{ cards }}" as="c" hint-placeholder-count="6"><button class="flipc" onClick="{{ c.flip }}" aria-label="{{c.t}}"><span class="fin" style="transform: {{c.rot}}"><span class="ff" style="background: {{c.bg}}"><span style="font-size: 84px; font-weight: 900; line-height: 1">?</span><span style="font-size: 14px; font-weight: 800; letter-spacing: .16em; margin-top: 6px">CARD {{c.n}} · TAP TO FLIP</span></span><span class="fb"><span style="font-size: 23px; font-weight: 800">{{c.t}}</span><span class="ink" style="font-size: 17px; line-height: 1.55; margin-top: 10px">{{c.d}}</span></span></span></button></sc-for>
+</div>
+</section>
+
+<section id="how" class="w" style="position: relative; overflow: hidden; color: #fff; background: linear-gradient(135deg, #1A0B5C 0%, #4A2BE0 55%, #2A7BFF 100%)">
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: -1px; height: 110px; background: #F5F6FF; clip-path: polygon(0 0, 100% 0, 0 100%)"></div>
+<span aria-hidden="true" style="position: absolute; right: -60px; bottom: -60px; width: 220px; height: 220px; border-radius: 50%; background: #49E6FF"></span>
+<div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 170px 32px 110px; text-align: center">
+<p style="margin: 0; font-size: 14px; font-weight: 800; letter-spacing: .22em; color: #FFD84D">ROUND THREE · PUT IT IN ORDER</p>
+<h2 style="margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 64px); line-height: 1.06; font-weight: 900; letter-spacing: -.03em">How does a post go live? <span style="color: #49E6FF">You tell us.</span></h2>
+<p style="margin: 16px 0 0; font-size: 20px; font-weight: 700; color: #FFD84D; min-height: 30px">{{odLine}}</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 36px; text-align: left">
+<sc-for list="{{ slots }}" as="sl" hint-placeholder-count="4"><div class="slot" style="background: {{sl.bg}}; color: {{sl.fg}}"><div style="font-size: 15px; font-weight: 800; letter-spacing: .14em; opacity: .75">STEP {{sl.n}}</div><div style="font-size: 24px; font-weight: 900; margin-top: 8px">{{sl.t}}</div></div></sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 30px">
+<sc-for list="{{ chips }}" as="ch" hint-placeholder-count="4"><button class="oc" onClick="{{ ch.pick }}" style="opacity: {{ch.op}}; pointer-events: {{ch.pe}}; animation: {{ch.anim}}">{{ch.t}}</button></sc-for>
+<button onClick="{{odReset}}" style="min-height: 60px; padding: 0 22px; border-radius: 18px; background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.6); font-size: 16px; font-weight: 800">Shuffle again</button>
+</div>
+<div style="margin-top: 84px"><h2 style="margin: 0 auto; font-size: clamp(36px, 4.6vw, 64px); line-height: 1.06; font-weight: 900; letter-spacing: -.03em; max-width: 760px">Your real queue is waiting.</h2><div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 28px"><a class="btn" href="#" style="background: #FFD84D; color: #1A0B5C; min-height: 58px">Start for free</a><a class="btn" href="#" style="border: 1.5px solid rgba(255,255,255,.6); min-height: 58px">Log in</a></div></div>
+</div>
+</section>
+
+<footer class="w" style="background: #0F0740; color: #fff">
+<div style="max-width: 1240px; margin: 0 auto; padding: 52px 32px 28px; display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between">
+<div style="flex: 1 1 260px"><div style="font-size: 24px; font-weight: 900">yourbrand</div><p style="margin: 8px 0 0; font-size: 16px; line-height: 1.6; max-width: 280px; color: #CFCBF5">Create, approve and publish social posts — with proof.</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 56px; font-size: 16px">
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #49E6FF">Product</strong><a href="#">Features</a><a href="#">Pricing</a><a href="#">Security</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #49E6FF">Company</strong><a href="#">About</a><a href="#">Contact</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #49E6FF">Legal</strong><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Data Deletion</a><a href="#">Cookie Policy</a></div>
+</div>
+</div>
+<p style="max-width: 1240px; margin: 0 auto; padding: 18px 32px 36px; font-size: 14px; color: #CFCBF5">© 2026 [Company name]. All rights reserved.</p>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3000}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const d = s.d || [];
+const done = d.length >= 3;
+const act = (x) => () => { if (d.length < 3) this.setState({ d: d.concat([x]) }); };
+const T = (i) => {
+if (i < d.length) return d[i] === 'a' ? 'translateX(170%) rotate(20deg)' : 'translateX(-170%) rotate(-20deg)';
+const k = i - d.length;
+return 'translateY(' + (k * 18) + 'px) scale(' + (1 - k * 0.06) + ') rotate(' + (k * 2.5) + 'deg)';
+};
+const O = (i) => (i < d.length ? 0 : 1);
+const K = (i) => (d[i] === 'a' ? '#49E6FF' : d[i] === 'r' ? '#FFD84D' : 'rgba(255,255,255,.25)');
+const a = d.filter((x) => x === 'a').length;
+const QF = [
+['Client approval links', 'Clients approve or send back from a link. No account needed.', 'linear-gradient(135deg, #4A2BE0, #2A7BFF)'],
+['Locked approvals', 'The approved version is locked. Any edit needs a new yes.', 'linear-gradient(135deg, #1A0B5C, #4A2BE0)'],
+['Approval certificates', 'Who approved what and when, verifiable by anyone.', 'linear-gradient(135deg, #2A7BFF, #12B6C9)'],
+['Post Studio', 'Write once, preview every platform, see limits as you type.', 'linear-gradient(135deg, #2A7BFF, #12B6C9)'],
+['Deadlines and reminders', 'Due dates and reminder emails keep the queue moving.', 'linear-gradient(135deg, #4A2BE0, #2A7BFF)'],
+['Clear publishing status', 'Each platform reports back, with a plain reason if anything fails.', 'linear-gradient(135deg, #1A0B5C, #4A2BE0)']
+];
+const fl = s.fl || {};
+const cards = QF.map((f, i) => ({ n: i + 1, t: f[0], d: f[1], bg: f[2], rot: fl[i] ? 'rotateY(180deg)' : 'rotateY(0deg)', flip: () => { const n = Object.assign({}, fl); n[i] = !n[i]; this.setState({ fl: n }); } }));
+const flCount = QF.filter((f, i) => fl[i]).length;
+const OS = ['Set up your brand', 'Create the post', 'Get the yes', 'Publish'];
+const od = s.od || 0;
+const wr = s.wr;
+const chips = [3, 1, 0, 2].map((k) => ({ t: OS[k], op: k < od ? 0.25 : 1, pe: k < od ? 'none' : 'auto', anim: wr === k ? 'shake .4s' : 'none', pick: () => {
+clearTimeout(this.wt);
+if (k === od) { this.setState({ od: od + 1, wr: null }); return; }
+this.setState({ wr: k });
+this.wt = setTimeout(() => this.setState({ wr: null }), 900);
+} }));
+const slots = OS.map((t, i) => ({ n: i + 1, t: i < od ? t : '?', bg: i < od ? '#49E6FF' : 'rgba(255,255,255,.08)', fg: i < od ? '#1A0B5C' : '#FFFFFF' }));
+return {
+cards: cards,
+flLine: flCount === 6 ? 'All six revealed. Nothing left hidden.' : flCount + ' of 6 revealed',
+chips: chips,
+slots: slots,
+odLine: od === 4 ? 'Perfect order. That is the whole flow.' : wr != null ? 'Not yet. Something comes before that.' : od === 0 ? 'Tap the steps in the right order.' : 'Yes! What comes next?',
+odReset: () => { clearTimeout(this.wt); this.setState({ od: 0, wr: null }); },
+approve: act('a'),
+sendBack: act('r'),
+reset: () => this.setState({ d: [] }),
+c1T: T(0), c2T: T(1), c3T: T(2),
+c1O: O(0), c2O: O(1), c3O: O(2),
+k1: K(0), k2: K(1), k3: K(2),
+line: done ? a + ' approved · ' + (3 - a) + ' sent back' : d.length + ' of 3 done',
+btnDisp: done ? 'none' : 'flex',
+ctaDisp: done ? 'flex' : 'none',
+resOp: done ? 1 : 0
+};
+}
+}
+</script>
+</body>
+</html>

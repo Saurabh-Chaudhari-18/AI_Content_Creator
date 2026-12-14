@@ -238,12 +238,13 @@
   .brand-tile {
     --b: #8b97ad; /* overridden inline per brand */
     background: color-mix(in srgb, var(--b) 18%, #ffffff);
-    color: color-mix(in srgb, var(--b) 72%, #000000);
+    /* 45%: initials stay at 4.5:1 or better for any brand colour, even pure yellow */
+    color: color-mix(in srgb, var(--b) 45%, #000000);
     border: 1px solid color-mix(in srgb, var(--b) 40%, transparent);
   }
   .dark .brand-tile {
     background: color-mix(in srgb, var(--b) 22%, #0b0f17);
-    color: color-mix(in srgb, var(--b) 55%, #ffffff);
+    color: color-mix(in srgb, var(--b) 45%, #ffffff);
   }
 }
 

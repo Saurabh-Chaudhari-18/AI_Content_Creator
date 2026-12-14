@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { passwordProblem } from "@/lib/password";
+import { PRIVACY_URL, TERMS_URL } from "@/lib/product";
 
 import { AuthLayout } from "./AuthLayout";
 
@@ -19,6 +20,7 @@ export function RegisterPage() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -32,9 +34,13 @@ export function RegisterPage() {
       setError(problem);
       return;
     }
+    if (!agreed) {
+      setError("Please agree to the Terms of Service and Privacy Policy to create your account.");
+      return;
+    }
     setBusy(true);
     try {
-      await register(fullName.trim(), email.trim(), password);
+      await register(fullName.trim(), email.trim(), password, agreed);
       navigate("/", { replace: true });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not create your account. Please try again.");
@@ -94,11 +100,32 @@ export function RegisterPage() {
             {pwHint ?? "At least 8 characters."}
           </p>
         </div>
+        <div className="flex items-start gap-2.5">
+          <input
+            id="agree"
+            type="checkbox"
+            required
+            checked={agreed}
+            onChange={(e) => setAgreed(e.target.checked)}
+            className="mt-0.5 size-5 shrink-0 accent-primary"
+          />
+          <label htmlFor="agree" className="text-sm text-muted-foreground">
+            I agree to the{" "}
+            <a href={TERMS_URL} target="_blank" rel="noopener" className="font-medium text-foreground underline underline-offset-4">
+              Terms of Service
+            </a>{" "}
+            and{" "}
+            <a href={PRIVACY_URL} target="_blank" rel="noopener" className="font-medium text-foreground underline underline-offset-4">
+              Privacy Policy
+            </a>
+            .
+          </label>
+        </div>
         <Button
           type="submit"
           size="lg"
           className="mt-1 h-12 text-[15px]"
-          disabled={busy || !fullName.trim() || !email || !password}
+          disabled={busy || !fullName.trim() || !email || !password || !agreed}
           loading={busy}
         >
           Create workspace

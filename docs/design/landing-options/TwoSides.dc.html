@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option 43 — Two Sides</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F8FF}
+a{color:#0C1A44}a:hover{color:#0F4BD8}
+.w a{color:#fff}.w a:hover{color:#FFD43B}
+.ink{color:#465580}
+@keyframes fl{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-16px) rotate(var(--r,0deg))}} @keyframes pop{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+.fl{animation:fl 7s ease-in-out infinite}.pop{animation:pop .5s ease-out both}
+button{font-family:inherit;cursor:pointer;border:0}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:54px;padding:0 30px;border-radius:999px;text-decoration:none;font-weight:700;font-size:16px;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(6,18,70,.35)}
+.tg{min-height:50px;padding:0 26px;border-radius:999px;font-size:16px;font-weight:700;transition:background .3s,color .3s}
+.b{height:9px;border-radius:5px;background:#E3EAF8}
+.pl{display:inline-block;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700}
+.tb{display:flex;gap:16px;align-items:center;width:100%;text-align:left;border-radius:18px;padding:18px 20px;font-size:18px;font-weight:700;box-shadow:0 6px 18px rgba(15,75,216,.07);transition:background .3s,color .3s,transform .3s}.tb:hover{transform:translateX(6px)}
+.card{background:#fff;border-radius:22px;padding:28px;box-shadow:0 10px 30px rgba(15,75,216,.08);transition:transform .35s,box-shadow .35s}.card:hover{transform:translateY(-10px);box-shadow:0 30px 60px rgba(15,75,216,.18)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="font-family: 'Be Vietnam Pro', sans-serif; color: #0C1A44; background: #F4F8FF; overflow: hidden">
+
+<section class="w" style="position: relative; overflow: hidden; color: #fff; background: radial-gradient(800px 460px at 50% 70%, rgba(90,160,255,.55), transparent 70%), linear-gradient(135deg, #071A5E 0%, #0F4BD8 55%, #2A7BFF 100%)">
+<span aria-hidden="true" style="position: absolute; left: 6%; top: 180px; width: 84px; height: 84px; background-image: radial-gradient(rgba(255,255,255,.5) 2.5px, transparent 3px); background-size: 14px 14px"></span>
+<span class="fl" aria-hidden="true" style="position: absolute; right: 9%; top: 240px; width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-bottom: 20px solid #FFD43B; --r: 20deg"></span>
+<span class="fl" aria-hidden="true" style="position: absolute; left: 12%; top: 620px; width: 22px; height: 22px; border-radius: 50%; border: 5px solid #58F0C0; animation-delay: -3s"></span>
+<span aria-hidden="true" style="position: absolute; right: -70px; bottom: 120px; width: 240px; height: 240px; border-radius: 50%; background: rgba(88,240,192,.85)"></span>
+
+<header style="position: relative; max-width: 1240px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="#" style="text-decoration: none; font-size: 24px; font-weight: 800">yourbrand</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 28px; font-size: 15px; font-weight: 500"><a href="#tour" style="text-decoration: none">Product tour</a><a href="#features" style="text-decoration: none">Features</a><a href="#" style="text-decoration: none">Pricing</a><a href="#" style="text-decoration: none">About</a></nav>
+<div style="display: flex; gap: 10px; flex-wrap: wrap"><a class="btn" href="#" style="min-height: 46px; padding: 0 24px; border: 1.5px solid rgba(255,255,255,.7)">Log in</a><a class="btn" href="#" style="min-height: 46px; padding: 0 24px; background: #FFD43B; color: #071A5E">Get started</a></div>
+</header>
+
+<div style="position: relative; max-width: 1000px; margin: 0 auto; padding: 44px 32px 0; text-align: center">
+<h1 style="margin: 0; font-size: clamp(42px, 5.4vw, 80px); line-height: 1.06; font-weight: 800; letter-spacing: -.03em">One post. Two sides.<br><span style="color: #FFD43B">Zero confusion.</span></h1>
+<p style="margin: 20px auto 0; font-size: 19px; line-height: 1.65; max-width: 640px; color: #DCE7FF">Your team creates the post. Your client approves it from a link. Switch sides to see what each of them gets.</p>
+<div role="group" aria-label="Choose a side" style="display: inline-flex; gap: 6px; margin-top: 28px; background: rgba(7,26,94,.55); border: 1px solid rgba(255,255,255,.3); border-radius: 999px; padding: 6px">
+<button class="tg" onClick="{{toAgency}}" style="background: {{aBg}}; color: {{aFg}}">Agency view</button>
+<button class="tg" onClick="{{toClient}}" style="background: {{cBg}}; color: {{cFg}}">Client view</button>
+</div>
+<p style="margin: 16px 0 0; font-size: 16px; font-weight: 600; color: #58F0C0">{{sideLine}}</p>
+</div>
+
+<div style="position: relative; max-width: 1000px; margin: 0 auto; padding: 36px 32px 170px; min-height: 470px; display: flex; justify-content: center">
+<sc-if value="{{ isAgency }}" hint-placeholder-val="{{ true }}">
+<div class="pop" style="width: 100%; max-width: 820px; background: #fff; color: #0C1A44; border-radius: 18px; overflow: hidden; box-shadow: 0 50px 90px rgba(4,12,60,.55); text-align: left">
+<div style="display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #E3EAF8"><span style="width: 10px; height: 10px; border-radius: 50%; background: #FFD43B"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #58F0C0"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #C9D6F5"></span><span style="margin-left: 10px; font-size: 13px" class="ink">Post Studio · Monsoon menu launch</span></div>
+<div style="display: flex; flex-wrap: wrap">
+<div style="flex: 2 1 380px; padding: 22px; border-right: 1px solid #E3EAF8"><div style="display: flex; gap: 8px; flex-wrap: wrap"><span class="pl" style="background: #0F4BD8; color: #fff">Instagram</span><span class="pl" style="background: #EAF0FD">Facebook</span><span class="pl" style="background: #EAF0FD">LinkedIn</span></div><div style="display: flex; gap: 16px; margin-top: 16px"><div style="width: 150px; height: 150px; border-radius: 14px; background: linear-gradient(135deg, #FFD43B, #FF9F3D); flex: none"></div><div style="flex: 1"><p style="margin: 0; font-size: 15px; line-height: 1.55">Monsoon menu drops Friday. Masala chai on us for the first 50.</p><div class="b" style="margin-top: 14px"></div><div class="b" style="margin-top: 8px; width: 70%"></div><p class="ink" style="margin: 14px 0 0; font-size: 13px">182 / 2,200 characters</p></div></div></div>
+<div style="flex: 1 1 240px; padding: 22px; background: #F7FAFF"><div style="font-size: 13px; font-weight: 700; letter-spacing: .1em" class="ink">APPROVAL</div><div style="margin-top: 12px"><span class="pl" style="background: #FFF0C2; color: #7A5600">In review</span></div><p style="margin: 12px 0 0; font-size: 14px; line-height: 1.5">Due Thu 5:00 PM<br>Reminder email scheduled</p><div style="margin-top: 14px; text-align: center; background: #0F4BD8; color: #fff; border-radius: 12px; padding: 12px; font-weight: 700; font-size: 14px">Send approval link</div></div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ isClient }}" hint-placeholder-val="{{ false }}">
+<div class="pop" style="display: flex; flex-wrap: wrap; gap: 28px; align-items: center; justify-content: center">
+<div style="background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.35); border-radius: 18px; padding: 16px 20px; font-size: 16px; font-weight: 600; max-width: 200px; text-align: left">No account.<br>No app.<br>No password.</div>
+<div style="width: 250px; height: 440px; border-radius: 40px; background: #06103A; padding: 11px; box-sizing: border-box; box-shadow: 0 50px 90px rgba(4,12,60,.6)">
+<div style="height: 100%; border-radius: 30px; background: #fff; color: #0C1A44; padding: 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; text-align: left"><div class="ink" style="font-size: 12px">Chai &amp; Co. sent you a post to approve</div><div style="flex: 1; border-radius: 14px; background: linear-gradient(135deg, #FFD43B, #FF9F3D)"></div><p style="margin: 0; font-size: 13px; line-height: 1.45">Monsoon menu drops Friday. Masala chai on us for the first 50.</p><span style="text-align: center; background: #0F4BD8; color: #fff; border-radius: 12px; padding: 12px; font-weight: 700; font-size: 14px">Approve</span><span style="text-align: center; border: 1.5px solid #0C1A44; border-radius: 12px; padding: 10px; font-weight: 700; font-size: 14px">Request changes</span></div>
+</div>
+<div style="background: #FFD43B; color: #071A5E; border-radius: 18px; padding: 16px 20px; font-size: 16px; font-weight: 700; max-width: 200px; text-align: left">One tap, and the version is locked.</div>
+</div>
+</sc-if>
+</div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: -1px; height: 130px; background: #F4F8FF; clip-path: polygon(0 100%, 100% 0, 100% 100%)"></div>
+</section>
+
+<div style="max-width: 1240px; margin: 0 auto; padding: 24px 32px 0; display: flex; flex-wrap: wrap; gap: 12px 48px; justify-content: center; align-items: center"><span class="ink" style="font-size: 15px">Publishes to</span><strong style="font-size: 24px; font-weight: 800">Facebook</strong><strong style="font-size: 24px; font-weight: 800">Instagram</strong><strong style="font-size: 24px; font-weight: 800">LinkedIn</strong></div>
+
+<section id="tour" style="max-width: 1240px; margin: 0 auto; padding: 96px 32px 70px">
+<p style="margin: 0; text-align: center; font-size: 13px; font-weight: 800; letter-spacing: .22em; color: #0F4BD8">PRODUCT TOUR</p>
+<h2 style="margin: 12px auto 0; text-align: center; font-size: clamp(34px, 4.2vw, 56px); line-height: 1.12; font-weight: 800; letter-spacing: -.03em; max-width: 760px">Click through a post's <span style="color: #0F4BD8">whole life.</span></h2>
+<div style="display: flex; flex-wrap: wrap; gap: 28px; margin-top: 52px; align-items: stretch">
+<div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 12px">
+<button class="tb" onClick="{{pick1}}" style="background: {{b1}}; color: {{f1}}"><span style="font-size: 14px; opacity: .7">01</span>Create</button>
+<button class="tb" onClick="{{pick2}}" style="background: {{b2}}; color: {{f2}}"><span style="font-size: 14px; opacity: .7">02</span>Approve</button>
+<button class="tb" onClick="{{pick3}}" style="background: {{b3}}; color: {{f3}}"><span style="font-size: 14px; opacity: .7">03</span>Prove</button>
+<button class="tb" onClick="{{pick4}}" style="background: {{b4}}; color: {{f4}}"><span style="font-size: 14px; opacity: .7">04</span>Publish</button>
+</div>
+<div style="flex: 2 1 520px; min-width: 0; background: #fff; border-radius: 26px; padding: 36px; box-shadow: 0 16px 40px rgba(15,75,216,.1); min-height: 300px">
+<sc-if value="{{ is1 }}" hint-placeholder-val="{{ true }}"><div class="pop"><h3 style="margin: 0; font-size: 28px; font-weight: 800">Write once in Post Studio</h3><p class="ink" style="margin: 10px 0 0; font-size: 17px; line-height: 1.65">Start from a Smart Template or a blank page. Preview each platform and see character limits as you type.</p><div style="margin-top: 22px; background: #F4F8FF; border-radius: 16px; padding: 18px"><span class="pl" style="background: #0F4BD8; color: #fff">Instagram</span> <span class="pl" style="background: #E3EAF8">Facebook</span> <span class="pl" style="background: #E3EAF8">LinkedIn</span><div class="b" style="margin-top: 14px"></div><div class="b" style="margin-top: 8px; width: 80%"></div><p class="ink" style="margin: 12px 0 0; font-size: 13px">182 / 2,200 characters</p></div></div></sc-if>
+<sc-if value="{{ is2 }}" hint-placeholder-val="{{ false }}"><div class="pop"><h3 style="margin: 0; font-size: 28px; font-weight: 800">Send one approval link</h3><p class="ink" style="margin: 10px 0 0; font-size: 17px; line-height: 1.65">Your client approves or asks for changes without an account. Set a deadline and reminder emails go out for you.</p><div style="margin-top: 22px; background: #F4F8FF; border-radius: 16px; padding: 18px; display: flex; gap: 10px; flex-wrap: wrap"><span style="flex: 1 1 140px; text-align: center; background: #0F4BD8; color: #fff; border-radius: 12px; padding: 12px; font-weight: 700">Approve</span><span style="flex: 1 1 140px; text-align: center; border: 1.5px solid #0C1A44; border-radius: 12px; padding: 10px; font-weight: 700">Request changes</span></div></div></sc-if>
+<sc-if value="{{ is3 }}" hint-placeholder-val="{{ false }}"><div class="pop"><h3 style="margin: 0; font-size: 28px; font-weight: 800">Lock it and keep the proof</h3><p class="ink" style="margin: 10px 0 0; font-size: 17px; line-height: 1.65">The approved version is locked; any edit needs a new yes. A certificate records who approved what and when.</p><div style="margin-top: 22px; background: #FFF8DB; border: 1.5px dashed #C99A00; border-radius: 16px; padding: 18px"><strong>Approval certificate · AC-2026-0142</strong><p style="margin: 6px 0 0; font-size: 14px">Approved by the client · Tue 4:12 PM · version locked</p></div></div></sc-if>
+<sc-if value="{{ is4 }}" hint-placeholder-val="{{ false }}"><div class="pop"><h3 style="margin: 0; font-size: 28px; font-weight: 800">Publish, and know it worked</h3><p class="ink" style="margin: 10px 0 0; font-size: 17px; line-height: 1.65">Schedule from the calendar. Each platform reports back, with a plain reason if something fails.</p><div style="margin-top: 22px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; justify-content: space-between; background: #F4F8FF; border-radius: 12px; padding: 12px 16px"><span>Instagram</span><strong style="color: #0B7A52">Published</strong></div><div style="display: flex; justify-content: space-between; background: #F4F8FF; border-radius: 12px; padding: 12px 16px"><span>Facebook</span><strong style="color: #0B7A52">Published</strong></div><div style="display: flex; justify-content: space-between; background: #F4F8FF; border-radius: 12px; padding: 12px 16px"><span>LinkedIn</span><strong style="color: #8A5A00">Reconnect account</strong></div></div></div></sc-if>
+</div>
+</div>
+</section>
+
+<section id="features" style="max-width: 1240px; margin: 0 auto; padding: 30px 32px 110px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px">
+<div class="card"><span class="pl" style="background: #EAF0FD; color: #0F4BD8">REMINDERS</span><h3 style="margin: 14px 0 8px; font-size: 21px; font-weight: 800">We do the chasing</h3><p class="ink" style="margin: 0; font-size: 16px; line-height: 1.6">Deadlines and reminder emails keep approvals moving.</p></div>
+<div class="card"><span class="pl" style="background: #FFF0C2; color: #7A5600">TEMPLATES</span><h3 style="margin: 14px 0 8px; font-size: 21px; font-weight: 800">Never start from zero</h3><p class="ink" style="margin: 0; font-size: 16px; line-height: 1.6">Ready captions for your industry that you fill in and edit.</p></div>
+<div class="card"><span class="pl" style="background: #D6FBEF; color: #0B6B4A">TEAM</span><h3 style="margin: 14px 0 8px; font-size: 21px; font-weight: 800">Roles for your whole team</h3><p class="ink" style="margin: 0; font-size: 16px; line-height: 1.6">Invite teammates and decide who can create, approve and publish.</p></div>
+</div>
+</section>
+
+<section class="w" style="position: relative; overflow: hidden; color: #fff; background: linear-gradient(135deg, #071A5E 0%, #0F4BD8 55%, #2A7BFF 100%)">
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: -1px; height: 110px; background: #F4F8FF; clip-path: polygon(0 0, 100% 0, 0 100%)"></div>
+<span aria-hidden="true" style="position: absolute; left: -60px; bottom: -60px; width: 220px; height: 220px; border-radius: 50%; background: #58F0C0"></span>
+<div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 170px 32px 110px; text-align: center">
+<h2 style="margin: 0 auto; font-size: clamp(38px, 4.8vw, 68px); line-height: 1.08; font-weight: 800; letter-spacing: -.03em; max-width: 860px">Both sides happy. <span style="color: #FFD43B">Every post approved.</span></h2>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 34px"><a class="btn" href="#" style="background: #FFD43B; color: #071A5E; min-height: 58px">Start for free</a><a class="btn" href="#" style="border: 1.5px solid rgba(255,255,255,.7); min-height: 58px">Log in</a></div>
+</div>
+</section>
+
+<footer class="w" style="background: #050F3C; color: #fff">
+<div style="max-width: 1240px; margin: 0 auto; padding: 52px 32px 28px; display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between">
+<div style="flex: 1 1 260px"><div style="font-size: 22px; font-weight: 800">yourbrand</div><p style="margin: 8px 0 0; font-size: 15px; line-height: 1.6; max-width: 280px; color: #C9D6FF">Create, approve and publish social posts — with proof.</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 56px; font-size: 15px">
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #58F0C0">Product</strong><a href="#">Features</a><a href="#">Pricing</a><a href="#">Security</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #58F0C0">Company</strong><a href="#">About</a><a href="#">Contact</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #58F0C0">Legal</strong><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Data Deletion</a><a href="#">Cookie Policy</a></div>
+</div>
+</div>
+<p style="max-width: 1240px; margin: 0 auto; padding: 18px 32px 36px; font-size: 14px; color: #C9D6FF">© 2026 [Company name]. All rights reserved.</p>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3300}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const side = s.side || 'agency';
+const tab = s.tab || 1;
+const agency = side === 'agency';
+const bg = (n) => (tab === n ? '#0F4BD8' : '#FFFFFF');
+const fg = (n) => (tab === n ? '#FFFFFF' : '#0C1A44');
+return {
+toAgency: () => this.setState({ side: 'agency' }),
+toClient: () => this.setState({ side: 'client' }),
+isAgency: agency,
+isClient: !agency,
+aBg: agency ? '#FFD43B' : 'transparent',
+aFg: agency ? '#071A5E' : '#FFFFFF',
+cBg: agency ? 'transparent' : '#FFD43B',
+cFg: agency ? '#FFFFFF' : '#071A5E',
+sideLine: agency ? 'Your team writes, previews and sends the post for approval.' : 'Your client opens a link and taps Approve. That is all.',
+pick1: () => this.setState({ tab: 1 }),
+pick2: () => this.setState({ tab: 2 }),
+pick3: () => this.setState({ tab: 3 }),
+pick4: () => this.setState({ tab: 4 }),
+is1: tab === 1, is2: tab === 2, is3: tab === 3, is4: tab === 4,
+b1: bg(1), b2: bg(2), b3: bg(3), b4: bg(4),
+f1: fg(1), f2: fg(2), f3: fg(3), f4: fg(4)
+};
+}
+}
+</script>
+</body>
+</html>

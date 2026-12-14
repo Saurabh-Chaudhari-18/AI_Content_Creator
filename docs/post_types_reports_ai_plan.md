@@ -227,6 +227,24 @@ already used for `publish_jobs.result`.
 
 ## 4. Part C — AI captions
 
+> **Status, 10 December 2026: built** on branch `feat/ai-captions` (migration `0014_ai_captions`). What changed
+> from the plan below while building:
+>
+> - **Routes are brand-scoped** (`/brands/{id}/ai/captions`, `/ai/rewrite`, `/ai/hashtags`), not post-scoped, so a
+>   draft that isn't saved yet can use them. `GET /workspaces/{id}/ai/allowance` tells the app what it may show.
+> - **Rewrite keeps the hashtags and call to action**; only the caption is rewritten. "In the brand's language" is
+>   offered when the brand's language isn't English.
+> - **Metering is in tokens** (`max_ai_tokens_per_month`, already in the plans). The app shows a percentage, so
+>   credits (decision C2) can be a display change later.
+> - **No server-side fallback for refusals:** it is still a beta on the Claude API and needs the beta client.
+>   A refusal is shown in plain words and costs the customer nothing.
+> - **Structured output via `messages.create` with a JSON schema**, not `messages.parse()`: `parse()` raises on a
+>   reply cut off at `max_tokens`, so the stop reason is checked first.
+> - **Practice writer** (`AI_PRACTICE_MODE`, development and browser tests only): placeholder text, no key, no cost.
+> - Still open: the model choice after the quality test (§4.6, needs an API key), allowance numbers per plan (C2),
+>   a staff view of AI use per workspace, and a "Words to avoid" field in the brand form (the backend already reads
+>   `brand_guidelines.banned_terms`).
+
 ### 4.1 What the user gets (v1)
 
 | Action | Input | Result |

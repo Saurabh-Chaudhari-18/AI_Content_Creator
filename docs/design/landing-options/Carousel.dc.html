@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option 33 — Photo Carousel 3D</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Bodoni:ital,wght@0,400;0,600;1,400&amp;family=Inter+Tight:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#121212}
+a{color:#F3EDE2}a:hover{color:#E8C38A}
+.lb{font-family:'Libre Bodoni',serif}
+@keyframes ring{from{transform:rotateX(-8deg) rotateY(0)}to{transform:rotateX(-8deg) rotateY(-360deg)}} @keyframes kb{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.ring{position:relative;width:180px;height:240px;transform-style:preserve-3d;animation:ring 30s linear infinite}
+.ph{position:absolute;inset:0;border-radius:16px;overflow:hidden;border:2px solid rgba(243,237,226,.6);box-shadow:0 20px 40px rgba(0,0,0,.4)}
+.kb{animation:kb 24s ease-in-out infinite}
+.tilt{transition:transform .5s;transform:rotate(var(--r)) }.tilt:hover{transform:rotate(0) scale(1.06) translateY(-10px)}
+.wrap{perspective:900px}.card{transform-style:preserve-3d;background:#1C1B19;border:1px solid #33302B;border-radius:20px;padding:30px;transition:transform .5s,border-color .5s}
+.card:hover{transform:rotateX(8deg) rotateY(-10deg);border-color:#E8C38A}.card:hover .pop{transform:translateZ(40px)}.pop{transition:transform .5s}
+.btn{display:inline-flex;align-items:center;min-height:54px;padding:0 28px;border-radius:999px;text-decoration:none;font-weight:700;font-size:16px;transition:transform .25s,box-shadow .25s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(232,195,138,.3)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="font-family: 'Inter Tight', sans-serif; color: #F3EDE2; background: #121212; overflow: hidden">
+
+<section style="position: relative; min-height: 900px; overflow: hidden">
+<div class="kb" style="position: absolute; inset: 0">
+<div data-picture-slot style="position: absolute; inset: 0; background: #3A342C; display: flex; align-items: flex-end; justify-content: flex-end; padding: 18px; font-size: 13px; color: #B9AE9C">Background photo</div>
+</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(18,18,18,.92) 0%, rgba(18,18,18,.7) 45%, rgba(18,18,18,.35) 100%)"></div>
+
+<header style="position: relative; max-width: 1240px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="#" class="lb" style="text-decoration: none; font-size: 30px; font-weight: 600">yourbrand</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 28px; font-size: 16px; font-weight: 500"><a href="#features" style="text-decoration: none">Features</a><a href="#how" style="text-decoration: none">How it works</a><a href="#" style="text-decoration: none">Pricing</a><a href="#" style="text-decoration: none">About</a></nav>
+<div style="display: flex; gap: 10px; flex-wrap: wrap"><a class="btn" href="#" style="border: 1.5px solid rgba(243,237,226,.5)">Log in</a><a class="btn" href="#" style="background: #E8C38A; color: #121212">Get started</a></div>
+</header>
+
+<div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 64px 32px 0; display: flex; flex-wrap: wrap; gap: 40px; align-items: center">
+<div style="flex: 1 1 500px; min-width: 0">
+<p style="margin: 0; font-size: 14px; font-weight: 700; letter-spacing: .24em; color: #E8C38A">EVERY POST, IN THE SPOTLIGHT</p>
+<h1 class="lb" style="margin: 18px 0 0; font-size: clamp(56px, 7vw, 104px); line-height: 1; font-weight: 400">Beautiful posts,<br><em style="color: #E8C38A">beautifully approved.</em></h1>
+<p style="margin: 24px 0 0; font-size: 20px; line-height: 1.65; max-width: 500px; color: #D8D0C2">Create posts, get your client's yes from a single link, and publish to Facebook, Instagram and LinkedIn — with proof of every approval.</p>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px"><a class="btn" href="#" style="background: #E8C38A; color: #121212; min-height: 58px; padding: 0 32px; font-size: 17px">Start for free</a><a class="btn" href="#how" style="border: 1.5px solid rgba(243,237,226,.5); min-height: 58px; padding: 0 32px; font-size: 17px">See how it works</a></div>
+</div>
+<div style="flex: 1 1 440px; min-width: 0; height: 520px; display: flex; align-items: center; justify-content: center; perspective: 1100px">
+<div class="ring">
+<div class="ph" style="transform: rotateY(0deg) translateZ(270px)"><div data-picture-slot style="width: 100%; height: 100%; background: #6B5A45; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #F3EDE2">Photo 1</div></div>
+<div class="ph" style="transform: rotateY(45deg) translateZ(270px)"><div data-picture-slot style="width: 100%; height: 100%; background: #4E5B4A; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #F3EDE2">Photo 2</div></div>
+<div class="ph" style="transform: rotateY(90deg) translateZ(270px)"><div data-picture-slot style="width: 100%; height: 100%; background: #45556B; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #F3EDE2">Photo 3</div></div>
+<div class="ph" style="transform: rotateY(135deg) translateZ(270px)"><div data-picture-slot style="width: 100%; height: 100%; background: #6B4E3A; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #F3EDE2">Photo 4</div></div>
+<div class="ph" style="transform: rotateY(180deg) translateZ(270px)"><div data-picture-slot style="width: 100%; height: 100%; background: #5A5A4A; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #F3EDE2">Photo 5</div></div>
+<div class="ph" style="transform: rotateY(225deg) translateZ(270px)"><div data-picture-slot style="width: 100%; height: 100%; background: #3E5559; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #F3EDE2">Photo 6</div></div>
+<div class="ph" style="transform: rotateY(270deg) translateZ(270px)"><div data-picture-slot style="width: 100%; height: 100%; background: #6B6045; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #F3EDE2">Photo 7</div></div>
+<div class="ph" style="transform: rotateY(315deg) translateZ(270px)"><div data-picture-slot style="width: 100%; height: 100%; background: #4A4E6B; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #F3EDE2">Photo 8</div></div>
+</div>
+</div>
+</div>
+</section>
+
+<div style="background: #E8C38A; color: #121212; padding: 20px 32px; display: flex; flex-wrap: wrap; gap: 10px 52px; justify-content: center" class="lb"><span style="font-size: 26px">Facebook</span><span style="font-size: 26px">Instagram</span><span style="font-size: 26px">LinkedIn</span></div>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 104px 32px 40px">
+<h2 class="lb" style="margin: 0; text-align: center; font-size: clamp(42px, 5vw, 70px); line-height: 1.06; font-weight: 400">Your work, <em style="color: #E8C38A">front and centre.</em></h2>
+<p style="margin: 14px 0 0; text-align: center; font-size: 17px; color: #B9AE9C">Hover a photo — it straightens up and steps forward.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; margin-top: 52px">
+<div class="tilt" style="--r: -4deg; flex: 0 1 320px; background: #F3EDE2; padding: 14px 14px 18px; border-radius: 10px; box-shadow: 0 24px 40px rgba(0,0,0,.4)"><div data-picture-slot style="width: 100%; aspect-ratio: 4 / 5; background: #CDBFA8; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #4A4236">Showcase photo</div><p class="lb" style="margin: 12px 0 0; font-size: 18px; color: #121212">Approved · Instagram</p></div>
+<div class="tilt" style="--r: 3deg; flex: 0 1 320px; background: #F3EDE2; padding: 14px 14px 18px; border-radius: 10px; box-shadow: 0 24px 40px rgba(0,0,0,.4); margin-top: 30px"><div data-picture-slot style="width: 100%; aspect-ratio: 4 / 5; background: #B9C2AD; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #3A4234">Showcase photo</div><p class="lb" style="margin: 12px 0 0; font-size: 18px; color: #121212">Approved · Facebook</p></div>
+<div class="tilt" style="--r: -2deg; flex: 0 1 320px; background: #F3EDE2; padding: 14px 14px 18px; border-radius: 10px; box-shadow: 0 24px 40px rgba(0,0,0,.4)"><div data-picture-slot style="width: 100%; aspect-ratio: 4 / 5; background: #B4BCC8; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #343A44">Showcase photo</div><p class="lb" style="margin: 12px 0 0; font-size: 18px; color: #121212">Approved · LinkedIn</p></div>
+</div>
+</section>
+
+<section id="features" style="max-width: 1240px; margin: 0 auto; padding: 88px 32px 56px">
+<h2 class="lb" style="margin: 0; text-align: center; font-size: clamp(42px, 5vw, 70px); line-height: 1.06; font-weight: 400">Behind every <em style="color: #E8C38A">great post</em></h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 52px">
+<div class="wrap"><div class="card"><h3 class="lb pop" style="margin: 0 0 8px; font-size: 26px; font-weight: 600">Post Studio</h3><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #B9AE9C">Write once, preview every platform, limits as you type.</p></div></div>
+<div class="wrap"><div class="card"><h3 class="lb pop" style="margin: 0 0 8px; font-size: 26px; font-weight: 600">Locked approvals</h3><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #B9AE9C">The approved version is fixed. Edits need a new yes.</p></div></div>
+<div class="wrap"><div class="card"><h3 class="lb pop" style="margin: 0 0 8px; font-size: 26px; font-weight: 600">Client links</h3><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #B9AE9C">Clients approve from a link. No account needed.</p></div></div>
+<div class="wrap"><div class="card"><h3 class="lb pop" style="margin: 0 0 8px; font-size: 26px; font-weight: 600">Certificates</h3><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #B9AE9C">Who approved, what and when — verifiable by anyone.</p></div></div>
+<div class="wrap"><div class="card"><h3 class="lb pop" style="margin: 0 0 8px; font-size: 26px; font-weight: 600">Reminders</h3><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #B9AE9C">Deadlines and email nudges, so approvals never stall.</p></div></div>
+<div class="wrap"><div class="card"><h3 class="lb pop" style="margin: 0 0 8px; font-size: 26px; font-weight: 600">Clear results</h3><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #B9AE9C">Each platform's status, with a reason if one fails.</p></div></div>
+</div>
+</section>
+
+<section id="how" style="max-width: 1240px; margin: 0 auto; padding: 56px 32px 104px">
+<h2 class="lb" style="margin: 0; text-align: center; font-size: clamp(42px, 5vw, 70px); line-height: 1.06; font-weight: 400">Four steps</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 48px">
+<div style="flex: 1 1 240px; border-top: 1px solid #E8C38A; padding-top: 20px"><p class="lb" style="margin: 0; font-size: 36px; color: #E8C38A">1</p><h3 style="margin: 8px 0 6px; font-size: 19px; font-weight: 700">Set up your brand</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #B9AE9C">Logo, tone, audience, accounts.</p></div>
+<div style="flex: 1 1 240px; border-top: 1px solid #E8C38A; padding-top: 20px"><p class="lb" style="margin: 0; font-size: 36px; color: #E8C38A">2</p><h3 style="margin: 8px 0 6px; font-size: 19px; font-weight: 700">Create the post</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #B9AE9C">Words, photos, hashtags.</p></div>
+<div style="flex: 1 1 240px; border-top: 1px solid #E8C38A; padding-top: 20px"><p class="lb" style="margin: 0; font-size: 36px; color: #E8C38A">3</p><h3 style="margin: 8px 0 6px; font-size: 19px; font-weight: 700">Get the yes</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #B9AE9C">Approved and locked.</p></div>
+<div style="flex: 1 1 240px; border-top: 1px solid #E8C38A; padding-top: 20px"><p class="lb" style="margin: 0; font-size: 36px; color: #E8C38A">4</p><h3 style="margin: 8px 0 6px; font-size: 19px; font-weight: 700">Publish</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #B9AE9C">On time, result shown.</p></div>
+</div>
+</section>
+
+<section style="position: relative; overflow: hidden">
+<div data-picture-slot style="position: absolute; inset: 0; background: #2E2A24; display: flex; align-items: flex-end; justify-content: flex-end; padding: 16px; font-size: 13px; color: #9D927F">Closing photo</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(18,18,18,.72)"></div>
+<div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 120px 32px; text-align: center">
+<h2 class="lb" style="margin: 0 auto; font-size: clamp(44px, 5.6vw, 84px); line-height: 1.02; font-weight: 400; max-width: 900px">Let your best work <em style="color: #E8C38A">go live.</em></h2>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 36px"><a class="btn" href="#" style="background: #E8C38A; color: #121212; min-height: 58px; padding: 0 32px; font-size: 17px">Start for free</a><a class="btn" href="#" style="border: 1.5px solid rgba(243,237,226,.5); min-height: 58px; padding: 0 32px; font-size: 17px">Log in</a></div>
+</div>
+</section>
+
+<footer style="border-top: 1px solid #2A2824">
+<div style="max-width: 1240px; margin: 0 auto; padding: 52px 32px 28px; display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between">
+<div style="flex: 1 1 260px"><div class="lb" style="font-size: 28px; font-weight: 600">yourbrand</div><p style="margin: 8px 0 0; font-size: 15px; line-height: 1.6; max-width: 280px; color: #B9AE9C">Create, approve and publish social posts — with proof.</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 56px; font-size: 15px">
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #E8C38A">Product</strong><a href="#">Features</a><a href="#">Pricing</a><a href="#">Security</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #E8C38A">Company</strong><a href="#">About</a><a href="#">Contact</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #E8C38A">Legal</strong><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Data Deletion</a><a href="#">Cookie Policy</a></div>
+</div>
+</div>
+<p style="max-width: 1240px; margin: 0 auto; padding: 18px 32px 36px; font-size: 14px; color: #B9AE9C">© 2026 [Company name]. All rights reserved.</p>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3600}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

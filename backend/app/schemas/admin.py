@@ -4,7 +4,7 @@ Every request that changes something carries a `reason`: it is stored in
 the audit trail, so "why does this customer have that?" has an answer later.
 """
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
@@ -477,3 +477,31 @@ class AuditRow(BaseModel):
 
 class AuditList(Paged):
     items: list[AuditRow]
+
+
+# ── Alerts ────────────────────────────────────────────────────────────
+class AdminAlertRow(BaseModel):
+    """Something staff should look at: raised by the nightly usage check and
+    the client-link abuse scan. `details` holds counts only."""
+    id: UUID
+    alert_type: str
+    severity: str
+    status: str
+    workspace_id: Optional[UUID] = None
+    workspace_name: Optional[str] = None
+    details: dict[str, Any]
+    first_seen_at: datetime
+    last_seen_at: datetime
+    resolved_at: Optional[datetime] = None
+    resolution_note: Optional[str] = None
+
+
+class AdminAlertList(Paged):
+    items: list[AdminAlertRow]
+
+
+class AdminAlertUpdate(Reasoned):
+    """Acknowledge ("seen, looking into it") or resolve ("dealt with").
+    A resolved alert stays resolved; if the cause is still there, the next
+    check opens a new one."""
+    status: Literal["acknowledged", "resolved"]

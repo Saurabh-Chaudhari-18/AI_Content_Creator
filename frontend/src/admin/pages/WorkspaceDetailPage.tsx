@@ -443,7 +443,7 @@ function UsageTab({ w }: TabProps) {
             <div className="reading" key={key}>
               <dt>{label}</dt>
               <dd className={over ? "is-bad" : undefined}>{num(used)}</dd>
-              <p className="sub">of <span className="mono">{lim === 0 ? "0 (off)" : limitText(lim)}</span></p>
+              <dd className="sub">of <span className="mono">{lim === 0 ? "0 (off)" : limitText(lim)}</span></dd>
             </div>
           );
         };

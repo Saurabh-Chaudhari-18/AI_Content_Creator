@@ -138,7 +138,7 @@ export function CalendarPage() {
                   <li key={dayKey(day)} className={cn("flex list-none gap-3 rounded-xl bg-muted/50 p-2.5", isToday && "bg-card ring-2 ring-primary")}>
                     <span className="flex w-11 shrink-0 flex-col items-center rounded-lg bg-background/60 py-1">
                       <span className="text-[11px] text-muted-foreground">{weekdayFmt.format(day)}</span>
-                      <span className={cn("text-lg leading-tight font-semibold", isToday && "text-primary")}>{day.getDate()}</span>
+                      <span className={cn("text-lg leading-tight font-semibold", isToday && "text-accent-foreground")}>{day.getDate()}</span>
                     </span>
                     <ul className="m-0 flex min-w-0 flex-1 flex-col gap-1.5 p-0">
                       {items.map((p) => {
@@ -197,7 +197,7 @@ export function CalendarPage() {
                     />
                   )}
                   <span className="pointer-events-none relative flex items-center justify-between">
-                    <span className={cn("text-[13px] font-semibold", !inMonth && "font-medium text-muted-foreground", k === today && "text-primary")}>
+                    <span className={cn("text-[13px] font-semibold", !inMonth && "font-medium text-muted-foreground", k === today && "text-accent-foreground")}>
                       {d.getDate()}
                     </span>
                     {plannable && (

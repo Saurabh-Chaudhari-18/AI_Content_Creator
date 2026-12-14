@@ -1,8 +1,8 @@
 from fastapi import APIRouter
 
 from app.api.v1 import (
-    admin, approvals, auth, brands, calendar, certificates, health, invitations, media, posts, public_approval,
-    public_email, social_accounts, templates, webhooks, workspaces,
+    admin, ai, approvals, auth, brands, calendar, certificates, health, invitations, media, posts, public_approval,
+    public_contact, public_email, social_accounts, templates, webhooks, workspaces,
 )
 
 api_v1_router = APIRouter()
@@ -18,6 +18,8 @@ api_v1_router.include_router(public_approval.router)
 api_v1_router.include_router(certificates.router)
 api_v1_router.include_router(certificates.public_router)
 api_v1_router.include_router(public_email.router)
+api_v1_router.include_router(public_contact.router)
+api_v1_router.include_router(ai.router)
 api_v1_router.include_router(calendar.router)
 api_v1_router.include_router(social_accounts.router)
 api_v1_router.include_router(media.router)

@@ -17,6 +17,12 @@
       "port": 5173
     },
     {
+      "name": "website",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "website", "run", "dev", "--", "--port", "4321", "--host", "127.0.0.1"],
+      "port": 4321
+    },
+    {
       "name": "api-e2e",
       "runtimeExecutable": "backend/.venv/Scripts/python.exe",
       "runtimeArgs": ["frontend/e2e/start_api.py"],

@@ -62,7 +62,8 @@ def view(api, token):
 
 def join(api, token, name="Rahul Verma", **extra):
     api.cookies.clear()
-    return api.post(f"{API}/invitations/join", json={"token": token, "full_name": name, "password": PW, **extra})
+    body = {"token": token, "full_name": name, "password": PW, "accept_terms": True, **extra}
+    return api.post(f"{API}/invitations/join", json=body)
 
 
 def accept(api, token, actor):
@@ -128,6 +129,21 @@ def test_new_person_joins_the_team_and_gets_no_workspace_of_their_own(api, db_ex
     # The link works once; a second tap is told so, and nothing happens.
     assert view(api, token).json()["code"] == "already_joined"
     assert join(api, token).status_code == 409
+
+
+def test_new_person_must_agree_to_the_terms_like_any_sign_up(api, db_exec):
+    owner = register(api, "Priya Sharma")
+    email, token = invited(api, owner)
+    refused = join(api, token, accept_terms=False)
+    assert refused.status_code == 422
+    assert "Terms of Service" in refused.text
+    assert view(api, token).json()["account"] == "new"          # the link is still usable
+    r = join(api, token)
+    assert r.status_code == 201, r.text
+    accepted, version = db_exec("SELECT terms_accepted_at, terms_version FROM users WHERE email = :e",
+                                e=email).one()
+    assert accepted is not None
+    assert version
 
 
 def test_second_person_switches_the_two_person_rule_on_once_and_the_owner_is_told(api, db_exec):
@@ -641,7 +657,7 @@ def _together(*calls):
 def test_join_twice_at_once(api):
     owner = register(api)
     email, token = invited(api, owner)
-    body = {"token": token, "full_name": "Rahul", "password": PW}
+    body = {"token": token, "full_name": "Rahul", "password": PW, "accept_terms": True}
     codes = sorted(r.status_code for r in _together(*[lambda: api.post(f"{API}/invitations/join", json=body)] * 4))
     assert codes == [201, 409, 409, 409]
     assert list(members(api, owner)).count(email) == 1
@@ -653,7 +669,7 @@ def test_two_people_for_the_last_place(api, db_exec):
     set_override(db_exec, owner, "max_members", enabled=True, limit=2)
 
     def go(token):
-        return lambda: api.post(f"{API}/invitations/join", json={"token": token, "full_name": "X", "password": PW})
+        return lambda: api.post(f"{API}/invitations/join", json={"token": token, "full_name": "X", "password": PW, "accept_terms": True})
 
     assert sorted(r.status_code for r in _together(go(a), go(b))) == [201, 403]
     assert len(members(api, owner)) == 2
@@ -666,7 +682,7 @@ def test_join_against_cancel_and_resend(api):
         row = listing(api, owner)["items"][0]
         url = f"{API}/workspaces/{owner.workspace_id}/invitations/{row['id']}"
         joined, managed = _together(
-            lambda: api.post(f"{API}/invitations/join", json={"token": token, "full_name": "X", "password": PW}),
+            lambda: api.post(f"{API}/invitations/join", json={"token": token, "full_name": "X", "password": PW, "accept_terms": True}),
             (lambda: api.delete(url, headers=owner.headers)) if other == "cancel"
             else (lambda: api.post(url + "/resend", headers=owner.headers)))
         # Exactly one of them happened.

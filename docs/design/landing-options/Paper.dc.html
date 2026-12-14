@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option 37 — Paper Sky</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&amp;family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBF6EC}
+a{color:#233044}a:hover{color:#2E7BA0}
+.gs{font-family:'Grandstander',sans-serif}
+@keyframes pan{from{transform:translateX(0)}to{transform:translateX(-50%)}} @keyframes fly{0%{transform:translate(-120px,80px) rotate(-10deg)}100%{transform:translate(1600px,-120px) rotate(-18deg)}} @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}} @keyframes plane{0%,100%{transform:rotateY(-30deg) rotateX(12deg)}50%{transform:rotateY(30deg) rotateX(-6deg)}}
+.layer{position:absolute;left:0;bottom:0;width:200%;animation:pan linear infinite}
+.pcloud{position:absolute;height:46px;border-radius:999px;background:#fff;box-shadow:0 6px 0 #E7DFCF,0 10px 18px rgba(35,48,68,.08);animation:bob 6s ease-in-out infinite}
+.pcloud::before{content:"";position:absolute;width:56px;height:56px;left:26px;top:-28px;background:#fff;border-radius:50%}
+.fly{position:absolute;left:0;animation:fly linear infinite}
+.plane3d{position:relative;width:260px;height:160px;transform-style:preserve-3d;animation:plane 7s ease-in-out infinite}
+.wrap{perspective:900px}.card{transform-style:preserve-3d;background:#fff;border-radius:16px;padding:30px;box-shadow:0 4px 0 #E7DFCF,0 8px 0 #DCD2BF,0 16px 30px rgba(35,48,68,.08);transition:transform .4s,box-shadow .4s}
+.card:hover{transform:translateY(-10px) rotate(-1deg);box-shadow:0 4px 0 #E7DFCF,0 8px 0 #DCD2BF,0 12px 0 #D0C5AF,0 30px 40px rgba(35,48,68,.12)}.card:hover .pop{transform:translateZ(30px) rotate(-8deg)}.pop{transition:transform .4s}
+.btn{display:inline-flex;align-items:center;min-height:54px;padding:0 28px;border-radius:14px;text-decoration:none;font-weight:700;font-size:16px;box-shadow:0 5px 0 rgba(35,48,68,.25);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 7px 0 rgba(35,48,68,.25)}.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(35,48,68,.25)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="font-family: 'Nunito Sans', sans-serif; color: #233044; background: #FBF6EC; overflow: hidden">
+
+<section style="position: relative; min-height: 1000px; overflow: hidden; background: #DCEEF5">
+<div aria-hidden="true" style="position: absolute; right: 12%; top: 90px; width: 120px; height: 120px; border-radius: 50%; background: #E9B949; box-shadow: 0 6px 0 #D3A23A"></div>
+<div aria-hidden="true"><span class="pcloud" style="left: 8%; top: 150px; width: 150px"></span><span class="pcloud" style="left: 46%; top: 90px; width: 120px; animation-delay: -2s"></span><span class="pcloud" style="left: 70%; top: 250px; width: 170px; animation-delay: -4s"></span></div>
+<div class="fly" aria-hidden="true" style="top: 300px; animation-duration: 18s"><svg width="44" height="30" viewBox="0 0 44 30"><path d="M2 16 L42 2 L22 28 L18 18 Z" fill="#fff" stroke="#233044" stroke-width="1.5" stroke-linejoin="round"></path><path d="M18 18 L42 2" stroke="#233044" stroke-width="1.5"></path></svg></div>
+<div class="fly" aria-hidden="true" style="top: 420px; animation-duration: 26s; animation-delay: -12s"><svg width="34" height="24" viewBox="0 0 44 30"><path d="M2 16 L42 2 L22 28 L18 18 Z" fill="#fff" stroke="#233044" stroke-width="1.5" stroke-linejoin="round"></path><path d="M18 18 L42 2" stroke="#233044" stroke-width="1.5"></path></svg></div>
+<svg class="layer" aria-hidden="true" viewBox="0 0 2880 300" preserveAspectRatio="none" style="height: 340px; animation-duration: 150s; filter: drop-shadow(0 -6px 0 rgba(35,48,68,.08))"><path d="M0 114 C120 114 120 105 240 105 C360 105 360 76 480 76 C600 76 600 113 720 113 C840 113 840 109 960 109 C1080 109 1080 103 1200 103 C1320 103 1320 114 1440 114 C1560 114 1560 105 1680 105 C1800 105 1800 76 1920 76 C2040 76 2040 113 2160 113 C2280 113 2280 109 2400 109 C2520 109 2520 103 2640 103 C2760 103 2760 114 2880 114 L2880 300 L0 300 Z" fill="#BFE0CC"></path></svg>
+<svg class="layer" aria-hidden="true" viewBox="0 0 2880 300" preserveAspectRatio="none" style="height: 260px; animation-duration: 100s; filter: drop-shadow(0 -6px 0 rgba(35,48,68,.10))"><path d="M0 167 C120 167 120 154 240 154 C360 154 360 153 480 153 C600 153 600 190 720 190 C840 190 840 199 960 199 C1080 199 1080 174 1200 174 C1320 174 1320 167 1440 167 C1560 167 1560 154 1680 154 C1800 154 1800 153 1920 153 C2040 153 2040 190 2160 190 C2280 190 2280 199 2400 199 C2520 199 2520 174 2640 174 C2760 174 2760 167 2880 167 L2880 300 L0 300 Z" fill="#A8D5BA"></path></svg>
+<svg class="layer" aria-hidden="true" viewBox="0 0 2880 300" preserveAspectRatio="none" style="height: 180px; animation-duration: 70s; filter: drop-shadow(0 -6px 0 rgba(35,48,68,.12))"><path d="M0 237 C120 237 120 216 240 216 C360 216 360 216 480 216 C600 216 600 208 720 208 C840 208 840 241 960 241 C1080 241 1080 238 1200 238 C1320 238 1320 237 1440 237 C1560 237 1560 216 1680 216 C1800 216 1800 216 1920 216 C2040 216 2040 208 2160 208 C2280 208 2280 241 2400 241 C2520 241 2520 238 2640 238 C2760 238 2760 237 2880 237 L2880 300 L0 300 Z" fill="#FBF6EC"></path></svg>
+
+<header style="position: relative; max-width: 1240px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="#" class="gs" style="text-decoration: none; font-size: 30px; font-weight: 800">yourbrand</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 28px; font-size: 16px; font-weight: 600"><a href="#features" style="text-decoration: none">Features</a><a href="#how" style="text-decoration: none">How it works</a><a href="#" style="text-decoration: none">Pricing</a><a href="#" style="text-decoration: none">About</a></nav>
+<div style="display: flex; gap: 10px; flex-wrap: wrap"><a class="btn" href="#" style="background: #fff">Log in</a><a class="btn" href="#" style="background: #233044; color: #fff">Get started</a></div>
+</header>
+
+<div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 48px 32px 0; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start">
+<div style="flex: 1 1 560px; min-width: 0">
+<span style="display: inline-block; background: #fff; border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: 14px; color: #2E7BA0; box-shadow: 0 4px 0 #E7DFCF">Folded with care, sent on time</span>
+<h1 class="gs" style="margin: 20px 0 0; font-size: clamp(52px, 6.4vw, 94px); line-height: 1; font-weight: 800">Send your posts<br><span style="color: #2E7BA0">flying — approved.</span></h1>
+<p style="margin: 22px 0 0; font-size: 20px; line-height: 1.65; max-width: 520px; color: #3E4C60">Create posts, get your client's yes from a single link, and launch them to Facebook, Instagram and LinkedIn — with proof of every approval.</p>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px"><a class="btn" href="#" style="background: #E9B949; color: #233044; min-height: 58px; padding: 0 32px; font-size: 17px">Start for free</a><a class="btn" href="#how" style="background: #fff; min-height: 58px; padding: 0 32px; font-size: 17px">See how it works</a></div>
+</div>
+<div style="flex: 1 1 360px; min-width: 0; display: flex; justify-content: center; perspective: 900px; padding-top: 60px">
+<div class="plane3d" aria-hidden="true">
+<svg width="260" height="160" viewBox="0 0 260 160" style="position: absolute; inset: 0; transform: rotateX(18deg)"><path d="M10 90 L250 20 L130 150 L110 104 Z" fill="#FFFFFF" stroke="#233044" stroke-width="2" stroke-linejoin="round"></path></svg>
+<svg width="260" height="160" viewBox="0 0 260 160" style="position: absolute; inset: 0; transform: rotateX(-22deg) translateZ(8px)"><path d="M110 104 L250 20 L150 120 Z" fill="#E6EEF3" stroke="#233044" stroke-width="2" stroke-linejoin="round"></path></svg>
+<div style="position: absolute; left: 70px; top: 46px; transform: translateZ(30px) rotate(-14deg); background: #E9B949; color: #233044; border-radius: 8px; padding: 6px 10px; font-weight: 800; font-size: 13px; box-shadow: 0 4px 0 #D3A23A">APPROVED</div>
+</div>
+</div>
+</div>
+</section>
+
+<div style="background: #FBF6EC; padding: 22px 32px; display: flex; flex-wrap: wrap; gap: 12px 52px; justify-content: center; align-items: center"><span style="font-size: 13px; font-weight: 700; letter-spacing: .22em; color: #2E7BA0">FLIES TO</span><span class="gs" style="font-size: 26px; font-weight: 800">Facebook</span><span class="gs" style="font-size: 26px; font-weight: 800">Instagram</span><span class="gs" style="font-size: 26px; font-weight: 800">LinkedIn</span></div>
+
+<section id="features" style="max-width: 1240px; margin: 0 auto; padding: 96px 32px 56px">
+<h2 class="gs" style="margin: 0; text-align: center; font-size: clamp(40px, 4.8vw, 66px); line-height: 1.04; font-weight: 800">Neatly folded <span style="color: #2E7BA0">features.</span></h2>
+<p style="margin: 14px 0 0; text-align: center; font-size: 17px; color: #3E4C60">Hover a card — the paper lifts off the page.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 26px; margin-top: 52px">
+<div class="wrap"><div class="card"><span class="pop" aria-hidden="true" style="display: inline-block; width: 46px; height: 46px; border-radius: 12px; background: #BFE0CC; box-shadow: 0 4px 0 #9CC8AE"></span><h3 class="gs" style="margin: 16px 0 8px; font-size: 24px; font-weight: 800">Post Studio</h3><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #3E4C60">Write once, preview every platform, limits as you type.</p></div></div>
+<div class="wrap"><div class="card"><span class="pop" aria-hidden="true" style="display: inline-block; width: 46px; height: 46px; border-radius: 12px; background: #BFDDEB; box-shadow: 0 4px 0 #9CC3D5"></span><h3 class="gs" style="margin: 16px 0 8px; font-size: 24px; font-weight: 800">Locked approvals</h3><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #3E4C60">The approved version is fixed. Edits need a new yes.</p></div></div>
+<div class="wrap"><div class="card"><span class="pop" aria-hidden="true" style="display: inline-block; width: 46px; height: 46px; border-radius: 12px; background: #F3D58A; box-shadow: 0 4px 0 #D3B060"></span><h3 class="gs" style="margin: 16px 0 8px; font-size: 24px; font-weight: 800">Client links</h3><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #3E4C60">Clients approve from a link. No account needed.</p></div></div>
+<div class="wrap"><div class="card"><span class="pop" aria-hidden="true" style="display: inline-block; width: 46px; height: 46px; border-radius: 12px; background: #F3D58A; box-shadow: 0 4px 0 #D3B060"></span><h3 class="gs" style="margin: 16px 0 8px; font-size: 24px; font-weight: 800">Certificates</h3><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #3E4C60">Who approved, what and when — verifiable by anyone.</p></div></div>
+<div class="wrap"><div class="card"><span class="pop" aria-hidden="true" style="display: inline-block; width: 46px; height: 46px; border-radius: 12px; background: #BFE0CC; box-shadow: 0 4px 0 #9CC8AE"></span><h3 class="gs" style="margin: 16px 0 8px; font-size: 24px; font-weight: 800">Reminders</h3><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #3E4C60">Deadlines and email nudges, so approvals never stall.</p></div></div>
+<div class="wrap"><div class="card"><span class="pop" aria-hidden="true" style="display: inline-block; width: 46px; height: 46px; border-radius: 12px; background: #BFDDEB; box-shadow: 0 4px 0 #9CC3D5"></span><h3 class="gs" style="margin: 16px 0 8px; font-size: 24px; font-weight: 800">Clear results</h3><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #3E4C60">Each platform's status, with a reason if one fails.</p></div></div>
+</div>
+</section>
+
+<section id="how" style="max-width: 1240px; margin: 0 auto; padding: 56px 32px 104px">
+<h2 class="gs" style="margin: 0; text-align: center; font-size: clamp(40px, 4.8vw, 66px); line-height: 1.04; font-weight: 800">Four simple folds</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 26px; margin-top: 52px">
+<div class="card" style="flex: 1 1 240px"><p class="gs" style="margin: 0; font-size: 36px; font-weight: 800; color: #2E7BA0">1</p><h3 style="margin: 8px 0 6px; font-size: 19px; font-weight: 700">Set up your brand</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #3E4C60">Logo, tone, audience, accounts.</p></div>
+<div class="card" style="flex: 1 1 240px"><p class="gs" style="margin: 0; font-size: 36px; font-weight: 800; color: #2E7BA0">2</p><h3 style="margin: 8px 0 6px; font-size: 19px; font-weight: 700">Create the post</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #3E4C60">Words, photos, hashtags.</p></div>
+<div class="card" style="flex: 1 1 240px"><p class="gs" style="margin: 0; font-size: 36px; font-weight: 800; color: #2E7BA0">3</p><h3 style="margin: 8px 0 6px; font-size: 19px; font-weight: 700">Get the yes</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #3E4C60">Approved and locked.</p></div>
+<div class="card" style="flex: 1 1 240px"><p class="gs" style="margin: 0; font-size: 36px; font-weight: 800; color: #2E7BA0">4</p><h3 style="margin: 8px 0 6px; font-size: 19px; font-weight: 700">Let it fly</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #3E4C60">Published on time, result shown.</p></div>
+</div>
+</section>
+
+<section style="max-width: 1240px; margin: 0 auto 96px; padding: 0 32px">
+<div style="background: #BFDDEB; border-radius: 24px; padding: 80px 40px; text-align: center; box-shadow: 0 6px 0 #9CC3D5, 0 12px 0 #86B3C7">
+<h2 class="gs" style="margin: 0 auto; font-size: clamp(42px, 5.4vw, 80px); line-height: 1; font-weight: 800; max-width: 880px">Fold. Approve. <span style="color: #1F5E7C">Fly.</span></h2>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 34px"><a class="btn" href="#" style="background: #233044; color: #fff; min-height: 58px; padding: 0 32px; font-size: 17px">Start for free</a><a class="btn" href="#" style="background: #fff; min-height: 58px; padding: 0 32px; font-size: 17px">Log in</a></div>
+</div>
+</section>
+
+<footer style="border-top: 2px dashed #DCD2BF">
+<div style="max-width: 1240px; margin: 0 auto; padding: 52px 32px 28px; display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between">
+<div style="flex: 1 1 260px"><div class="gs" style="font-size: 28px; font-weight: 800">yourbrand</div><p style="margin: 8px 0 0; font-size: 15px; line-height: 1.6; max-width: 280px; color: #3E4C60">Create, approve and publish social posts — with proof.</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 56px; font-size: 15px">
+<div style="display: flex; flex-direction: column; gap: 10px"><strong>Product</strong><a href="#">Features</a><a href="#">Pricing</a><a href="#">Security</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><strong>Company</strong><a href="#">About</a><a href="#">Contact</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><strong>Legal</strong><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Data Deletion</a><a href="#">Cookie Policy</a></div>
+</div>
+</div>
+<p style="max-width: 1240px; margin: 0 auto; padding: 18px 32px 36px; font-size: 14px; color: #3E4C60">© 2026 [Company name]. All rights reserved.</p>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3100}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

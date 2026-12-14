@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option 46 — You've Got a Link</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5FF}
+a{color:#1B1640}a:hover{color:#4A35E8}
+.w a{color:#fff}.w a:hover{color:#FFD43B}
+.ink{color:#514B7A}
+@keyframes wig{0%,84%,100%{transform:rotate(0)}88%{transform:rotate(-4deg)}92%{transform:rotate(4deg)}96%{transform:rotate(-2deg)}} @keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,212,59,.7)}100%{box-shadow:0 0 0 26px rgba(255,212,59,0)}} @keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}} @keyframes tw{0%,100%{opacity:.2}50%{opacity:1}}
+.fl{animation:fl 7s ease-in-out infinite}.st{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
+button{font-family:inherit;cursor:pointer;border:0}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:54px;padding:0 30px;border-radius:999px;text-decoration:none;font-weight:700;font-size:16px;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(13,8,60,.35)}
+.chip{position:absolute;background:#fff;color:#1B1640;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;box-shadow:0 18px 30px rgba(13,8,60,.4);transition:opacity .5s,transform .5s cubic-bezier(.2,1.5,.4,1)}
+.card{background:#fff;border-radius:22px;padding:28px;box-shadow:0 10px 30px rgba(43,31,168,.08);transition:transform .35s,box-shadow .35s}.card:hover{transform:translateY(-10px);box-shadow:0 30px 60px rgba(43,31,168,.18)}
+.gl{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:22px;padding:28px;transition:transform .35s,background .35s}.gl:hover{transform:translateY(-8px);background:rgba(255,255,255,.18)}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.stamp{aspect-ratio:4/5;border:5px dotted #F6F5FF;border-radius:6px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:14px;color:#1B1640;font-size:17px;font-weight:700;text-align:left;transition:transform .35s cubic-bezier(.2,1.5,.4,1),box-shadow .35s}
+.stamp:hover{box-shadow:0 18px 30px rgba(43,31,168,.25)}
+.stop{position:absolute;top:22px;width:48px;height:48px;margin-left:-24px;border-radius:50%;font-size:18px;font-weight:800;border:2px solid rgba(255,255,255,.6);transition:background .4s,color .4s,transform .2s}.stop:hover{transform:scale(1.12)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="font-family: 'Poppins', sans-serif; color: #1B1640; background: #F6F5FF; overflow: hidden">
+
+<section class="w" style="position: relative; overflow: hidden; color: #fff; background: radial-gradient(620px 420px at 50% 68%, rgba(140,110,255,.7), transparent 70%), linear-gradient(160deg, #120830 0%, #2B1FA8 55%, #4A35E8 100%)">
+<div aria-hidden="true"><span class="st" style="left: 8%; top: 160px"></span><span class="st" style="left: 20%; top: 420px; animation-delay: -1s"></span><span class="st" style="left: 31%; top: 240px; animation-delay: -2s"></span><span class="st" style="left: 70%; top: 200px; animation-delay: -.5s"></span><span class="st" style="left: 84%; top: 460px; animation-delay: -1.5s"></span><span class="st" style="left: 92%; top: 180px; animation-delay: -2.5s"></span><span class="st" style="left: 12%; top: 700px; animation-delay: -1.2s"></span><span class="st" style="left: 88%; top: 760px; animation-delay: -2.2s"></span></div>
+
+<header style="position: relative; max-width: 1240px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="#" style="text-decoration: none; font-size: 24px; font-weight: 800">yourbrand</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 28px; font-size: 15px; font-weight: 500"><a href="#features" style="text-decoration: none">Features</a><a href="#how" style="text-decoration: none">How it works</a><a href="#" style="text-decoration: none">Pricing</a><a href="#" style="text-decoration: none">About</a></nav>
+<div style="display: flex; gap: 10px; flex-wrap: wrap"><a class="btn" href="#" style="min-height: 46px; padding: 0 24px; border: 1.5px solid rgba(255,255,255,.6)">Log in</a><a class="btn" href="#" style="min-height: 46px; padding: 0 24px; background: #FFD43B; color: #120830">Get started</a></div>
+</header>
+
+<div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 24px 32px 150px; display: flex; flex-wrap: wrap; gap: 40px; align-items: center">
+<div style="flex: 1 1 480px; min-width: 0; min-height: 400px">
+<p style="margin: 0; font-size: 14px; font-weight: 700; letter-spacing: .22em; color: #FFD43B">{{eye}}</p>
+<h1 style="margin: 14px 0 0; font-size: clamp(38px, 4.4vw, 64px); line-height: 1.1; font-weight: 700; letter-spacing: -.02em">{{h}}</h1>
+<p style="margin: 16px 0 0; font-size: 19px; line-height: 1.6; max-width: 520px; color: #E1DDFF">{{p}}</p>
+<div style="display: {{hintDisp}}; margin-top: 26px; font-size: 17px; font-weight: 700; color: #FFD43B">{{hint}}</div>
+<div style="display: {{ctaDisp}}; gap: 12px; flex-wrap: wrap; margin-top: 26px"><a class="btn" href="#" style="background: #FFD43B; color: #120830">Start for free</a><button class="btn" onClick="{{reset}}" style="background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.6)">Seal it again</button></div>
+</div>
+
+<div style="flex: 1 1 460px; min-width: 0; height: 620px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 30px; box-sizing: border-box; perspective: 1400px">
+<div style="transform: {{envT}}; transition: transform .7s cubic-bezier(.3,1,.3,1)">
+<div style="position: relative; width: 380px; height: 250px; animation: {{wig}}">
+<div aria-hidden="true" style="position: absolute; inset: 0; border-radius: 18px; background: #CFC6FF; box-shadow: 0 40px 70px rgba(8,4,40,.55)"></div>
+
+<div style="position: absolute; left: 30px; right: 30px; top: 18px; background: #fff; color: #1B1640; border-radius: 16px; padding: 14px; box-sizing: border-box; text-align: left; box-shadow: 0 30px 60px rgba(8,4,40,.45); transform-origin: 50% 0; transform: {{cardT}}; transition: transform .8s cubic-bezier(.2,1.2,.3,1); z-index: {{cardZ}}">
+<div class="ink" style="font-size: 12px">Approval request · Chai &amp; Co.</div>
+<div style="position: relative; margin-top: 8px; height: 120px; border-radius: 12px; background: linear-gradient(135deg, #FFC24B, #FF8A3D); display: flex; align-items: center; justify-content: center; overflow: hidden"><span style="border: 3px solid #120830; background: #FFD43B; color: #120830; border-radius: 8px; padding: 4px 12px; font-size: 20px; font-weight: 800; letter-spacing: .06em; transform: {{stamp}}; opacity: {{stampOp}}; transition: transform .45s cubic-bezier(.2,1.6,.4,1), opacity .25s">APPROVED</span></div>
+<p style="margin: 10px 0 0; font-size: 13px; line-height: 1.45">Monsoon menu drops Friday. Masala chai on us for the first 50.</p>
+<button onClick="{{approve}}" style="margin-top: 10px; width: 100%; min-height: 44px; border-radius: 12px; background: #4A35E8; color: #fff; font-size: 15px; font-weight: 700; pointer-events: {{cardPE}}">{{btnText}}</button>
+</div>
+
+<div aria-hidden="true" style="position: absolute; inset: 0; border-radius: 18px; background: #fff; clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%); z-index: 3"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 160px; background: #E4DEFF; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; transform: {{flap}}; transition: transform .6s ease-in; z-index: {{flapZ}}"></div>
+<span aria-hidden="true" style="position: absolute; left: 50%; top: 122px; width: 62px; height: 62px; margin-left: -31px; border-radius: 50%; background: #FFD43B; color: #120830; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 24px; z-index: 5; animation: ring 1.6s infinite; opacity: {{sealOp}}; transition: opacity .3s">1</span>
+<button onClick="{{open}}" aria-label="Open the envelope" style="position: absolute; inset: -20px; background: transparent; z-index: 6; display: {{openDisp}}"></button>
+
+<span class="chip" style="left: -80px; top: -330px; z-index: 9; opacity: {{chipOp}}; transform: {{chipT}}">Version locked</span>
+<span class="chip" style="right: -90px; top: -200px; z-index: 9; opacity: {{chipOp}}; transform: {{chipT}}; transition-delay: .25s; background: #FFD43B">Certificate AC-2026-0142</span>
+<span class="chip" style="left: -120px; top: 40px; z-index: 9; opacity: {{chipOp}}; transform: {{chipT}}; transition-delay: .5s; background: #5CE1FF">Published · Fri 6:30 PM</span>
+</div>
+</div>
+</div>
+</div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: -1px; height: 120px; background: #F6F5FF; clip-path: polygon(0 100%, 100% 0, 100% 100%)"></div>
+</section>
+
+<div style="max-width: 1240px; margin: 0 auto; padding: 20px 32px 0; display: flex; flex-wrap: wrap; gap: 12px 48px; justify-content: center; align-items: center"><span class="ink" style="font-size: 15px">Publishes to</span><strong style="font-size: 24px">Facebook</strong><strong style="font-size: 24px">Instagram</strong><strong style="font-size: 24px">LinkedIn</strong></div>
+
+<section id="features" style="max-width: 1240px; margin: 0 auto; padding: 96px 32px 90px">
+<p style="margin: 0; text-align: center; font-size: 14px; font-weight: 700; letter-spacing: .2em; color: #4A35E8">WHAT'S IN THE ENVELOPE</p>
+<h2 style="margin: 12px auto 0; text-align: center; font-size: clamp(34px, 4.2vw, 58px); line-height: 1.12; font-weight: 700; letter-spacing: -.02em; max-width: 780px">Six stamps. <span style="color: #4A35E8">Pick one to read the postcard.</span></h2>
+<div style="display: flex; flex-wrap: wrap; gap: 44px; margin-top: 60px; align-items: center">
+<div style="flex: 1 1 380px; max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px">
+<sc-for list="{{ stamps }}" as="st" hint-placeholder-count="6"><button class="stamp" onClick="{{ st.pick }}" style="background: {{st.bg}}; transform: {{st.tf}}"><span style="font-size: 30px; font-weight: 800; opacity: .55">{{st.n}}</span><span>{{st.short}}</span></button></sc-for>
+</div>
+<div style="flex: 1 1 480px; min-width: 0; background: #fff; border-radius: 10px; box-shadow: 0 30px 60px rgba(43,31,168,.16); border-top: 12px solid {{cur.bg}}; transition: border-color .4s; padding: 34px; display: flex; flex-wrap: wrap; gap: 28px; transform: rotate(-1.5deg)">
+<div style="flex: 2 1 260px; min-width: 0"><p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .2em; color: #4A35E8">STAMP {{cur.n}} OF 6</p><h3 style="margin: 12px 0 0; font-size: 32px; line-height: 1.15; font-weight: 700">{{cur.t}}</h3><p class="ink" style="margin: 14px 0 0; font-size: 18px; line-height: 1.65; min-height: 90px">{{cur.d}}</p></div>
+<div aria-hidden="true" style="flex: 1 1 150px; border-left: 2px solid #E6E3F7; padding-left: 24px; display: flex; flex-direction: column; gap: 14px; justify-content: center"><span style="align-self: flex-end; width: 84px; height: 84px; border-radius: 50%; border: 3px double #4A35E8; color: #4A35E8; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; letter-spacing: .1em; transform: rotate(14deg)">APPROVED</span><span style="height: 2px; background: #E6E3F7"></span><span style="height: 2px; background: #E6E3F7"></span><span style="height: 2px; width: 70%; background: #E6E3F7"></span></div>
+</div>
+</div>
+</section>
+
+<section id="how" class="w" style="position: relative; overflow: hidden; color: #fff; background: linear-gradient(160deg, #120830 0%, #2B1FA8 55%, #4A35E8 100%)">
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: -1px; height: 110px; background: #F6F5FF; clip-path: polygon(0 0, 100% 0, 0 100%)"></div>
+<div style="position: relative; max-width: 1100px; margin: 0 auto; padding: 170px 32px 110px; text-align: center">
+<p style="margin: 0; font-size: 14px; font-weight: 700; letter-spacing: .2em; color: #FFD43B">TRACK THE DELIVERY</p>
+<h2 style="margin: 12px 0 0; font-size: clamp(34px, 4.2vw, 58px); line-height: 1.12; font-weight: 700; letter-spacing: -.02em">Follow one post from <span style="color: #FFD43B">draft to delivered.</span></h2>
+<div style="position: relative; height: 92px; margin-top: 64px">
+<div aria-hidden="true" style="position: absolute; left: 8%; right: 8%; top: 45px; border-top: 3px dashed rgba(255,255,255,.45)"></div>
+<sc-for list="{{ stops }}" as="sp" hint-placeholder-count="4"><button class="stop" onClick="{{ sp.go }}" aria-label="{{sp.label}}" style="left: {{sp.x}}; background: {{sp.bg}}; color: {{sp.fg}}">{{sp.n}}</button></sc-for>
+<span aria-hidden="true" style="position: absolute; top: -18px; left: {{planeX}}; width: 54px; height: 36px; margin-left: -27px; border-radius: 6px; background: #fff; box-shadow: 0 10px 20px rgba(8,4,40,.4); transition: left .9s cubic-bezier(.5,0,.2,1)"><span style="position: absolute; inset: 0; background: #E4DEFF; clip-path: polygon(0 0, 100% 0, 50% 60%); border-radius: 6px"></span></span>
+</div>
+<div style="max-width: 620px; margin: 34px auto 0; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.28); border-radius: 24px; padding: 32px">
+<p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .2em; color: #5CE1FF">STOP {{stop.n}} OF 4</p>
+<h3 style="margin: 10px 0 0; font-size: 30px; font-weight: 700">{{stop.t}}</h3>
+<p style="margin: 10px 0 0; font-size: 18px; line-height: 1.6; color: #E1DDFF; min-height: 58px">{{stop.d}}</p>
+<button class="btn" onClick="{{next}}" style="margin-top: 16px; background: #fff; color: #120830">{{nextText}}</button>
+</div>
+<div style="margin-top: 80px"><h2 style="margin: 0 auto; font-size: clamp(34px, 4.2vw, 56px); line-height: 1.12; font-weight: 700; max-width: 760px">Send your first approval link today.</h2><div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 28px"><a class="btn" href="#" style="background: #FFD43B; color: #120830; min-height: 58px">Start for free</a><a class="btn" href="#" style="border: 1.5px solid rgba(255,255,255,.6); min-height: 58px">Log in</a></div></div>
+</div>
+</section>
+
+<footer class="w" style="background: #0D0624; color: #fff">
+<div style="max-width: 1240px; margin: 0 auto; padding: 52px 32px 28px; display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between">
+<div style="flex: 1 1 260px"><div style="font-size: 22px; font-weight: 800">yourbrand</div><p style="margin: 8px 0 0; font-size: 15px; line-height: 1.6; max-width: 280px; color: #CFC8F5">Create, approve and publish social posts — with proof.</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 56px; font-size: 15px">
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #FFD43B">Product</strong><a href="#">Features</a><a href="#">Pricing</a><a href="#">Security</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #FFD43B">Company</strong><a href="#">About</a><a href="#">Contact</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #FFD43B">Legal</strong><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Data Deletion</a><a href="#">Cookie Policy</a></div>
+</div>
+</div>
+<p style="max-width: 1240px; margin: 0 auto; padding: 18px 32px 36px; font-size: 14px; color: #CFC8F5">© 2026 [Company name]. All rights reserved.</p>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3200}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const st = s.st || 0;
+const F = [
+['Client approval links', 'Links', 'Clients approve or ask for changes from a link. No account, no app, no password.', '#FFD43B'],
+['Locked approvals', 'Locked', 'The approved version is locked. Any edit sends it back for a new yes.', '#5CE1FF'],
+['Approval certificates', 'Proof', 'Who approved what and when, on a certificate anyone can verify.', '#C8B8FF'],
+['Post Studio', 'Studio', 'Write once, preview every platform, and see character limits as you type.', '#FFB98A'],
+['Deadlines and reminders', 'Nudges', 'Set a due date; reminder emails go out so approvals never stall.', '#9BE7B4'],
+['Clear publishing status', 'Status', 'Each platform reports back, with a plain reason if anything fails.', '#FFE08A']
+];
+const fsel = s.fsel || 0;
+const stamps = F.map((f, i) => ({ n: '0' + (i + 1), short: f[1], bg: f[3], tf: i === fsel ? 'rotate(0deg) scale(1.1)' : 'rotate(' + (i % 2 ? 4 : -4) + 'deg) scale(.96)', pick: () => this.setState({ fsel: i }) }));
+const S = [
+['Set up your brand', 'Logo, tone, audience and social accounts. You do this once.'],
+['Create the post', 'Caption, photos and hashtags in Post Studio, previewed per platform.'],
+['Send the link', 'Your client taps Approve. That exact version locks and gets a certificate.'],
+['It publishes', 'On time, with the result shown for each platform.']
+];
+const stp = s.stp || 0;
+const X = ['8%', '36%', '64%', '92%'];
+const stops = S.map((x, i) => ({ n: i + 1, x: X[i], label: 'Stop ' + (i + 1) + ': ' + x[0], bg: i <= stp ? '#FFD43B' : 'rgba(255,255,255,.14)', fg: i <= stp ? '#120830' : '#FFFFFF', go: () => this.setState({ stp: i }) }));
+return {
+stamps: stamps,
+cur: { n: fsel + 1, t: F[fsel][0], d: F[fsel][2], bg: F[fsel][3] },
+stops: stops,
+stop: { n: stp + 1, t: S[stp][0], d: S[stp][1] },
+planeX: X[stp],
+next: () => this.setState({ stp: (stp + 1) % 4 }),
+nextText: stp === 3 ? 'Back to the start' : 'Next stop',
+open: () => this.setState({ st: 1 }),
+approve: () => this.setState({ st: 2 }),
+reset: () => this.setState({ st: 0 }),
+eye: st === 0 ? 'PSST. SOMETHING JUST ARRIVED' : st === 1 ? 'THIS IS ALL YOUR CLIENT EVER SEES' : 'AND THAT IS THE WHOLE PRODUCT',
+h: st === 0 ? 'Your client sent you one link. Open it.' : st === 1 ? 'One post. One button. No login.' : 'Approved. Locked. Certified. Published.',
+p: st === 0 ? 'Go on — click the envelope.' : st === 1 ? 'You are the client now. Tap Approve on the card.' : 'One tap from the client did all of that. Now imagine it for every post you make.',
+wig: st === 0 ? 'wig 3s ease-in-out infinite' : 'none',
+flap: st === 0 ? 'rotateX(0deg)' : 'rotateX(180deg)',
+flapZ: st === 0 ? 4 : 0,
+sealOp: st === 0 ? 1 : 0,
+openDisp: st === 0 ? 'block' : 'none',
+cardT: st === 0 ? 'scale(.78)' : 'translateY(-290px) scale(1.1)',
+envT: st === 0 ? 'translateY(-150px)' : 'translateY(0)',
+cardZ: st === 0 ? 1 : 8,
+cardPE: st === 1 ? 'auto' : 'none',
+btnText: st === 2 ? 'Approved' : 'Approve',
+stamp: st === 2 ? 'scale(1) rotate(-10deg)' : 'scale(2.4) rotate(-10deg)',
+stampOp: st === 2 ? 1 : 0,
+chipOp: st === 2 ? 1 : 0,
+chipT: st === 2 ? 'scale(1)' : 'scale(.6)',
+hint: st === 0 ? 'Click the envelope' : 'Tap Approve on the card',
+hintDisp: st === 2 ? 'none' : 'block',
+ctaDisp: st === 2 ? 'flex' : 'none'
+};
+}
+}
+</script>
+</body>
+</html>

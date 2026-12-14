@@ -12,7 +12,7 @@ import { accountHealth } from "@/lib/accountHealth";
 import { api, type Post, type UsageSummary } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatDateTime, humanize, platformName } from "@/lib/format";
-import { keys, platformEnabled, useAccounts, useFeatures, useHome, useTemplates } from "@/lib/queries";
+import { keys, platformEnabled, useAccounts, useFeatureOff, useFeatures, useHome, useTemplates } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { ALL_BRANDS, useWorkspace } from "@/lib/workspace";
 
@@ -73,7 +73,13 @@ export function HomePage() {
     enabled: !!workspace,
   });
   const selectedBrand = brands.find((b) => b.id === brandId);
-  const ideas = useTemplates({ industry: selectedBrand?.industry ?? brands[0]?.industry ?? undefined });
+  const templatesOff = useFeatureOff("caption_templates");
+  // Ideas match a brand's industry, so wait for the brands: asking earlier fetches
+  // the whole library and keeps it cached for the Templates page.
+  const ideas = useTemplates(
+    { industry: selectedBrand?.industry ?? brands[0]?.industry ?? undefined },
+    { enabled: brands.length > 0 },
+  );
   const brandOf = (id: string) => brands.find((b) => b.id === id);
 
   const now = Date.now();
@@ -186,11 +192,13 @@ export function HomePage() {
         accent="Today"
         actions={
           <>
-            <Button asChild variant="outline" size="lg">
-              <Link to="/templates">
-                <LayoutTemplate aria-hidden="true" /> Use a template
-              </Link>
-            </Button>
+            {!templatesOff && (
+              <Button asChild variant="outline" size="lg">
+                <Link to="/templates">
+                  <LayoutTemplate aria-hidden="true" /> Use a template
+                </Link>
+              </Button>
+            )}
             <NewPostButton size="lg" />
           </>
         }
@@ -224,7 +232,7 @@ export function HomePage() {
               <ol className="m-0 flex flex-col gap-3 p-0">
                 <SetupStep done={setup.brand} to="/brands" title="Add a brand" hint="Who you post for. Agencies add one per client." />
                 <SetupStep done={setup.account} to="/accounts" title="Connect a social account" hint="Facebook and Instagram, or a test account while you try things." />
-                <SetupStep done={setup.post} to="/posts/new" title="Write your first post" hint="Start from a Smart Template in two clicks." />
+                <SetupStep done={setup.post} to="/posts/new" title="Write your first post" hint={templatesOff ? "Write it, add a photo, and send it for review." : "Start from a Smart Template in two clicks."} />
                 <SetupStep done={setup.approved} to="/posts" title="Get it approved" hint="Then schedule it or post it right away." />
               </ol>
             ) : todosLoading ? (
@@ -423,47 +431,49 @@ export function HomePage() {
           </Tile>
         )}
 
-        <Tile aria-labelledby="ideas-h" className="min-w-0 flex-[1.3_1_420px] gap-4 p-6">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <TileTitle id="ideas-h">Stuck for an Idea?</TileTitle>
-              <p className="mt-1 mb-0 text-sm text-muted-foreground">
-                Smart Templates{selectedBrand?.industry ? ` for ${humanize(selectedBrand.industry).toLowerCase()}` : ""}. Fill in the blanks and send for review.
-              </p>
+        {!templatesOff && (
+          <Tile aria-labelledby="ideas-h" className="min-w-0 flex-[1.3_1_420px] gap-4 p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <TileTitle id="ideas-h">Stuck for an Idea?</TileTitle>
+                <p className="mt-1 mb-0 text-sm text-muted-foreground">
+                  Smart Templates{selectedBrand?.industry ? ` for ${humanize(selectedBrand.industry).toLowerCase()}` : ""}. Fill in the blanks and send for review.
+                </p>
+              </div>
+              <Link to="/templates" className="shrink-0 text-sm font-semibold text-accent-foreground">
+                All templates
+              </Link>
             </div>
-            <Link to="/templates" className="shrink-0 text-sm font-semibold text-accent-foreground">
-              All templates
-            </Link>
-          </div>
-          {ideas.isLoading ? (
-            <Skeleton className="h-28" />
-          ) : (ideas.data?.items ?? []).length === 0 || brands.length === 0 ? (
-            <p className="m-0 text-sm text-muted-foreground">Add a brand with an industry to get matching ideas.</p>
-          ) : (
-            <ul className="m-0 grid grid-cols-1 gap-2.5 p-0 sm:grid-cols-2">
-              {(ideas.data?.items ?? []).slice(0, 4).map((t) => {
-                const brand = selectedBrand ?? brands.find((b) => b.industry === t.industry) ?? brands[0]!;
-                return (
-                  <li key={t.id} className="list-none">
-                    <Link
-                      to={`/posts/new?brand=${brand.id}&template=${t.id}`}
-                      className="lift flex min-h-16 items-center gap-3 rounded-2xl border bg-secondary px-3.5 py-3 text-foreground no-underline hover:bg-surface-active"
-                    >
-                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent font-display text-base font-semibold text-eyebrow">
-                        {t.title.charAt(0)}
-                      </span>
-                      <span className="flex min-w-0 flex-1 flex-col leading-tight">
-                        <span className="truncate text-sm font-bold">{t.title}</span>
-                        <span className="truncate text-xs text-muted-foreground">{brand.name}</span>
-                      </span>
-                      <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </Tile>
+            {ideas.isLoading ? (
+              <Skeleton className="h-28" />
+            ) : (ideas.data?.items ?? []).length === 0 || brands.length === 0 ? (
+              <p className="m-0 text-sm text-muted-foreground">Add a brand with an industry to get matching ideas.</p>
+            ) : (
+              <ul className="m-0 grid grid-cols-1 gap-2.5 p-0 sm:grid-cols-2">
+                {(ideas.data?.items ?? []).slice(0, 4).map((t) => {
+                  const brand = selectedBrand ?? brands.find((b) => b.industry === t.industry) ?? brands[0]!;
+                  return (
+                    <li key={t.id} className="list-none">
+                      <Link
+                        to={`/posts/new?brand=${brand.id}&template=${t.id}`}
+                        className="lift flex min-h-16 items-center gap-3 rounded-2xl border bg-secondary px-3.5 py-3 text-foreground no-underline hover:bg-surface-active"
+                      >
+                        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent font-display text-base font-semibold text-eyebrow">
+                          {t.title.charAt(0)}
+                        </span>
+                        <span className="flex min-w-0 flex-1 flex-col leading-tight">
+                          <span className="truncate text-sm font-bold">{t.title}</span>
+                          <span className="truncate text-xs text-muted-foreground">{brand.name}</span>
+                        </span>
+                        <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Tile>
+        )}
       </div>
     </main>
   );
