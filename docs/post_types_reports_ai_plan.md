@@ -241,9 +241,12 @@ already used for `publish_jobs.result`.
 > - **Structured output via `messages.create` with a JSON schema**, not `messages.parse()`: `parse()` raises on a
 >   reply cut off at `max_tokens`, so the stop reason is checked first.
 > - **Practice writer** (`AI_PRACTICE_MODE`, development and browser tests only): placeholder text, no key, no cost.
-> - Still open: the model choice after the quality test (§4.6, needs an API key), allowance numbers per plan (C2),
->   a staff view of AI use per workspace, and a "Words to avoid" field in the brand form (the backend already reads
->   `brand_guidelines.banned_terms`).
+> - **Words to avoid** are set in the brand form (add and edit, up to 50) and saved as
+>   `brand_guidelines.banned_terms`; the brand's other guidelines are kept.
+> - **Staff see AI use per workspace** for the current month in the Usage report (and its CSV) and on the
+>   workspace's Usage tab: requests by result, tokens used and the share of the allowance. Only completed requests
+>   count as used. Numbers only, never prompts or captions.
+> - Still open: the model choice after the quality test (§4.6, needs an API key) and allowance numbers per plan (C2).
 
 ### 4.1 What the user gets (v1)
 

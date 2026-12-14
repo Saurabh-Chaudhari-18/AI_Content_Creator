@@ -2245,6 +2245,27 @@ export interface components {
             /** Cta */
             cta?: string | null;
         };
+        /**
+         * AIUsage
+         * @description AI writing this calendar month (UTC). Counts only: what people asked
+         *     and what the AI wrote are never stored, so they can't be shown here.
+         */
+        AIUsage: {
+            /** Completed */
+            completed: number;
+            /** Refused */
+            refused: number;
+            /** Failed */
+            failed: number;
+            /** Running */
+            running: number;
+            /** Interrupted */
+            interrupted: number;
+            /** Tokens Used */
+            tokens_used: number;
+            /** Percent Of Limit */
+            percent_of_limit: number | null;
+        };
         /** AIWriteRequest */
         AIWriteRequest: {
             /** Platforms */
@@ -4660,6 +4681,7 @@ export interface components {
             posts_logged_this_month: number;
             /** Posts In Table This Month */
             posts_in_table_this_month: number;
+            ai: components["schemas"]["AIUsage"];
             /** Limits */
             limits: {
                 [key: string]: number | null;

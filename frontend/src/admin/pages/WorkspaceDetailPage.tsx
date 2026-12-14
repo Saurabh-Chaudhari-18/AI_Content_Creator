@@ -10,7 +10,7 @@ import {
 import { useSlip, type Vals } from "../ChangeSlip";
 import {
   Chip, ErrorState, fmtDate, fmtDateTime, fmtShort, limitText, num, Pager, PageHead, Region,
-  SelectField, Skeleton, TrailItem, useCrumbs, valueText, WsStatus,
+  SelectField, shareText, Skeleton, TrailItem, useCrumbs, valueText, WsStatus,
 } from "../ui";
 import { planOptions } from "./WorkspacesPage";
 
@@ -466,10 +466,40 @@ function UsageTab({ w }: TabProps) {
               {cell("Media stored, MB", Math.round(r.media_stored_mb), "max_storage_mb")}
             </dl>
             <p className="small muted">Last 30 days: <span className="mono">{r.posts_created}</span> posts created, <span className="mono">{r.posts_published}</span> published, <span className="mono">{num(Math.round(r.media_uploaded_mb))}</span> MB uploaded.</p>
+            <AIUse r={r} />
           </>
         );
       }}
     </Region>
+  );
+}
+
+/** This month's AI writing in numbers. What was asked and written is never stored, so never shown. */
+function AIUse({ r }: { r: UsageRow }) {
+  const { ai } = r;
+  const limit = r.limits.max_ai_tokens_per_month;
+  const reading = (label: string, value: number, sub: string) => (
+    <div className="reading"><dt>{label}</dt><dd>{num(value)}</dd><dd className="sub">{sub}</dd></div>
+  );
+  return (
+    <section className="panel" aria-labelledby="h-ai">
+      <div className="panel__head"><h2 id="h-ai">AI writing this month</h2><p>Counts only. What people asked for and what the AI wrote are not stored.</p></div>
+      <div className="panel__body">
+        <dl className="readings readings--4">
+          <div className="reading">
+            <dt>Tokens used</dt>
+            <dd className={(ai.percent_of_limit ?? 0) > 100 ? "is-bad" : undefined}>{num(ai.tokens_used)}</dd>
+            <dd className="sub">of <span className="mono">{limit === 0 ? "0 (off)" : limitText(limit)}</span>{ai.percent_of_limit != null && `, ${shareText(ai.percent_of_limit, ai.tokens_used)}`}</dd>
+          </div>
+          {reading("Completed", ai.completed, "count as used")}
+          {reading("Refused", ai.refused, "not charged")}
+          {reading("Failed", ai.failed, "not charged")}
+        </dl>
+        {(ai.running > 0 || ai.interrupted > 0) && (
+          <p className="small muted">Also <span className="mono">{ai.running}</span> running now and <span className="mono">{ai.interrupted}</span> interrupted before an answer came back. Neither counts as used.</p>
+        )}
+      </div>
+    </section>
   );
 }
 

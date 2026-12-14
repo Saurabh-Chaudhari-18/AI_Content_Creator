@@ -29,6 +29,8 @@ export const fmtShort = (iso?: string | null) => {
   return `${t.getDate()} ${MONTHS[t.getMonth()]}`;
 };
 export const limitText = (v: number | null | undefined) => (v === null || v === undefined ? "Unlimited" : num(v));
+/** A share of a limit. Small but real use never reads as 0%. */
+export const shareText = (percent: number, used: number) => (used > 0 && percent < 0.1 ? "under 0.1%" : `${percent}%`);
 /** What a feature value reads as: Off, On, a number or Unlimited. */
 export const valueText = (type: string, enabled: boolean, limit: number | null | undefined) =>
   !enabled ? "Off" : type === "limit" ? limitText(limit) : "On";

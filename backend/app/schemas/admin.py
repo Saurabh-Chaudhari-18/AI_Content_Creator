@@ -427,6 +427,18 @@ class AdminSocialAccount(BaseModel):
 
 
 # ── Usage ─────────────────────────────────────────────────────────────
+class AIUsage(BaseModel):
+    """AI writing this calendar month (UTC). Counts only: what people asked
+    and what the AI wrote are never stored, so they can't be shown here."""
+    completed: int
+    refused: int
+    failed: int
+    running: int
+    interrupted: int                      # the request died before it got an answer
+    tokens_used: int                      # completed requests only
+    percent_of_limit: Optional[float]     # of max_ai_tokens_per_month; null = unlimited, or no allowance
+
+
 class UsageRow(BaseModel):
     workspace_id: UUID
     workspace_name: str
@@ -444,6 +456,7 @@ class UsageRow(BaseModel):
     # This calendar month (UTC): the usage log, and the posts table as a cross-check.
     posts_logged_this_month: int
     posts_in_table_this_month: int
+    ai: AIUsage
     limits: dict[str, Optional[int]]      # limit feature -> number, null = unlimited
     # Limit features the workspace is above. Not empty = the limit was
     # lowered after the fact, or a check is being bypassed.
