@@ -74,7 +74,12 @@ export function HomePage() {
   });
   const selectedBrand = brands.find((b) => b.id === brandId);
   const templatesOff = useFeatureOff("caption_templates");
-  const ideas = useTemplates({ industry: selectedBrand?.industry ?? brands[0]?.industry ?? undefined });
+  // Ideas match a brand's industry, so wait for the brands: asking earlier fetches
+  // the whole library and keeps it cached for the Templates page.
+  const ideas = useTemplates(
+    { industry: selectedBrand?.industry ?? brands[0]?.industry ?? undefined },
+    { enabled: brands.length > 0 },
+  );
   const brandOf = (id: string) => brands.find((b) => b.id === id);
 
   const now = Date.now();

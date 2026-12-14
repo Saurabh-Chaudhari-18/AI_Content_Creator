@@ -134,13 +134,16 @@ export function useAiAllowance() {
 }
 
 /** Smart Templates, as this workspace's plan allows them (not asked for when they are off). */
-export function useTemplates(filters: { industry?: string; category?: string; search?: string } = {}) {
+export function useTemplates(
+  filters: { industry?: string; category?: string; search?: string } = {},
+  { enabled = true }: { enabled?: boolean } = {},
+) {
   const { workspace } = useWorkspace();
   const off = useFeatureOff("caption_templates");
   return useQuery({
     queryKey: ["templates", workspace?.id, filters],
     queryFn: () => api<TemplateList>("/templates", { query: { ...filters, workspace_id: workspace!.id } }),
-    enabled: !!workspace && !off,
+    enabled: !!workspace && !off && enabled,
     staleTime: 5 * 60_000,
   });
 }
