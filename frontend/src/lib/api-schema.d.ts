@@ -1169,6 +1169,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspace_id}/ai/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ai People
+         * @description Each team member's AI writing this month and their own limit, for the
+         *     owner and managers. Numbers only: what people asked and got is never stored.
+         */
+        get: operations["ai_people_api_v1_workspaces__workspace_id__ai_people_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/members/{member_user_id}/ai-limit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Ai Limit
+         * @description Set how many AI tokens one person may use per month (null = no limit of
+         *     their own, 0 = no AI writing). The owner sets anyone's; managers set
+         *     members' only, as with roles.
+         */
+        put: operations["set_ai_limit_api_v1_workspaces__workspace_id__members__member_user_id__ai_limit_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/brands/{brand_id}/ai/captions": {
         parameters: {
             query?: never;
@@ -2187,6 +2230,10 @@ export interface components {
             used_tokens: number;
             /** Limit Tokens */
             limit_tokens?: number | null;
+            /** My Used Tokens */
+            my_used_tokens: number;
+            /** My Limit Tokens */
+            my_limit_tokens?: number | null;
             /**
              * Resets At
              * Format: date-time
@@ -2216,6 +2263,52 @@ export interface components {
              * @default []
              */
             problems: string[];
+        };
+        /** AIPeopleUsage */
+        AIPeopleUsage: {
+            /** Workspace Used Tokens */
+            workspace_used_tokens: number;
+            /** Workspace Limit Tokens */
+            workspace_limit_tokens?: number | null;
+            /**
+             * Resets At
+             * Format: date-time
+             */
+            resets_at: string;
+            /** People */
+            people: components["schemas"]["AIPersonUsage"][];
+        };
+        /**
+         * AIPersonUsage
+         * @description One team member's AI writing this month. Counts only, never text.
+         */
+        AIPersonUsage: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Full Name */
+            full_name: string;
+            /** Email */
+            email: string;
+            /** Role */
+            role: string;
+            /** Completed */
+            completed: number;
+            /** Refused */
+            refused: number;
+            /** Failed */
+            failed: number;
+            /** Tokens Used */
+            tokens_used: number;
+            /** Limit Tokens */
+            limit_tokens?: number | null;
+        };
+        /** AIPersonalLimit */
+        AIPersonalLimit: {
+            /** Tokens Per Month */
+            tokens_per_month: number | null;
         };
         /** AIResponse */
         AIResponse: {
@@ -2455,6 +2548,13 @@ export interface components {
              * Format: date-time
              */
             joined_at: string;
+            /**
+             * Ai Tokens This Month
+             * @default 0
+             */
+            ai_tokens_this_month: number;
+            /** Ai Limit Tokens */
+            ai_limit_tokens?: number | null;
         };
         /** AdminMemberAdd */
         AdminMemberAdd: {
@@ -7299,6 +7399,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AIAllowance"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ai_people_api_v1_workspaces__workspace_id__ai_people_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AIPeopleUsage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_ai_limit_api_v1_workspaces__workspace_id__members__member_user_id__ai_limit_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                member_user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AIPersonalLimit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
             /** @description Validation Error */

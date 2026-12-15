@@ -12,14 +12,16 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import { limitText, tokens } from "@/lib/ai";
 import { deadlineHourPresets, describeHours, describeMinutes, useDeadlineOptions, useLinkOptions } from "@/lib/approvals";
 import { api, ApiError, type UsageSummary, type Workspace } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatBytes, formatDate, initials, ROLE_LABEL } from "@/lib/format";
-import { featureEnabled, keys, useFeatures, useMembers, useMyRole } from "@/lib/queries";
+import { featureEnabled, keys, useAiPeople, useFeatures, useMembers, useMyRole, type AiPerson } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { useWorkspace } from "@/lib/workspace";
 
+import { AiLimitDialog } from "./AiLimitDialog";
 import { TeamInvitations } from "./TeamInvitations";
 
 /** The plan items a customer cares about day to day (keys from backend app/core/features.py). */
@@ -58,6 +60,11 @@ export function SettingsPage() {
   const workflowOff = featureEnabled(features.data, "approval_workflow") === false;
   const linksOff = featureEnabled(features.data, "client_approval_links") === false;
   const lockedOn = workflowOff && !!workspace?.allow_self_approval;
+  // AI use per person: owners and managers, when the plan has AI writing.
+  const aiOn = featureEnabled(features.data, "ai_captions") === true;
+  const aiPeople = useAiPeople({ enabled: isAdmin && aiOn });
+  const aiOf = (userId: string) => aiPeople.data?.people.find((p) => p.user_id === userId);
+  const [limitFor, setLimitFor] = useState<AiPerson | null>(null);
   const location = useLocation();
   // Arriving from a "See your plan" link or a "joined the team" notice: show that section.
   useEffect(() => {
@@ -355,11 +362,35 @@ export function SettingsPage() {
                   {ROLE_LABEL[m.role] ?? m.role}
                 </span>
                 <span className="w-28 text-right text-xs text-muted-foreground">Joined {formatDate(m.joined_at)}</span>
+                {(() => {
+                  const ai = aiOf(m.user_id);
+                  if (!ai) return null;
+                  // The owner sets anyone's limit; managers set members' only (the API checks the same).
+                  const canSet = isOwner || m.role === "member";
+                  return (
+                    <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 text-[13px] sm:pl-12 text-muted-foreground">
+                      <span>
+                        AI this month: <span className="num font-mono text-foreground">{tokens(ai.tokens_used)}</span> tokens · {limitText(ai.limit_tokens)}
+                      </span>
+                      {canSet && (
+                        <button
+                          type="button"
+                          className="font-semibold text-accent-foreground"
+                          aria-label={`Set the AI limit for ${m.full_name}`}
+                          onClick={() => setLimitFor(ai)}
+                        >
+                          Set AI limit
+                        </button>
+                      )}
+                    </div>
+                  );
+                })()}
               </li>
             ))}
           </ul>
         )}
 
+        {limitFor && <AiLimitDialog person={limitFor} onClose={() => setLimitFor(null)} />}
         {isAdmin ? (
           <TeamInvitations isOwner={isOwner} />
         ) : (

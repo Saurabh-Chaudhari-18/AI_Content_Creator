@@ -393,3 +393,110 @@ def test_the_staff_database_role_can_only_read_ai_use(db_exec):
     for right, allowed in (("SELECT", True), ("INSERT", False), ("UPDATE", False), ("DELETE", False)):
         assert db_exec("SELECT has_table_privilege('omnipost_admin', 'ai_generations', :r)",
                        r=right).scalar() is allowed
+
+
+# ── A limit per person ─────────────────────────────────────────────────
+def with_member(api, owner, name="Rahul Verma", role="member"):
+    from .test_plan_features import add_member
+
+    person = register(api, name)
+    r = add_member(api, owner, person, role=role)
+    assert r.status_code == 200, r.text
+    person.workspace_id = owner.workspace_id
+    return person
+
+
+def set_limit(api, actor, ws, user_id, tokens):
+    return api.put(f"{API}/workspaces/{ws}/members/{user_id}/ai-limit", headers=actor.headers,
+                   json={"tokens_per_month": tokens})
+
+
+def people(api, actor):
+    r = api.get(f"{API}/workspaces/{actor.workspace_id}/ai/people", headers=actor.headers)
+    assert r.status_code == 200, r.text
+    return {p["email"]: p for p in r.json()["people"]}
+
+
+def test_a_person_stops_at_their_own_limit_and_the_team_carries_on(api, db_exec, ai):
+    owner, brand_id = team(api, db_exec)
+    rahul = with_member(api, owner)
+    r = set_limit(api, owner, owner.workspace_id, rahul.user_id, 10_000)
+    assert r.status_code == 200 and "10,000" in r.json()["message"]
+
+    assert write(api, rahul, brand_id).status_code == 200        # 500 tokens used
+    ai.tokens = (5_000, 4_000)
+    assert write(api, rahul, brand_id).status_code == 200        # 9,500 used: no room for another call
+    calls = len(ai.calls)
+    r = write(api, rahul, brand_id)
+    assert r.status_code == 403 and "your own AI writing allowance" in r.json()["detail"]
+    assert len(ai.calls) == calls                                 # refused before any call
+    mine = allowance(api, rahul)
+    assert (mine["available"], mine["reason"], mine["my_used_tokens"], mine["my_limit_tokens"]) == \
+        (False, "personal_allowance_used", 9_500, 10_000)
+
+    # The owner has no limit of their own and is not held back by Rahul's.
+    assert write(api, owner, brand_id).status_code == 200
+    state = allowance(api, owner)
+    assert (state["available"], state["my_limit_tokens"], state["used_tokens"]) == (True, None, 18_500)
+
+    listed = people(api, owner)
+    assert (listed[rahul.email]["tokens_used"], listed[rahul.email]["completed"],
+            listed[rahul.email]["limit_tokens"]) == (9_500, 2, 10_000)
+    assert (listed[owner.email]["tokens_used"], listed[owner.email]["limit_tokens"]) == (9_000, None)
+
+    # Lifting the limit lets Rahul carry on; it is in the workspace's audit log.
+    assert set_limit(api, owner, owner.workspace_id, rahul.user_id, None).status_code == 200
+    assert write(api, rahul, brand_id).status_code == 200
+    changes = db_exec("SELECT changes FROM audit_events WHERE workspace_id = :ws AND entity_type = 'WorkspaceMember' AND action = 'UPDATE' "
+                      "AND entity_id = :u ORDER BY created_at", ws=owner.workspace_id, u=rahul.user_id).scalars().all()
+    assert [c["after"].get("ai_tokens_per_month") for c in changes] == [10_000, None]
+
+
+def test_zero_switches_ai_off_for_one_person(api, db_exec, ai):
+    owner, brand_id = team(api, db_exec)
+    rahul = with_member(api, owner)
+    assert set_limit(api, owner, owner.workspace_id, rahul.user_id, 0).status_code == 200
+    r = write(api, rahul, brand_id)
+    assert r.status_code == 403 and "switched off for you" in r.json()["detail"]
+    assert allowance(api, rahul)["reason"] == "personal_off" and ai.calls == []
+    assert write(api, owner, brand_id).status_code == 200
+
+
+def test_who_may_see_and_set_personal_limits(api, db_exec, ai):
+    owner, _ = team(api, db_exec)
+    manager = with_member(api, owner, "Meera Manager", role="admin")
+    rahul = with_member(api, owner)
+    ws = owner.workspace_id
+
+    # Members see only their own figures (in the allowance), not the team's.
+    assert api.get(f"{API}/workspaces/{ws}/ai/people", headers=rahul.headers).status_code == 403
+    assert set_limit(api, rahul, ws, rahul.user_id, None).status_code == 403
+    # Managers set members' limits, not the owner's or their own.
+    assert set_limit(api, manager, ws, rahul.user_id, 20_000).status_code == 200
+    assert set_limit(api, manager, ws, owner.user_id, 20_000).status_code == 403
+    assert set_limit(api, manager, ws, manager.user_id, None).status_code == 403
+    assert set_limit(api, owner, ws, manager.user_id, 50_000).status_code == 200
+    assert people(api, manager)[manager.email]["limit_tokens"] == 50_000
+    # A limit too small for one request is refused in plain words; so is a stranger.
+    r = set_limit(api, owner, ws, rahul.user_id, 5_000)
+    assert r.status_code == 422 and "at least 10,000" in r.text
+    stranger = register(api, "Stranger")
+    assert set_limit(api, owner, ws, stranger.user_id, None).status_code == 404
+    assert set_limit(api, stranger, ws, rahul.user_id, None).status_code == 404
+    assert api.get(f"{API}/workspaces/{ws}/ai/people", headers=stranger.headers).status_code == 404
+
+
+def test_staff_see_each_persons_ai_use_but_cannot_change_it(api, db_exec, ai, admin):  # noqa: F811
+    owner, brand_id = team(api, db_exec)
+    rahul = with_member(api, owner)
+    set_limit(api, owner, owner.workspace_id, rahul.user_id, 30_000)
+    write(api, rahul, brand_id)
+    r = api.get(f"{ADMIN}/workspaces/{owner.workspace_id}/members", headers=admin.headers)
+    assert r.status_code == 200, r.text
+    listed = {m["email"]: m for m in r.json()}
+    assert (listed[rahul.email]["ai_tokens_this_month"], listed[rahul.email]["ai_limit_tokens"]) == (500, 30_000)
+    assert (listed[owner.email]["ai_tokens_this_month"], listed[owner.email]["ai_limit_tokens"]) == (0, None)
+    # Staff are not members, so the customer route does not exist for them.
+    assert set_limit(api, admin, owner.workspace_id, rahul.user_id, None).status_code == 404
+    assert db_exec("SELECT has_column_privilege('omnipost_admin', 'workspace_members', 'ai_tokens_per_month', "
+                   "'UPDATE')").scalar() is False

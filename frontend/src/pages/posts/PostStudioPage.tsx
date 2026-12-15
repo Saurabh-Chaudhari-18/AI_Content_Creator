@@ -79,6 +79,12 @@ const NEEDS_REAPPROVAL: Post["status"][] = ["approved", "scheduled", "failed"];
 const CHANNELS: Platform[] = ["instagram", "facebook", "linkedin"];
 /** Drafts save themselves this long after the last keystroke. */
 const AUTOSAVE_MS = 1500;
+/** Why AI writing is shown but can't be used now (allowance reasons from the API). */
+const AI_BLOCKED: Record<string, string | undefined> = {
+  allowance_used: "This month’s AI writing allowance is used up",
+  personal_allowance_used: "You’ve used your own AI writing allowance for this month",
+  personal_off: "AI writing is switched off for you in this workspace",
+};
 
 function formFromPost(p: Post): Form {
   return {
@@ -449,9 +455,10 @@ export function PostStudioPage() {
 
   // ── AI writing ───────────────────────────────────────────────────────
   const aiAllowance = useAiAllowance();
-  // Shown when it can be used, or when this month's allowance is used up (then disabled, with the reason).
-  const aiShown = !!aiAllowance.data && (aiAllowance.data.available || aiAllowance.data.reason === "allowance_used");
-  const aiUsedUp = aiAllowance.data?.reason === "allowance_used";
+  // Shown when it can be used, or when an allowance stops it (then disabled, with the reason).
+  const aiBlocked = AI_BLOCKED[aiAllowance.data?.reason ?? ""];
+  const aiShown = !!aiAllowance.data && (aiAllowance.data.available || !!aiBlocked);
+  const aiUsedUp = !!aiBlocked;
   const aiIdsRef = useRef<Set<string>>(new Set());
   const [aiWriteOpen, setAiWriteOpen] = useState(false);
   const [rewriteStyle, setRewriteStyle] = useState<RewriteStyle | null>(null);
@@ -847,13 +854,13 @@ export function PostStudioPage() {
                       )}
                       {aiShown && (
                         <span className="flex items-center gap-1">
-                          {aiUsedUp && <span className="sr-only">This month’s AI writing allowance is used up.</span>}
+                          {aiBlocked && <span className="sr-only">{aiBlocked}.</span>}
                           <Button
                             variant="ghost"
                             size="sm"
                             className="text-secondary-foreground"
                             disabled={!editable || aiUsedUp || !brand}
-                            title={aiUsedUp ? "This month’s AI writing allowance is used up" : undefined}
+                            title={aiBlocked}
                             onClick={() => setAiWriteOpen(true)}
                           >
                             <Sparkles aria-hidden="true" /> Write with AI

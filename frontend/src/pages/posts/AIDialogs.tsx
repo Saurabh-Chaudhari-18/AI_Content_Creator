@@ -40,28 +40,39 @@ const errorText = (e: unknown) => (e instanceof ApiError ? e.message : "The AI w
 
 // ── Shared pieces ──────────────────────────────────────────────────────
 /** How much of the month's AI allowance is used, and what is sent where. */
+function UsageBar({ label, used, limit }: { label: string; used: number; limit: number }) {
+  const percent = Math.min(100, Math.round((used / limit) * 100));
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-center justify-between text-xs">
+        <span>{label}</span>
+        <span className="num font-mono">{percent}%</span>
+      </div>
+      <div
+        role="progressbar"
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+        className="h-1.5 overflow-hidden rounded-full bg-muted"
+      >
+        <div className={cn("h-full rounded-full", percent >= 90 ? "bg-danger" : "bg-primary")} style={{ width: `${percent}%` }} />
+      </div>
+    </div>
+  );
+}
+
 export function AllowanceNote() {
   const allowance = useAiAllowance();
   const a = allowance.data;
+  const team = a && a.limit_tokens != null && a.limit_tokens > 0;
+  const mine = a && a.my_limit_tokens != null && a.my_limit_tokens > 0;
   let usage: ReactNode = null;
-  if (a && a.limit_tokens != null && a.limit_tokens > 0) {
-    const percent = Math.min(100, Math.round((a.used_tokens / a.limit_tokens) * 100));
+  if (a && (team || mine)) {
     usage = (
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between text-xs">
-          <span>AI use this month</span>
-          <span className="num font-mono">{percent}%</span>
-        </div>
-        <div
-          role="progressbar"
-          aria-label="AI use this month"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={percent}
-          className="h-1.5 overflow-hidden rounded-full bg-muted"
-        >
-          <div className={cn("h-full rounded-full", percent >= 90 ? "bg-danger" : "bg-primary")} style={{ width: `${percent}%` }} />
-        </div>
+      <div className="flex flex-col gap-2.5">
+        {mine && <UsageBar label="Your AI use this month" used={a.my_used_tokens} limit={a.my_limit_tokens!} />}
+        {team && <UsageBar label={mine ? "Your workspace’s AI use this month" : "AI use this month"} used={a.used_tokens} limit={a.limit_tokens!} />}
         <span className="text-xs text-muted-foreground">Resets on {formatDate(a.resets_at)}.</span>
       </div>
     );

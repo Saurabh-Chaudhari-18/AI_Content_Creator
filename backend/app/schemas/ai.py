@@ -90,8 +90,49 @@ class AIResponse(BaseModel):
 
 class AIAllowance(BaseModel):
     available: bool
-    # Why not: not_configured | not_in_plan | paused | allowance_used. None when available.
+    # Why not: not_configured | not_in_plan | paused | allowance_used (the workspace's)
+    # | personal_allowance_used | personal_off (the caller's own limit). None when available.
     reason: Optional[str] = None
-    used_tokens: int
+    used_tokens: int                     # the workspace's, this month
     limit_tokens: Optional[int] = None   # None = unlimited
+    my_used_tokens: int                  # the caller's own, this month
+    my_limit_tokens: Optional[int] = None  # None = no limit of their own; 0 = no AI for them
     resets_at: datetime
+
+
+# A personal limit below this could never fit one request (each holds back
+# up to about 6,000 tokens while it runs), so it would only confuse.
+PERSONAL_LIMIT_MIN = 10_000
+PERSONAL_LIMIT_MAX = 1_000_000_000
+
+
+class AIPersonalLimit(BaseModel):
+    # None = no limit of their own (only the workspace's); 0 = no AI writing for them.
+    tokens_per_month: Optional[int] = Field(..., ge=0, le=PERSONAL_LIMIT_MAX)
+
+    @field_validator("tokens_per_month")
+    @classmethod
+    def usable(cls, v):
+        if v is not None and 0 < v < PERSONAL_LIMIT_MIN:
+            raise ValueError(f"Use 0 to switch AI off for this person, or at least {PERSONAL_LIMIT_MIN:,} tokens")
+        return v
+
+
+class AIPersonUsage(BaseModel):
+    """One team member's AI writing this month. Counts only, never text."""
+    user_id: UUID
+    full_name: str
+    email: str
+    role: str
+    completed: int
+    refused: int
+    failed: int
+    tokens_used: int                       # completed requests only
+    limit_tokens: Optional[int] = None     # their own limit; None = none, 0 = AI off for them
+
+
+class AIPeopleUsage(BaseModel):
+    workspace_used_tokens: int
+    workspace_limit_tokens: Optional[int] = None   # None = unlimited
+    resets_at: datetime
+    people: list[AIPersonUsage]

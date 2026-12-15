@@ -246,6 +246,9 @@ already used for `publish_jobs.result`.
 > - **Staff see AI use per workspace** for the current month in the Usage report (and its CSV) and on the
 >   workspace's Usage tab: requests by result, tokens used and the share of the allowance. Only completed requests
 >   count as used. Numbers only, never prompts or captions.
+> - **A limit per person** (migration `0015_ai_member_limits`): the owner, or a manager for members, sets a monthly
+>   token limit for one person in Settings → Team (or 0 for no AI writing); without one they share the workspace's
+>   allowance. Each person's use this month shows there, in the AI window, and on the staff console's Members tab.
 > - Still open: the model choice after the quality test (§4.6, needs an API key) and allowance numbers per plan (C2).
 
 ### 4.1 What the user gets (v1)

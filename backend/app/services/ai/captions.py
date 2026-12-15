@@ -27,7 +27,7 @@ from sqlalchemy import func, select
 
 from app.config import settings
 from app.core.rate_limit import _hit
-from app.models import AIGeneration, AuditAction, Brand, OperationType, UsageLog, User
+from app.models import AIGeneration, AuditAction, Brand, OperationType, UsageLog, User, Workspace, WorkspaceMember
 from app.schemas.schemas import HASHTAG_MAX_COUNT, HASHTAG_MAX_LEN
 from app.services.ai import prompts
 from app.services.ai.provider import AIProvider, AIUnavailable
@@ -45,6 +45,9 @@ RESERVATION_TTL = timedelta(minutes=10)
 NOT_CONFIGURED = "AI writing isn't set up on this server yet."
 ALLOWANCE_USED = ("Your workspace has used this month's AI writing allowance. "
                   "It resets on the 1st of next month.")
+PERSONAL_USED = ("You've used your own AI writing allowance for this month. "
+                 "Ask the workspace owner or a manager for more. It resets on the 1st of next month.")
+PERSONAL_OFF = "AI writing is switched off for you in this workspace. Ask the workspace owner or a manager."
 TOO_FAST = "You're asking the AI writer very quickly. Please wait a moment and try again."
 NO_OPTIONS = "The AI writer didn't come up with anything usable. Please try again."
 FAILED = {
@@ -91,12 +94,8 @@ class MonthUsage:
     tokens_used: int = 0    # completed requests only: nothing else is charged
 
 
-async def month_usage(db, workspace_ids: list[UUID], now: datetime | None = None) -> dict[UUID, MonthUsage]:
-    """This month's requests and charged tokens for many workspaces in one query."""
-    usage = {ws_id: MonthUsage() for ws_id in workspace_ids}
-    if not workspace_ids:
-        return usage
-    now = now or datetime.now(timezone.utc)
+async def _month_counts(db, key, where, now: datetime) -> dict:
+    """This month's requests by how they ended, and charged tokens, grouped by `key`."""
     g = AIGeneration
     live = g.created_at >= now - RESERVATION_TTL
     tokens = func.coalesce(g.input_tokens, 0) + func.coalesce(g.output_tokens, 0)
@@ -105,32 +104,63 @@ async def month_usage(db, workspace_ids: list[UUID], now: datetime | None = None
         return func.count(g.id).filter(*where)
 
     rows = await db.execute(
-        select(g.workspace_id, requests(g.status == "completed"), requests(g.status == "refused"),
+        select(key, requests(g.status == "completed"), requests(g.status == "refused"),
                requests(g.status == "failed"), requests(g.status == "reserved", live),
                requests(g.status == "reserved", ~live),
                func.coalesce(func.sum(tokens).filter(g.status == "completed"), 0))
-        .where(g.workspace_id.in_(workspace_ids), g.created_at >= month_start(now))
-        .group_by(g.workspace_id)
+        .where(where, g.created_at >= month_start(now))
+        .group_by(key)
     )
-    for ws_id, *counts in rows.all():
-        usage[ws_id] = MonthUsage(*(int(n) for n in counts))
+    return {k: MonthUsage(*(int(n) for n in counts)) for k, *counts in rows.all()}
+
+
+async def month_usage(db, workspace_ids: list[UUID], now: datetime | None = None) -> dict[UUID, MonthUsage]:
+    """This month's requests and charged tokens for many workspaces in one query."""
+    usage = {ws_id: MonthUsage() for ws_id in workspace_ids}
+    if workspace_ids:
+        g = AIGeneration
+        usage.update(await _month_counts(db, g.workspace_id, g.workspace_id.in_(workspace_ids),
+                                         now or datetime.now(timezone.utc)))
     return usage
 
 
-async def tokens_used(db, workspace_id: UUID, now: datetime | None = None) -> int:
-    """This month's completed usage plus live reservations."""
+async def people_usage(db, workspace_id: UUID, now: datetime | None = None) -> dict[UUID, MonthUsage]:
+    """This month's requests and charged tokens per person in one workspace (absent = none)."""
+    g = AIGeneration
+    return await _month_counts(db, g.user_id, g.workspace_id == workspace_id, now or datetime.now(timezone.utc))
+
+
+async def tokens_used(db, workspace_id: UUID, now: datetime | None = None, *, user_id: UUID | None = None) -> int:
+    """This month's completed usage plus live reservations: the workspace's, or one person's in it."""
     now = now or datetime.now(timezone.utc)
     g = AIGeneration
-    completed = (await month_usage(db, [workspace_id], now))[workspace_id].tokens_used
+    if user_id is None:
+        completed = (await month_usage(db, [workspace_id], now))[workspace_id].tokens_used
+        mine = g.workspace_id == workspace_id
+    else:
+        mine = (g.workspace_id == workspace_id) & (g.user_id == user_id)
+        completed = (await _month_counts(db, g.workspace_id, mine, now)).get(workspace_id, MonthUsage()).tokens_used
     held = await db.scalar(
         select(func.coalesce(func.sum(g.reserved_tokens), 0))
-        .where(g.workspace_id == workspace_id, g.status == "reserved", g.created_at >= now - RESERVATION_TTL)
+        .where(mine, g.status == "reserved", g.created_at >= now - RESERVATION_TTL)
     )
     return completed + int(held or 0)
 
 
-async def allowance(db, workspace_id: UUID) -> dict:
-    """What the app shows: can this workspace use AI writing now, and how much is left."""
+async def personal_limit(db, workspace_id: UUID, user_id: UUID) -> int | None:
+    """The person's own monthly token limit in this workspace (None = none of their own)."""
+    return await db.scalar(select(WorkspaceMember.ai_tokens_per_month).where(
+        WorkspaceMember.workspace_id == workspace_id, WorkspaceMember.user_id == user_id))
+
+
+def _used_up(used: int, limit: int | None) -> bool:
+    """No room left for even the smallest request (each holds back at least
+    its whole answer budget while it runs), not only an allowance at 100%."""
+    return limit is not None and limit - used < min(prompts.MAX_TOKENS.values())
+
+
+async def allowance(db, workspace_id: UUID, user_id: UUID) -> dict:
+    """What the app shows: can this person use AI writing here now, and how much is left."""
     feature = await get_feature(db, workspace_id, "ai_captions")
     limit = await get_feature(db, workspace_id, "max_ai_tokens_per_month")
     if not settings.ai_configured:
@@ -141,13 +171,19 @@ async def allowance(db, workspace_id: UUID) -> dict:
         reason = None
     used = await tokens_used(db, workspace_id)
     tokens_limit = limit.limit if limit.enabled else 0
-    if reason is None and tokens_limit is not None and used >= tokens_limit:
+    if reason is None and _used_up(used, tokens_limit):
         reason = "allowance_used"
+    my_limit = await personal_limit(db, workspace_id, user_id)
+    my_used = await tokens_used(db, workspace_id, user_id=user_id)
+    if reason is None and _used_up(my_used, my_limit):
+        reason = "personal_off" if my_limit == 0 else "personal_allowance_used"
     return {
         "available": reason is None,
         "reason": reason,
         "used_tokens": used,
         "limit_tokens": tokens_limit,      # None = unlimited
+        "my_used_tokens": my_used,
+        "my_limit_tokens": my_limit,       # None = no limit of their own
         "resets_at": next_month_start(),
     }
 
@@ -210,6 +246,14 @@ async def generate(db, provider: AIProvider | None, *, brand: Brand, user: User,
 
     await enforce_limit(db, workspace_id, "max_ai_tokens_per_month", lambda: tokens_used(db, workspace_id),
                         adding=reserve, message=ALLOWANCE_USED)
+    my_limit = await personal_limit(db, workspace_id, user.id)
+    if my_limit is not None:
+        # Same lock as the workspace check: one person's two calls at once can't both squeeze under.
+        await db.execute(select(Workspace.id).where(Workspace.id == workspace_id).with_for_update())
+        if my_limit == 0:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, PERSONAL_OFF)
+        if await tokens_used(db, workspace_id, user_id=user.id) + reserve > my_limit:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, PERSONAL_USED)
     row = AIGeneration(workspace_id=workspace_id, brand_id=brand.id, user_id=user.id, action=action,
                        status="reserved", model=model, reserved_tokens=reserve)
     db.add(row)

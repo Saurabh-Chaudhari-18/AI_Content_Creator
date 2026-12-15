@@ -133,6 +133,19 @@ export function useAiAllowance() {
   });
 }
 
+export type AiPeople = Schemas["AIPeopleUsage"];
+export type AiPerson = Schemas["AIPersonUsage"];
+
+/** Each team member's AI writing this month and their own limit (owner and managers only). */
+export function useAiPeople({ enabled = true }: { enabled?: boolean } = {}) {
+  const { workspace } = useWorkspace();
+  return useQuery({
+    queryKey: ["ai-people", workspace?.id],
+    queryFn: () => api<AiPeople>(`/workspaces/${workspace!.id}/ai/people`),
+    enabled: !!workspace && enabled,
+  });
+}
+
 /** Smart Templates, as this workspace's plan allows them (not asked for when they are off). */
 export function useTemplates(
   filters: { industry?: string; category?: string; search?: string } = {},
