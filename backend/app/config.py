@@ -154,6 +154,10 @@ class Settings(BaseSettings):
     S3_ACCESS_KEY_ID: str = ""
     S3_SECRET_ACCESS_KEY: str = ""
     S3_PRESIGN_EXPIRY_SECONDS: int = 1800  # publish-time GET URLs for Meta ingestion
+    # Photo links on the app's screens stay the same for this long, so the
+    # browser can reuse photos it already downloaded. A link is valid for two
+    # windows (max 7 days, so at most 302400 here).
+    S3_DISPLAY_LINK_WINDOW_SECONDS: int = 6 * 3600
     MAX_IMAGE_SIZE_MB: int = 25
     MAX_VIDEO_SIZE_MB: int = 100
     MAX_MEDIA_PER_POST: int = 10
