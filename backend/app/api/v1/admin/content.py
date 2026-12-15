@@ -29,6 +29,7 @@ from app.models import (
 from app.schemas.admin import (
     AdminPostDetail, AdminPostList, AdminPostRow, AdminSocialAccount, AIUsage, UsageReport, UsageRow,
 )
+from app.api.v1.brands import brand_response
 from app.schemas.schemas import ApprovalLogResponse, BrandResponse, JobResponse
 from app.services.ai.captions import MonthUsage, month_usage
 from app.services.features import FeatureValue, resolve_features_bulk
@@ -119,7 +120,7 @@ async def list_brands(workspace_id: UUID, db: AsyncSession = Depends(get_admin_d
     await workspace_or_404(db, workspace_id)
     rows = await db.execute(
         select(Brand).where(Brand.workspace_id == workspace_id).order_by(Brand.created_at.desc()))
-    return [BrandResponse.model_validate(b) for b in rows.scalars().all()]
+    return [brand_response(b) for b in rows.scalars().all()]
 
 
 @router.get("/workspaces/{workspace_id}/social-accounts", response_model=list[AdminSocialAccount])
