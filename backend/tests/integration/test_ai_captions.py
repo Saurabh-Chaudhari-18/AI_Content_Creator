@@ -1,6 +1,9 @@
 """AI caption writing against the real API and database, with a fake AI
 provider (no network, no cost): plan and tenancy rules, the monthly
 allowance, refusals, and the AI-assisted mark on posts and certificates."""
+import csv
+import io
+
 import pytest
 
 from app.services.ai import prompts
@@ -161,6 +164,16 @@ def test_blank_or_huge_input_is_refused_before_any_call(api, db_exec, ai):
     assert ai.calls == []
 
 
+def test_words_to_avoid_set_when_the_brand_is_created_reach_the_prompt(api, db_exec, ai):
+    owner, _ = team(api, db_exec)
+    r = api.post(f"{API}/workspaces/{owner.workspace_id}/brands", headers=owner.headers, json={
+        "name": "Aura Tea", "brand_guidelines": {"banned_terms": ["cheapest", "best in town"]}})
+    assert r.status_code == 201, r.text
+    body = write(api, owner, r.json()["id"]).json()
+    assert body["options"][1]["problems"] == ["Uses “cheapest”, which this brand avoids."]
+    assert "Never use these words or phrases: cheapest, best in town" in ai.calls[0]["system"]
+
+
 # ── Who may use it ─────────────────────────────────────────────────────
 def test_another_workspaces_brand_is_404_and_costs_nothing(api, db_exec, ai):
     _, brand_id = team(api, db_exec)
@@ -314,10 +327,69 @@ def test_only_this_workspaces_completed_suggestions_can_be_used(api, db_exec, ai
         assert r.status_code == 400 and "can't be used" in r.json()["detail"]
 
 
-def test_staff_can_read_ai_use_through_the_restricted_role(api, db_exec, ai, admin):  # noqa: F811
-    owner, brand_id = team(api, db_exec)
+# ── What staff see ─────────────────────────────────────────────────────
+def staff_usage(api, admin, ws):  # noqa: F811
+    r = api.get(f"{ADMIN}/workspaces/{ws}/usage", headers=admin.headers)
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_staff_see_ai_use_for_the_month_in_numbers_only(api, db_exec, ai, admin):  # noqa: F811
+    owner, brand_id = team(api, db_exec, plan="pro")
+    set_override(db_exec, owner, "max_ai_tokens_per_month", limit=20_000)
+    quiet, _ = team(api, db_exec)
+    write(api, owner, brand_id, brief="SECRET-BRIEF")
     write(api, owner, brand_id)
-    overview = api.get(f"{ADMIN}/workspaces/{owner.workspace_id}/usage", headers=admin.headers)
-    assert overview.status_code == 200
-    assert db_exec("SELECT has_table_privilege('omnipost_admin', 'ai_generations', 'SELECT')").scalar() is True
-    assert db_exec("SELECT has_table_privilege('omnipost_admin', 'ai_generations', 'UPDATE')").scalar() is False
+    ai.outcome = "refused"
+    write(api, owner, brand_id)
+    ai.outcome = "truncated"
+    write(api, owner, brand_id)
+    # States the API can't be stopped in: a call still running, one whose request died, and last month's use.
+    for status, age, held, used in (("reserved", "1 second", 4_000, None), ("reserved", "11 minutes", 4_000, None),
+                                    ("completed", "32 days", 0, 9_999)):
+        db_exec("INSERT INTO ai_generations (id, workspace_id, action, status, model, reserved_tokens, input_tokens, "
+                "created_at) VALUES (gen_random_uuid(), :ws, 'write', :s, 'm', :held, :used, "
+                "now() - CAST(:age AS interval))", ws=owner.workspace_id, s=status, held=held, used=used, age=age)
+
+    url = f"{ADMIN}/workspaces/{owner.workspace_id}/usage"
+    r = api.get(url, headers=admin.headers)
+    assert r.status_code == 200, r.text
+    # 2 completed x 500 tokens; refused, failed, running, interrupted and last month's don't count.
+    assert r.json()["ai"] == {"completed": 2, "refused": 1, "failed": 1, "running": 1, "interrupted": 1,
+                              "tokens_used": 1_000, "percent_of_limit": 5.0}
+    assert "SECRET-BRIEF" not in r.text and "cardamom" not in r.text
+    # The customer's own allowance also holds back the running call.
+    assert allowance(api, owner)["used_tokens"] == 5_000
+
+    # The report for every workspace says the same, also as a file.
+    rows = api.get(f"{ADMIN}/usage", params={"limit": 200}, headers=admin.headers).json()["items"]
+    by_id = {row["workspace_id"]: row for row in rows}
+    assert by_id[owner.workspace_id]["ai"] == r.json()["ai"]
+    assert by_id[quiet.workspace_id]["ai"]["completed"] == by_id[quiet.workspace_id]["ai"]["tokens_used"] == 0
+    report = csv.DictReader(io.StringIO(
+        api.get(f"{ADMIN}/usage", params={"format": "csv"}, headers=admin.headers).text))
+    mine = next(row for row in report if row["workspace_id"] == owner.workspace_id)
+    assert (mine["ai_completed"], mine["ai_tokens_used"], mine["ai_percent_of_limit"]) == ("2", "1000", "5.0")
+
+
+def test_the_share_is_empty_when_there_is_no_number_to_compare_with(api, db_exec, ai, admin):  # noqa: F811
+    owner, brand_id = team(api, db_exec, plan="pro")
+    set_override(db_exec, owner, "max_ai_tokens_per_month", limit=None)      # unlimited
+    write(api, owner, brand_id)
+    ai_use = staff_usage(api, admin, owner.workspace_id)["ai"]
+    assert (ai_use["tokens_used"], ai_use["percent_of_limit"]) == (500, None)
+    set_plan(db_exec, owner, "free")
+    set_override(db_exec, owner, "max_ai_tokens_per_month", enabled=False)
+    assert staff_usage(api, admin, owner.workspace_id)["ai"]["percent_of_limit"] is None
+
+
+def test_the_staff_view_does_not_exist_for_customers(api, db_exec, ai):
+    owner, _ = team(api, db_exec)
+    for path in ("/usage", f"/workspaces/{owner.workspace_id}/usage"):
+        assert api.get(f"{ADMIN}{path}", headers=owner.headers).status_code == 404
+
+
+def test_the_staff_database_role_can_only_read_ai_use(db_exec):
+    for right, allowed in (("SELECT", True), ("INSERT", False), ("UPDATE", False), ("DELETE", False)):
+        assert db_exec("SELECT has_table_privilege('omnipost_admin', 'ai_generations', :r)",
+                       r=right).scalar() is allowed

@@ -80,19 +80,53 @@ def next_month_start(now: datetime | None = None) -> datetime:
     return (month_start(now) + timedelta(days=32)).replace(day=1)
 
 
+@dataclass
+class MonthUsage:
+    """One workspace's AI requests this calendar month (UTC), by how they ended."""
+    completed: int = 0
+    refused: int = 0
+    failed: int = 0
+    running: int = 0        # reserved, and still within RESERVATION_TTL
+    interrupted: int = 0    # reserved, but the request died before it could settle
+    tokens_used: int = 0    # completed requests only: nothing else is charged
+
+
+async def month_usage(db, workspace_ids: list[UUID], now: datetime | None = None) -> dict[UUID, MonthUsage]:
+    """This month's requests and charged tokens for many workspaces in one query."""
+    usage = {ws_id: MonthUsage() for ws_id in workspace_ids}
+    if not workspace_ids:
+        return usage
+    now = now or datetime.now(timezone.utc)
+    g = AIGeneration
+    live = g.created_at >= now - RESERVATION_TTL
+    tokens = func.coalesce(g.input_tokens, 0) + func.coalesce(g.output_tokens, 0)
+
+    def requests(*where):
+        return func.count(g.id).filter(*where)
+
+    rows = await db.execute(
+        select(g.workspace_id, requests(g.status == "completed"), requests(g.status == "refused"),
+               requests(g.status == "failed"), requests(g.status == "reserved", live),
+               requests(g.status == "reserved", ~live),
+               func.coalesce(func.sum(tokens).filter(g.status == "completed"), 0))
+        .where(g.workspace_id.in_(workspace_ids), g.created_at >= month_start(now))
+        .group_by(g.workspace_id)
+    )
+    for ws_id, *counts in rows.all():
+        usage[ws_id] = MonthUsage(*(int(n) for n in counts))
+    return usage
+
+
 async def tokens_used(db, workspace_id: UUID, now: datetime | None = None) -> int:
     """This month's completed usage plus live reservations."""
     now = now or datetime.now(timezone.utc)
     g = AIGeneration
-    completed = await db.scalar(
-        select(func.coalesce(func.sum(func.coalesce(g.input_tokens, 0) + func.coalesce(g.output_tokens, 0)), 0))
-        .where(g.workspace_id == workspace_id, g.status == "completed", g.created_at >= month_start(now))
-    )
+    completed = (await month_usage(db, [workspace_id], now))[workspace_id].tokens_used
     held = await db.scalar(
         select(func.coalesce(func.sum(g.reserved_tokens), 0))
         .where(g.workspace_id == workspace_id, g.status == "reserved", g.created_at >= now - RESERVATION_TTL)
     )
-    return int(completed or 0) + int(held or 0)
+    return completed + int(held or 0)
 
 
 async def allowance(db, workspace_id: UUID) -> dict:
