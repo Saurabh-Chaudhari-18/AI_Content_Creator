@@ -732,7 +732,7 @@ export function PostStudioPage() {
 
       <div className="flex flex-1 flex-col lg:min-h-0 lg:flex-row">
         {/* ── Composer ──────────────────────────────────────────── */}
-        <section aria-label="Write the post" className="border-b lg:w-[55%] lg:overflow-y-auto lg:border-r lg:border-b-0">
+        <section aria-label="Write the post" className="relative border-b lg:w-[55%] lg:overflow-x-hidden lg:overflow-y-auto lg:border-r lg:border-b-0">
           <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8 sm:px-6">
             <div className="flex flex-col gap-4">
               <div className="flex flex-wrap items-start justify-between gap-4">
@@ -1010,7 +1010,7 @@ export function PostStudioPage() {
 
         {/* ── Preview, publishing, approval record ──────────────── */}
         {/* An approved post's next step is scheduling: on narrow screens this column comes first. */}
-        <section aria-label="Preview and approval" className={cn("bg-surface-subtle lg:w-[45%] lg:overflow-y-auto", showPublish && "max-lg:order-first")}>
+        <section aria-label="Preview and approval" className={cn("relative bg-surface-subtle lg:w-[45%] lg:overflow-x-hidden lg:overflow-y-auto", showPublish && "max-lg:order-first")}>
           <div className="mx-auto flex w-full max-w-xl flex-col gap-8 px-4 py-8 sm:px-6">
             {publishPanel}
 
