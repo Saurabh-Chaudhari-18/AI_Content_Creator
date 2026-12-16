@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     # (a post's row lock blocks its "Post now") or connections forever.
     DB_STATEMENT_TIMEOUT_MS: int = 30_000
     DB_IDLE_IN_TRANSACTION_TIMEOUT_MS: int = 300_000  # API only; uploads can be slow
+    POST_LOCK_WAIT_MS: int = 5_000  # how long a change waits for another change on the same post
     WORKER_STATEMENT_TIMEOUT_MS: int = 60_000
 
     # --- Redis (Celery broker + rate limiting) ---
