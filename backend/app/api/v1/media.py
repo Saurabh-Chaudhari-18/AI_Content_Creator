@@ -172,33 +172,44 @@ async def upload_media(
     user: User = Depends(get_current_user),
 ):
     filename = file.filename or "media"
-
-    # TENANT ISOLATION: the target post must be in the caller's workspace.
     from app.api.v1.posts import assert_editable  # local import avoids cycle at module load
-    post = await get_post_access(post_id, db, user)
-    assert_editable(post)
-    if len(post.media) >= settings.MAX_MEDIA_PER_POST:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
-                            detail=f"A post can have at most {settings.MAX_MEDIA_PER_POST} media files.")
+
+    async def checked_post() -> tuple[Post, UUID]:
+        """Lock the post and run every check an upload must pass. Runs twice:
+        once before the file goes to storage (to fail fast) and once after,
+        because the locks are let go while the file uploads."""
+        # TENANT ISOLATION: the target post must be in the caller's workspace.
+        post = await get_post_access(post_id, db, user)
+        assert_editable(post)
+        if len(post.media) >= settings.MAX_MEDIA_PER_POST:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                                detail=f"A post can have at most {settings.MAX_MEDIA_PER_POST} media files.")
+        workspace_id = await db.scalar(select(Brand.workspace_id).where(Brand.id == post.brand_id))
+        if media_type == MediaType.VIDEO:
+            await require_feature(db, workspace_id, "video_uploads")
+
+        async def megabytes_after_upload() -> int:
+            # Media the workspace is keeping right now (deleting media frees
+            # space) plus this file, rounded up to a whole megabyte.
+            stored = await db.scalar(
+                select(func.coalesce(func.sum(PostMedia.meta["file_size"].as_integer()), 0))
+                .join(Post, Post.id == PostMedia.post_id)
+                .join(Brand, Brand.id == Post.brand_id)
+                .where(Brand.workspace_id == workspace_id)
+            )
+            return -(-(int(stored) + len(data)) // _MB)
+        await enforce_limit(db, workspace_id, "max_storage_mb", megabytes_after_upload, adding=0,
+                            message="This upload would go over your plan's media storage limit.")
+        return post, workspace_id
 
     data, ext, mime, media_type = await read_validated_upload(file)
-
-    brand = await db.scalar(select(Brand).where(Brand.id == post.brand_id))
-    if media_type == MediaType.VIDEO:
-        await require_feature(db, brand.workspace_id, "video_uploads")
-
-    async def megabytes_after_upload() -> int:
-        # Media the workspace is keeping right now (deleting media frees
-        # space) plus this file, rounded up to a whole megabyte.
-        stored = await db.scalar(
-            select(func.coalesce(func.sum(PostMedia.meta["file_size"].as_integer()), 0))
-            .join(Post, Post.id == PostMedia.post_id)
-            .join(Brand, Brand.id == Post.brand_id)
-            .where(Brand.workspace_id == brand.workspace_id)
-        )
-        return -(-(int(stored) + len(data)) // _MB)
-    await enforce_limit(db, brand.workspace_id, "max_storage_mb", megabytes_after_upload, adding=0,
-                        message="This upload would go over your plan's media storage limit.")
+    await checked_post()
+    # Let go of the post and workspace locks before the slow part. Sending a
+    # photo to storage can take minutes; holding the locks that long made
+    # deleting or editing the post fail (lock wait timeout) and blocked every
+    # other upload in the workspace. Nothing has been written yet; commit
+    # (not rollback) so loaded objects such as the user stay usable.
+    await db.commit()
 
     name = uuid_mod.uuid4().hex
     storage_key = f"media/{name}{ext}"
@@ -212,28 +223,32 @@ async def upload_media(
         except Exception:  # noqa: BLE001 — screens show the original instead
             logger.warning("could not save the display copy of %s", storage_key, exc_info=True)
             small_key = None
+    saved_keys = [k for k in (storage_key, small_key) if k]
 
     meta = {"original_filename": filename, "file_size": len(data), "mime": mime}
     if small_key:
         meta["display_key"] = small_key
     media_id = uuid_mod.uuid4()
-    item = PostMedia(
-        id=media_id, post_id=post.id, storage_key=storage_key,
-        media_type=media_type, alt_text=alt_text,
-        sort_order=len(post.media), meta=meta,
-    )
-    db.add(item)
-    await db.flush()
-    await db.refresh(post, ["media"])
-    await _invalidate_if_approved(post, user, db, "Media added after approval; reset to draft.")
-
-    db.add(UsageLog(workspace_id=brand.workspace_id, user_id=user.id,
-                    operation=OperationType.MEDIA_UPLOADED,
-                    meta={"post_id": str(post.id), "bytes": len(data)}))
     try:
+        # Lock again and check again: the post may have been deleted,
+        # approved or filled up while the file was uploading.
+        post, workspace_id = await checked_post()
+        item = PostMedia(
+            id=media_id, post_id=post.id, storage_key=storage_key,
+            media_type=media_type, alt_text=alt_text,
+            sort_order=len(post.media), meta=meta,
+        )
+        db.add(item)
+        await db.flush()
+        await db.refresh(post, ["media"])
+        await _invalidate_if_approved(post, user, db, "Media added after approval; reset to draft.")
+
+        db.add(UsageLog(workspace_id=workspace_id, user_id=user.id,
+                        operation=OperationType.MEDIA_UPLOADED,
+                        meta={"post_id": str(post.id), "bytes": len(data)}))
         await db.commit()
     except Exception:
-        for key in stored_keys(item):  # don't leave the files behind if the row failed
+        for key in saved_keys:  # don't leave the files behind if the row failed
             await run_in_threadpool(storage.delete, key)
         raise
 
