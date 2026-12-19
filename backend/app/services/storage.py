@@ -44,6 +44,10 @@ class LocalStorage:
         with open(path, "wb") as f:
             f.write(data)
 
+    def read(self, key: str) -> bytes:
+        with open(self._path(key), "rb") as f:
+            return f.read()
+
     def delete(self, key: str) -> None:
         path = self._path(key)
         if os.path.isfile(path):
@@ -90,6 +94,9 @@ class S3Storage:
         self._client.put_object(Bucket=self._bucket, Key=key, Body=data, ACL="private",
                                 ContentType=content_type,
                                 CacheControl="private, max-age=31536000, immutable")
+
+    def read(self, key: str) -> bytes:
+        return self._client.get_object(Bucket=self._bucket, Key=key)["Body"].read()
 
     def delete(self, key: str) -> None:
         try:

@@ -2363,8 +2363,13 @@ export interface components {
         AIWriteRequest: {
             /** Platforms */
             platforms?: string[];
-            /** Brief */
+            /**
+             * Brief
+             * @default
+             */
             brief: string;
+            /** Media Ids */
+            media_ids?: string[];
         };
         /** AccessTokenResponse */
         AccessTokenResponse: {

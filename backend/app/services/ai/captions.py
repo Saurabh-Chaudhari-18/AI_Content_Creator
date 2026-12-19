@@ -31,6 +31,7 @@ from app.core.rate_limit import _hit
 from app.models import AIGeneration, AuditAction, Brand, OperationType, UsageLog, User, Workspace, WorkspaceMember
 from app.schemas.schemas import HASHTAG_MAX_COUNT, HASHTAG_MAX_LEN
 from app.services.ai import prompts
+from app.services.ai.images import load_post_photos
 from app.services.ai.provider import AIProvider, AIUnavailable
 from app.services.audit import record_audit_event
 from app.services.features import enforce_limit, get_feature, require_feature
@@ -233,7 +234,8 @@ def problems_for(option: Option, brand: Brand, platforms: list[str], *, hashtags
 # ── The shared path ────────────────────────────────────────────────────
 async def generate(db, provider: AIProvider | None, *, brand: Brand, user: User, action: str,
                    prompt: str, platforms: list[str], ip: str | None,
-                   post_hashtags: list[str] | None = None, post_cta: str | None = None) -> Outcome:
+                   post_hashtags: list[str] | None = None, post_cta: str | None = None,
+                   media_ids: list[UUID] | None = None) -> Outcome:
     if provider is None:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, NOT_CONFIGURED)
     workspace_id = brand.workspace_id
@@ -249,11 +251,16 @@ async def generate(db, provider: AIProvider | None, *, brand: Brand, user: User,
     if not allowed:
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, TOO_FAST, headers={"Retry-After": str(retry_after)})
 
+    # After the cheap checks, before anything is held back: each id must be a
+    # photo on this brand's posts (404 otherwise), read from storage.
+    photos = await load_post_photos(db, brand, media_ids or [])
+
     model = await get_setting(db, "ai_model")
     system = prompts.system_prompt(brand, platforms)
     max_tokens = prompts.MAX_TOKENS[action]
-    # Upper bound: about 2 characters per token for Indian scripts, plus the whole output budget.
-    reserve = (len(system) + len(prompt)) // 2 + max_tokens
+    # Upper bound: about 2 characters per token for Indian scripts, plus the
+    # whole output budget, plus each photo's exact cost.
+    reserve = (len(system) + len(prompt)) // 2 + max_tokens + sum(p.tokens for p in photos)
 
     await enforce_limit(db, workspace_id, "max_ai_tokens_per_month", lambda: tokens_used(db, workspace_id),
                         adding=reserve, message=ALLOWANCE_USED)
@@ -274,7 +281,7 @@ async def generate(db, provider: AIProvider | None, *, brand: Brand, user: User,
               "hashtags": prompts.HashtagSuggestion}[action]
     try:
         result = await provider.generate(model=model, system=system, prompt=prompt, output=output,
-                                         max_tokens=max_tokens, effort=prompts.EFFORT)
+                                         max_tokens=max_tokens, effort=prompts.EFFORT, images=photos)
     except AIUnavailable as exc:
         row.status, row.reserved_tokens, row.completed_at = "failed", 0, datetime.now(timezone.utc)
         await db.commit()
@@ -298,12 +305,14 @@ async def generate(db, provider: AIProvider | None, *, brand: Brand, user: User,
     row.status = "completed"
     db.add(UsageLog(workspace_id=workspace_id, user_id=user.id, operation=OperationType.AI_GENERATION,
                     meta={"generation_id": str(row.id), "action": action, "model": row.model,
-                          "input_tokens": row.input_tokens, "output_tokens": row.output_tokens}))
+                          "input_tokens": row.input_tokens, "output_tokens": row.output_tokens,
+                          "photos": len(photos)}))
     record_audit_event(
         db, action=AuditAction.CREATE, entity_type="AIGeneration", entity_id=row.id,
         workspace_id=workspace_id, user_id=user.id, user_email=user.email, user_name=user.full_name,
         changes={"after": {"action": action, "model": row.model, "brand_id": str(brand.id),
-                           "tokens": row.input_tokens + row.output_tokens}},
+                           "tokens": row.input_tokens + row.output_tokens,
+                           "media_ids": [str(m) for m in media_ids or []]}},
         ip_address=ip,
     )
     await db.commit()

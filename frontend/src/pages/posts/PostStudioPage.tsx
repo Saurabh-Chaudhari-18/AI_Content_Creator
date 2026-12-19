@@ -534,6 +534,10 @@ export function PostStudioPage() {
   const media = useMemo(() => [...(post.data?.media ?? [])].sort((a, b) => a.sort_order - b.sort_order), [post.data?.media]);
   const firstImage = media.find((m) => m.media_type !== "video")?.media_url;
   const imageUrls = useMemo(() => media.filter((m) => m.media_type !== "video").map((m) => m.media_url), [media]);
+  const aiPhotos = useMemo(
+    () => media.filter((m) => m.media_type !== "video").map((m) => ({ id: m.id, url: m.media_url, alt: m.alt_text ?? "" })),
+    [media],
+  );
   const linkedinNotice = useMemo(() => linkedinMediaNotice(media), [media]);
 
   const p = post.data;
@@ -1078,7 +1082,7 @@ export function PostStudioPage() {
       <TemplateFillDialog key={filling?.id ?? "none"} template={filling} brand={brand} onClose={() => setFilling(null)} onUse={applyTemplate} />
       {aiShown && (
         <>
-          <AIWriteDialog open={aiWriteOpen} brand={brand} onClose={() => setAiWriteOpen(false)} onUse={applyAI} />
+          <AIWriteDialog open={aiWriteOpen} brand={brand} photos={aiPhotos} onClose={() => setAiWriteOpen(false)} onUse={applyAI} />
           <AIRewriteDialog style={rewriteStyle} brand={brand} caption={form.caption} hashtags={form.hashtags} cta={form.cta} onClose={() => setRewriteStyle(null)} onUse={applyAI} />
           <AIHashtagsDialog open={aiTagsOpen} brand={brand} caption={form.caption} current={form.hashtags} onClose={() => setAiTagsOpen(false)} onUse={applyAI} />
         </>

@@ -344,7 +344,7 @@ export function SettingsPage() {
                 Let the team use AI writing
               </Label>
               <span className="text-[13px] text-muted-foreground">
-                Write with AI, Rewrite and Suggest hashtags in Post Studio. When it’s on, the brand profile and the text someone
+                Write with AI, Rewrite and Suggest hashtags in Post Studio. When it’s on, the brand profile and the text and post photos someone
                 gives the AI writer are sent to our AI provider. Switch it off and no one in this workspace can use it. Only the
                 workspace owner can change it.
               </span>

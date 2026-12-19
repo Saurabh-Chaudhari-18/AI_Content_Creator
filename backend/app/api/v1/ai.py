@@ -109,11 +109,12 @@ async def set_ai_limit(workspace_id: UUID, member_user_id: UUID, req: AIPersonal
 async def write_captions(brand_id: UUID, req: AIWriteRequest, request: Request,
                          db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user),
                          provider: AIProvider | None = Depends(get_ai_provider)):
-    """Three post options (caption, hashtags, call to action) from a short brief."""
+    """Three post options (caption, hashtags, call to action) from a short
+    brief, the post's photos (`media_ids`, read on the server), or both."""
     brand = await get_brand_access(brand_id, db, user)
     outcome = await captions.generate(db, provider, brand=brand, user=user, action="write",
-                                      prompt=prompts.write_prompt(req.brief), platforms=req.platforms,
-                                      ip=client_ip(request))
+                                      prompt=prompts.write_prompt(req.brief, len(req.media_ids)),
+                                      platforms=req.platforms, ip=client_ip(request), media_ids=req.media_ids)
     return _response(outcome)
 
 

@@ -3,9 +3,10 @@ from datetime import datetime
 from typing import Literal, Optional
 from uuid import UUID
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.models.enums import SocialPlatform
+from app.services.ai.images import AI_MAX_PHOTOS
 
 BRIEF_MAX = 2_000          # a few sentences about the post
 AI_CAPTION_MAX = 5_000     # longer captions are rewritten in parts, by hand
@@ -41,12 +42,26 @@ class _Targets(BaseModel):
 
 
 class AIWriteRequest(_Targets):
-    brief: str = Field(..., max_length=BRIEF_MAX)
+    # A brief, the post's photos, or both. Photos are ids of the brand's own
+    # post media; the server reads the files itself.
+    brief: str = Field("", max_length=BRIEF_MAX)
+    media_ids: list[UUID] = Field(default_factory=list, max_length=AI_MAX_PHOTOS)
 
     @field_validator("brief")
     @classmethod
-    def brief_given(cls, v):
-        return _not_blank(v)
+    def brief_trimmed(cls, v):
+        return v.strip()
+
+    @field_validator("media_ids")
+    @classmethod
+    def no_repeats(cls, v):
+        return list(dict.fromkeys(v))
+
+    @model_validator(mode="after")
+    def something_to_write_from(self):
+        if not self.brief and not self.media_ids:
+            raise ValueError("Write a few words or pick a photo first")
+        return self
 
 
 class AIRewriteRequest(_Targets):
