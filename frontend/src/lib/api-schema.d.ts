@@ -4946,6 +4946,11 @@ export interface components {
              */
             email_client_reminders: boolean;
             /**
+             * Ai Writing Enabled
+             * @default true
+             */
+            ai_writing_enabled: boolean;
+            /**
              * Created At
              * Format: date-time
              */
@@ -4975,6 +4980,8 @@ export interface components {
             certificate_verification_enabled?: boolean | null;
             /** Email Client Reminders */
             email_client_reminders?: boolean | null;
+            /** Ai Writing Enabled */
+            ai_writing_enabled?: boolean | null;
         };
     };
     responses: never;

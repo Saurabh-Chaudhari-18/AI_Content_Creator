@@ -249,7 +249,12 @@ already used for `publish_jobs.result`.
 > - **A limit per person** (migration `0015_ai_member_limits`): the owner, or a manager for members, sets a monthly
 >   token limit for one person in Settings → Team (or 0 for no AI writing); without one they share the workspace's
 >   allowance. Each person's use this month shows there, in the AI window, and on the staff console's Members tab.
-> - Still open: the model choice after the quality test (§4.6, needs an API key) and allowance numbers per plan (C2).
+> - **The owner's workspace switch** (migration `0016_ai_workspace_switch`, §4.4): Settings → AI writing. Off means
+>   no one in the workspace can use it, whatever the plan includes; only the owner can change it, and it is audited.
+> - **The quality test** (§4.6) is `backend/tools/ai_quality_test.py`: 30 briefs across the template industries,
+>   including Hindi, Marathi and Hinglish, through each model with the app's own prompt and checks. It writes a
+>   blind scoring page and a summary of cost, time and rule breaks to `docs/ai-quality-test/<date>/` (git-ignored).
+> - Still open: running the test and having two people score it (decision C1), and allowance numbers per plan (C2).
 
 ### 4.1 What the user gets (v1)
 

@@ -222,6 +222,8 @@ class WorkspaceUpdate(BaseModel):
     certificate_verification_enabled: Optional[bool] = None
     # Owner/admin. Email deadline reminders to client contacts automatically.
     email_client_reminders: Optional[bool] = None
+    # Owner only. False: no one in the workspace can use AI writing.
+    ai_writing_enabled: Optional[bool] = None
 
     @field_validator("name", mode="before")
     @classmethod
@@ -239,6 +241,7 @@ class WorkspaceResponse(BaseModel):
     approval_due_default_hours: Optional[int] = None
     certificate_verification_enabled: bool = True
     email_client_reminders: bool = False
+    ai_writing_enabled: bool = True
     created_at: datetime
 
     model_config = {"from_attributes": True}

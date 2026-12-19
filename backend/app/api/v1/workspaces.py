@@ -133,6 +133,13 @@ async def update_workspace(workspace_id: UUID, req: WorkspaceUpdate, request: Re
         before["email_client_reminders"] = workspace.email_client_reminders
         workspace.email_client_reminders = req.email_client_reminders
         after["email_client_reminders"] = req.email_client_reminders
+    if req.ai_writing_enabled is not None:
+        # Whether the workspace's brand profiles and briefs go to the AI
+        # provider at all is the owner's call (plan §4.4).
+        require_role(member, WorkspaceRole.OWNER)
+        before["ai_writing_enabled"] = workspace.ai_writing_enabled
+        workspace.ai_writing_enabled = req.ai_writing_enabled
+        after["ai_writing_enabled"] = req.ai_writing_enabled
     if after:
         record_audit_event(
             db, action=AuditAction.UPDATE, entity_type="Workspace", entity_id=workspace.id,

@@ -28,8 +28,10 @@ against the code on that date. The Phase 2 plan is `docs/post_types_reports_ai_p
 
 ## Content and approvals
 
-- **No AI writing yet.** Smart Templates and manual editing stand in. "Rewrite with AI" is shown but disabled: Phase 2
-  (Part C).
+- **AI writing (Phase 2 Part C) is built but not switched on for customers.** Write with AI, Rewrite and Suggest
+  hashtags work in Post Studio, behind the `ai_captions` feature switch. Still open before customers get it: the
+  model choice from the quality test (`backend/tools/ai_quality_test.py`, decision C1) and the allowance per plan
+  (decision C2). The workspace owner can switch AI writing off for the whole workspace in Settings.
 - **Photo order is not part of what was approved.** Reordering the photos of an approved or scheduled post does not
   send it back for approval. With one photo per post today this does not matter; it changes with carousels in Phase 2
   (decision A2).

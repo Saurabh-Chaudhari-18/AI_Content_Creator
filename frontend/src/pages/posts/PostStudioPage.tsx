@@ -81,6 +81,7 @@ const CHANNELS: Platform[] = ["instagram", "facebook", "linkedin"];
 const AUTOSAVE_MS = 1500;
 /** Why AI writing is shown but can't be used now (allowance reasons from the API). */
 const AI_BLOCKED: Record<string, string | undefined> = {
+  workspace_off: "The workspace owner has switched AI writing off",
   allowance_used: "This month’s AI writing allowance is used up",
   personal_allowance_used: "You’ve used your own AI writing allowance for this month",
   personal_off: "AI writing is switched off for you in this workspace",

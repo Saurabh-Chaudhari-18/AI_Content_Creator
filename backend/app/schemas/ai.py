@@ -90,7 +90,8 @@ class AIResponse(BaseModel):
 
 class AIAllowance(BaseModel):
     available: bool
-    # Why not: not_configured | not_in_plan | paused | allowance_used (the workspace's)
+    # Why not: not_configured | not_in_plan | paused | workspace_off (the owner's switch)
+    # | allowance_used (the workspace's)
     # | personal_allowance_used | personal_off (the caller's own limit). None when available.
     reason: Optional[str] = None
     used_tokens: int                     # the workspace's, this month

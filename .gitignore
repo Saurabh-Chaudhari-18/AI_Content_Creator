@@ -50,3 +50,4 @@ scripts/video/
 frontend/test-results/
 frontend/playwright-report/
 frontend/blob-report/
+docs/ai-quality-test/

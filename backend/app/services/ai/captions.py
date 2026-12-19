@@ -2,8 +2,9 @@
 
 Order of every request (docs/post_types_reports_ai_plan.md §4.2):
 
-1. The server has a provider key, the plan includes `ai_captions`, and the
-   person is under the per-minute limit.
+1. The server has a provider key, the plan includes `ai_captions`, the
+   owner hasn't switched AI writing off for the workspace, and the person is
+   under the per-minute limit.
 2. RESERVE: with the workspace row locked, the tokens this call could use
    at most are checked against the month's allowance and held back in a
    `reserved` row. Two calls at once cannot both squeeze under the limit.
@@ -47,6 +48,7 @@ ALLOWANCE_USED = ("Your workspace has used this month's AI writing allowance. "
                   "It resets on the 1st of next month.")
 PERSONAL_USED = ("You've used your own AI writing allowance for this month. "
                  "Ask the workspace owner or a manager for more. It resets on the 1st of next month.")
+WORKSPACE_OFF = "The workspace owner has switched AI writing off for this workspace."
 PERSONAL_OFF = "AI writing is switched off for you in this workspace. Ask the workspace owner or a manager."
 TOO_FAST = "You're asking the AI writer very quickly. Please wait a moment and try again."
 NO_OPTIONS = "The AI writer didn't come up with anything usable. Please try again."
@@ -153,6 +155,11 @@ async def personal_limit(db, workspace_id: UUID, user_id: UUID) -> int | None:
         WorkspaceMember.workspace_id == workspace_id, WorkspaceMember.user_id == user_id))
 
 
+async def _workspace_on(db, workspace_id: UUID) -> bool:
+    """The owner's switch for the whole workspace."""
+    return bool(await db.scalar(select(Workspace.ai_writing_enabled).where(Workspace.id == workspace_id)))
+
+
 def _used_up(used: int, limit: int | None) -> bool:
     """No room left for even the smallest request (each holds back at least
     its whole answer budget while it runs), not only an allowance at 100%."""
@@ -167,6 +174,8 @@ async def allowance(db, workspace_id: UUID, user_id: UUID) -> dict:
         reason = "not_configured"
     elif not feature.enabled or not limit.enabled:
         reason = "paused" if "global_off" in (feature.source, limit.source) else "not_in_plan"
+    elif not await _workspace_on(db, workspace_id):
+        reason = "workspace_off"
     else:
         reason = None
     used = await tokens_used(db, workspace_id)
@@ -229,6 +238,8 @@ async def generate(db, provider: AIProvider | None, *, brand: Brand, user: User,
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, NOT_CONFIGURED)
     workspace_id = brand.workspace_id
     await require_feature(db, workspace_id, "ai_captions")
+    if not await _workspace_on(db, workspace_id):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, WORKSPACE_OFF)
 
     per_minute = await get_setting(db, "ai_requests_per_minute_per_user")
     try:

@@ -46,6 +46,9 @@ class Workspace(Base):
     # Email deadline reminders to client contacts automatically (0010). Off
     # until the agency decides we may write to its clients.
     email_client_reminders = Column(Boolean, nullable=False, server_default="false", default=False)
+    # AI writing for the whole workspace (0016). The owner's switch: off means
+    # no one here can ask the AI writer, whatever the plan includes.
+    ai_writing_enabled = Column(Boolean, nullable=False, server_default="true", default=True)
     created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
     updated_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now())
 

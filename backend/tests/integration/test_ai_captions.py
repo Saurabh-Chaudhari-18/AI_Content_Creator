@@ -462,6 +462,32 @@ def test_zero_switches_ai_off_for_one_person(api, db_exec, ai):
     assert write(api, owner, brand_id).status_code == 200
 
 
+def test_the_owner_can_switch_ai_off_for_the_whole_workspace(api, db_exec, ai):
+    owner, brand_id = team(api, db_exec)
+    manager = with_member(api, owner, "Meera Manager", role="admin")
+    ws = owner.workspace_id
+    assert api.get(f"{API}/workspaces", headers=owner.headers).json()[0]["ai_writing_enabled"] is True
+
+    # Only the owner decides whether brand profiles and briefs go to the AI provider.
+    r = api.patch(f"{API}/workspaces/{ws}", json={"ai_writing_enabled": False}, headers=manager.headers)
+    assert r.status_code == 403
+    r = api.patch(f"{API}/workspaces/{ws}", json={"ai_writing_enabled": False}, headers=owner.headers)
+    assert r.status_code == 200 and r.json()["ai_writing_enabled"] is False
+
+    for actor in (owner, manager):
+        r = write(api, actor, brand_id)
+        assert r.status_code == 403 and "switched AI writing off" in r.json()["detail"]
+        assert allowance(api, actor)["reason"] == "workspace_off"
+    assert ai.calls == [] and generations(db_exec, owner) == []
+    audit = db_exec("SELECT changes FROM audit_events WHERE entity_type = 'Workspace' AND entity_id = :ws "
+                    "ORDER BY created_at DESC LIMIT 1", ws=ws).scalar_one()
+    assert audit["after"] == {"ai_writing_enabled": False}
+
+    assert api.patch(f"{API}/workspaces/{ws}", json={"ai_writing_enabled": True},
+                     headers=owner.headers).status_code == 200
+    assert write(api, manager, brand_id).status_code == 200
+
+
 def test_who_may_see_and_set_personal_limits(api, db_exec, ai):
     owner, _ = team(api, db_exec)
     manager = with_member(api, owner, "Meera Manager", role="admin")

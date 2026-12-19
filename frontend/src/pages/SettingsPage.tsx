@@ -82,12 +82,14 @@ export function SettingsPage() {
       approval_due_default_hours?: number;
       certificate_verification_enabled?: boolean;
       email_client_reminders?: boolean;
+      ai_writing_enabled?: boolean;
     }) => api<Workspace>(`/workspaces/${workspace!.id}`, { method: "PATCH", body }),
     onSuccess: () => {
       toast.success("Saved.");
       qc.invalidateQueries({ queryKey: keys.workspaces() });
       qc.invalidateQueries({ queryKey: ["approval-link-options"] });
       qc.invalidateQueries({ queryKey: ["approval-deadline-options"] });
+      qc.invalidateQueries({ queryKey: ["ai-allowance"] });
     },
     onError,
   });
@@ -243,8 +245,8 @@ export function SettingsPage() {
           </dl>
         )}
         <p className="m-0 text-xs text-muted-foreground">
-          {usage.data ? `${formatBytes(usage.data.media_bytes)} of photos and videos uploaded. ` : ""}AI writing arrives in the next
-          phase; its usage will show here.
+          {usage.data ? `${formatBytes(usage.data.media_bytes)} of photos and videos uploaded.` : ""}
+          {aiOn && isAdmin ? " Each person’s AI writing this month is under Team." : ""}
         </p>
       </Tile>
 
@@ -332,6 +334,30 @@ export function SettingsPage() {
           </div>
         </div>
       </Tile>
+
+      {aiOn && (
+        <Tile aria-labelledby="ai-h" className="md:col-span-12">
+          <TileTitle id="ai-h">AI writing</TileTitle>
+          <div className="flex items-start justify-between gap-4 rounded-[12px] bg-muted px-4 py-3.5">
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="ai-writing" className="font-semibold">
+                Let the team use AI writing
+              </Label>
+              <span className="text-[13px] text-muted-foreground">
+                Write with AI, Rewrite and Suggest hashtags in Post Studio. When it’s on, the brand profile and the text someone
+                gives the AI writer are sent to our AI provider. Switch it off and no one in this workspace can use it. Only the
+                workspace owner can change it.
+              </span>
+            </div>
+            <Switch
+              id="ai-writing"
+              checked={workspace?.ai_writing_enabled ?? true}
+              disabled={!isOwner || updateWorkspace.isPending}
+              onCheckedChange={(v) => updateWorkspace.mutate({ ai_writing_enabled: v })}
+            />
+          </div>
+        </Tile>
+      )}
 
       <Tile id="team" aria-labelledby="members-h" className="scroll-mt-6 md:col-span-12">
         <TileTitle id="members-h">Team</TileTitle>
