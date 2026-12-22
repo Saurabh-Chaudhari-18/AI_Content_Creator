@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import Any, Callable
+from datetime import datetime, timedelta, timezone
+from typing import Any, Callable, ClassVar
 
 from app.core.constants import PLATFORM_CHAR_LIMITS
 from app.core.exceptions import PermanentPublishError, RetryablePublishError  # noqa: F401 (re-export)
@@ -44,6 +45,9 @@ class MediaItem:
 class PublishProgress:
     """What a publish has prepared so far, kept on its job between attempts.
     `on_save` stores it at once: a crash right after must not lose it."""
+    # Meta deletes unpublished uploads after 24 hours; stop using ours a bit sooner.
+    LIFETIME: ClassVar[timedelta] = timedelta(hours=23)
+
     data: dict[str, Any] = field(default_factory=dict)
     on_save: Callable[[dict[str, Any]], None] = lambda data: None
 
@@ -51,9 +55,18 @@ class PublishProgress:
         self.data = data
         self.on_save(data)
 
+    def add(self, **changes) -> None:
+        started = self.data.get("started_at") or datetime.now(timezone.utc).isoformat()
+        self.save({**self.data, "started_at": started, **changes})
+
     def clear(self) -> None:
         if self.data:
             self.save({})
+
+    def forget_if_old(self) -> None:
+        started = self.data.get("started_at")
+        if started and datetime.now(timezone.utc) - datetime.fromisoformat(started) > self.LIFETIME:
+            self.clear()
 
 
 class SocialPublishAdapter(ABC):

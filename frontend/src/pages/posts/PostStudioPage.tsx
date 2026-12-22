@@ -56,7 +56,7 @@ import { useWorkspace } from "@/lib/workspace";
 import { AIHashtagsDialog, AIRewriteDialog, AIWriteDialog } from "./AIDialogs";
 import { ApprovalActions, ApprovalRecord, usePostHistory } from "./ApprovalPanel";
 import { InstagramFormatPicker, instagramNotice } from "./instagram";
-import { CHAR_LIMIT, HashtagInput, limitState, LimitRing, linkedinMediaNotice, PlatformMark, PlatformPreview, renderPostText } from "./parts";
+import { CHAR_LIMIT, HashtagInput, limitState, LimitRing, facebookMediaNotice, linkedinMediaNotice, PlatformMark, PlatformPreview, renderPostText } from "./parts";
 import { focusPublishPanel, JobsPanel, PublishPanel } from "./PublishPanel";
 import { ReviewerDialog, ReviewPanel } from "./ReviewerDialogs";
 import { ReviewStudio } from "./ReviewStudio";
@@ -828,9 +828,11 @@ export function PostStudioPage() {
                   const state =
                     pl === "instagram" && igNotice && p
                       ? { tone: "near" as const, label: igNotice.label }
-                      : formatOf(pl) === "story"
-                        ? { tone: "ok" as const, label: "No caption" }
-                        : limitState(len, limit);
+                      : pl === "facebook" && facebookMediaNotice(media)
+                        ? { tone: "near" as const, label: "Check media" }
+                        : formatOf(pl) === "story"
+                          ? { tone: "ok" as const, label: "No caption" }
+                          : limitState(len, limit);
                   const selected = tab === pl;
                   return (
                     <button
@@ -1391,7 +1393,7 @@ function MediaSection({
           ? "JPG, PNG, WEBP or GIF up to 25 MB (videos aren’t in your plan). "
           : "JPG, PNG, WEBP or GIF up to 25 MB; MP4, MOV or WEBM up to 100 MB. "}
         Location data is removed from photos. Several files go to Instagram as a carousel, in this order. LinkedIn shows every photo (JPG, PNG or
-        GIF){videoOff ? "" : " but not video yet"}. Facebook takes one photo for now.
+        GIF){videoOff ? "" : " but not video yet"}. Facebook takes up to 10 photos, or one video on its own.
       </p>
       {post && (
         <AlertDialog open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>

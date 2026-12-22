@@ -15,7 +15,7 @@ Rules from Meta's content publishing docs, read 2026-12-22.
 import logging
 import time
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from typing import Any
 
 import httpx
@@ -25,27 +25,15 @@ from app.core.constants import IG_ASPECT_RATIO_MAX, IG_ASPECT_RATIO_MIN, PLATFOR
 from app.core.exceptions import PermanentPublishError, RetryablePublishError, UnknownOutcomePublishError
 from app.services.meta_oauth import graph_url, meta_auth_params
 from app.services.publishing.base import MediaItem, PublishProgress, SocialPublishAdapter
-from app.services.publishing.facebook import _classify_meta_error
+from app.services.publishing.facebook import VIDEO_MIMES, _classify_meta_error, _error_body
 
 logger = logging.getLogger(__name__)
 
 MAX_CAROUSEL_ITEMS = 10  # Meta's guide says 20, its error list says 10: the safe one
-VIDEO_MIMES = frozenset({"video/mp4", "video/quicktime"})
 MIN_VIDEO_SECONDS = 3
 MAX_REEL_SECONDS = 15 * 60
 MAX_STORY_VIDEO_SECONDS = 60
-# Meta drops an unpublished container after 24 hours; stop using ours a bit sooner.
-CONTAINER_LIFETIME = timedelta(hours=23)
 _ROUNDING = 0.01  # a 1080x1351 photo is still "4:5"
-
-
-def _safe_error(resp: httpx.Response) -> dict:
-    """Meta error body, or an empty dict for a non-JSON (HTML 502) response —
-    which _classify_meta_error then treats as transient on 5xx."""
-    try:
-        return resp.json().get("error", {}) or {}
-    except Exception:  # noqa: BLE001
-        return {}
 
 
 def _video_errors(video: MediaItem, what: str, longest: int | None) -> list[str]:
@@ -148,7 +136,7 @@ class InstagramAdapter(SocialPublishAdapter):
             )
 
         progress = progress or PublishProgress()
-        self._forget_if_old(progress)
+        progress.forget_if_old()
         try:
             with httpx.Client(timeout=30.0) as client:
                 run = _Run(self, client, ig_user_id, access_token, progress,
@@ -175,12 +163,6 @@ class InstagramAdapter(SocialPublishAdapter):
     def _result(media_id: str | None, url: str | None, post_format: str, mode: str) -> dict[str, Any]:
         return {"platform_post_id": media_id, "url": url, "format": post_format,
                 "published_at": datetime.now(timezone.utc).isoformat(), "mode": mode}
-
-    @staticmethod
-    def _forget_if_old(progress: PublishProgress) -> None:
-        started = progress.data.get("started_at")
-        if started and datetime.now(timezone.utc) - datetime.fromisoformat(started) > CONTAINER_LIFETIME:
-            progress.clear()
 
 
 class _Run:
@@ -210,7 +192,7 @@ class _Run:
             children = list(self.progress.data.get("children") or [])
             for item in items[len(children):]:
                 children.append(self._container({**self._source(item), "is_carousel_item": "true"}))
-                self._save(children=children)
+                self.progress.add(children=children)
             for child in children:
                 self.wait(child)
             params = {"media_type": "CAROUSEL", "children": ",".join(children), "caption": text}
@@ -223,7 +205,7 @@ class _Run:
                 if post_format == "reel":
                     params["media_type"] = "REELS"
         creation_id = self._container(params)
-        self._save(creation_id=creation_id)
+        self.progress.add(creation_id=creation_id)
         return creation_id
 
     @staticmethod
@@ -235,12 +217,8 @@ class _Run:
     def _container(self, params: dict[str, str]) -> str:
         resp = self.client.post(graph_url(f"/{self.user}/media"), data={**params, **self.auth})
         if resp.status_code != 200:
-            _classify_meta_error(resp.status_code, _safe_error(resp), "Instagram container")
+            _classify_meta_error(resp.status_code, _error_body(resp), "Instagram container")
         return resp.json()["id"]
-
-    def _save(self, **changes) -> None:
-        started = self.progress.data.get("started_at") or datetime.now(timezone.utc).isoformat()
-        self.progress.save({**self.progress.data, "started_at": started, **changes})
 
     def wait(self, container_id: str) -> str:
         """FINISHED or PUBLISHED. Still processing when the waiting time is
@@ -271,7 +249,7 @@ class _Run:
         except (httpx.TimeoutException, httpx.NetworkError) as exc:
             raise UnknownOutcomePublishError(f"Instagram media_publish request dropped: {exc}") from exc
         if resp.status_code != 200:
-            _classify_meta_error(resp.status_code, _safe_error(resp), "Instagram publish", final_write=True)
+            _classify_meta_error(resp.status_code, _error_body(resp), "Instagram publish", final_write=True)
         try:
             return resp.json().get("id")
         except ValueError:  # accepted, but the answer is unreadable: it IS posted

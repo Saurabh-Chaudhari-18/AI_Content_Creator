@@ -1,5 +1,5 @@
 /**
- * Instagram formats in Post Studio: a carousel, a Reel and a Story, what the
+ * Post formats in Post Studio: an Instagram carousel, Reel and Story, Facebook photos and video, what the
  * reviewer and the client see, and approval being tied to the order.
  */
 import AxeBuilder from "@axe-core/playwright";
@@ -147,5 +147,36 @@ test("story: no caption, one file only, and accessible", async ({ page, request 
   await expect(page.getByText(/A Story is one photo or one video/)).toBeVisible();
   await page.getByRole("button", { name: "Switch to Post" }).click();
   await expect.poll(() => formatOf(request, account, postId)).toBe("feed");
+  expect(errors).toEqual([]);
+});
+
+test("facebook: a photo grid, one video, but never both", async ({ page, request }) => {
+  const errors = watchErrors(page);
+  const account = await newAccount(request);
+  const { postId } = await newBrandAndPost(request, account);
+  await signIn(page, account);
+  for (const [i, jpg] of (await pictures(page, ["#c2410c", "#15803d", "#1d4ed8", "#a16207", "#7e22ce", "#0f766e"])).entries())
+    await upload(request, account, postId, `p${i}.jpg`, "image/jpeg", jpg);
+
+  await open(page, `/posts/${postId}`);
+  await page.getByRole("tab", { name: "Facebook" }).click();
+  const grid = page.getByRole("group", { name: "6 photos" });
+  await expect(grid.locator("img")).toHaveCount(5);
+  await expect(grid.getByText("+1")).toBeVisible();
+  await expect.poll(() => grid.locator("img").evaluateAll((all) => all.every((i) => (i as HTMLImageElement).naturalWidth > 0))).toBe(true);
+  await expectNoSideways(page, "the Facebook preview");
+  await page.getByRole("article", { name: "Facebook post preview" }).screenshot({ path: test.info().outputPath("facebook.png") });
+
+  await upload(request, account, postId, "clip.mp4", "video/mp4", mp4(12));
+  await page.reload();
+  await page.getByRole("tab", { name: "Facebook" }).click();
+  await expect(page.getByText(/photos or one video in a post, not both/)).toBeVisible();
+  await expect(page.getByText("Check media")).toBeVisible();
+
+  const second = await newBrandAndPost(request, account);
+  await upload(request, account, second.postId, "clip.mp4", "video/mp4", mp4(12));
+  await open(page, `/posts/${second.postId}`);
+  await page.getByRole("tab", { name: "Facebook" }).click();
+  await expect(page.getByRole("article", { name: "Facebook post preview" }).locator("video")).toBeVisible();
   expect(errors).toEqual([]);
 });

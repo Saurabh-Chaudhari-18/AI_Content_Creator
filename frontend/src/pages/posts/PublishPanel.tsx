@@ -93,8 +93,6 @@ function explain(message: string, platform: string, tone: Note["tone"]): Note {
   const m = message.toLowerCase();
   if (m.includes("requires at least one image"))
     return { tone, text: `${name} needs a photo to post.`, fix: { kind: "photos", label: "Add a photo" } };
-  if (m.includes("single image per"))
-    return { tone, text: `${name} can post only one photo for now.`, fix: { kind: "photos", label: "Edit photos" } };
   if (m.includes("isn't included in your plan") || m.includes("isn’t included in your plan"))
     return { tone, text: `Your plan doesn’t include posting to ${name}.`, fix: { kind: "link", label: "See your plan", to: "/settings#plan" } };
   if (m.includes("temporarily unavailable"))
@@ -112,7 +110,7 @@ function explain(message: string, platform: string, tone: Note["tone"]): Note {
     return { tone, text: "Instagram posts a single video as a Reel.", fix: { kind: "format", label: "Choose Reel" } };
   if (m.includes("choose another instagram format"))
     return { tone, text: message, fix: { kind: "format", label: "Change the format" } };
-  if (/^(a (reel|story video|carousel video) (must|can)|instagram (accepts mp4|doesn't accept gifs)|this photo is too)/.test(m))
+  if (/^(a (reel|story video|carousel video) (must|can)|facebook (takes|accepts|posts can)|instagram (accepts mp4|doesn't accept gifs)|this photo is too)/.test(m))
     return { tone, text: message, fix: { kind: "photos", label: "Edit photos and videos" } };
   if (m.includes("video posts are not supported yet"))
     return { tone, text: `${name} can’t post videos yet.`, fix: { kind: "photos", label: "Edit photos" } };

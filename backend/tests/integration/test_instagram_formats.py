@@ -182,3 +182,20 @@ def test_client_link_shows_the_format_and_a_story_without_words(api):
     platforms = {p["platform"]: p for p in view(api, token_of(r.json()["approval_link"]["url"])).json()["platforms"]}
     assert platforms["instagram"]["format"] == "story" and platforms["instagram"]["text"] == ""
     assert platforms["facebook"]["format"] == "feed" and "Only for the team" in platforms["facebook"]["text"]
+
+
+@pytest.mark.parametrize("files", [[("a.jpg", photo("JPEG")), ("b.webp", photo("WEBP"))], [("v.mp4", movie())]])
+def test_facebook_posts_several_photos_or_a_video(api, owner, files):
+    page = make_account(api, owner, platform="facebook")
+    post_id = draft(api, owner, files)
+    approve(api, owner, post_id)
+    assert validate(api, owner, post_id, page["id"])["ok"] is True
+    job_id = publish_now(api, owner, post_id, [page["id"]])[page["id"]]
+    assert run_job(job_id)["status"] == "published"
+
+
+def test_facebook_refuses_photos_with_a_video(api, owner):
+    page = make_account(api, owner, platform="facebook")
+    post_id = draft(api, owner, [("a.jpg", photo("JPEG")), ("v.mp4", movie())])
+    check = validate(api, owner, post_id, page["id"])
+    assert check["ok"] is False and "not both" in check["errors"][0]

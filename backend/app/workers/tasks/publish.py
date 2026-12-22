@@ -39,7 +39,7 @@ from app.services.audit import record_audit_event
 from app.services.encryption import decrypt_token
 from app.services.publishing.base import MediaItem, PublishProgress
 from app.services.publishing.factory import get_adapter
-from app.services.publishing.instagram_photos import instagram_key
+from app.services.publishing.meta_photos import sendable_key
 from app.services.storage import get_storage
 
 logger = logging.getLogger(__name__)
@@ -351,8 +351,8 @@ def publish_post_task(self, job_id: str):
             else:
                 storage = get_storage()
                 send_keys = [m.storage_key for m in post.media]
-                if social_account.platform == SocialPlatform.INSTAGRAM:
-                    send_keys = [instagram_key(m, storage) for m in post.media]
+                if social_account.platform in (SocialPlatform.INSTAGRAM, SocialPlatform.FACEBOOK):
+                    send_keys = [sendable_key(m, storage, social_account.platform.value) for m in post.media]
                     db.commit()  # keep the keys of any JPEG copies just made
                 media_urls = [storage.publish_url(key) for key in send_keys]
             media = [MediaItem.from_post_media(m, url) for m, url in zip(post.media, media_urls)]
