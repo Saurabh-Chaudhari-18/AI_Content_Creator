@@ -6,14 +6,20 @@ need the separately approved Community Management API and are not offered.
 Tokens last about 60 days; only approved partners get refresh tokens, so the
 person signs in again when theirs runs out.
 """
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
 
 import httpx
 
 from app.config import settings
+from app.services.oauth_types import MissingPermission, SignedIn
 
 POST_SCOPE = "w_member_social"
 SCOPES = f"openid profile {POST_SCOPE}"
+
+
+def configured() -> bool:
+    return bool(settings.LINKEDIN_CLIENT_ID and settings.LINKEDIN_CLIENT_SECRET)
 
 
 def authorization_url(state: str) -> str:
@@ -26,8 +32,7 @@ def authorization_url(state: str) -> str:
     })
 
 
-async def exchange_code(code: str) -> dict:
-    """code → {access_token, expires_in, scope}."""
+async def complete(code: str, state: str) -> SignedIn:
     async with httpx.AsyncClient(timeout=30.0) as client:
         resp = await client.post("https://www.linkedin.com/oauth/v2/accessToken", data={
             "grant_type": "authorization_code",
@@ -37,25 +42,16 @@ async def exchange_code(code: str) -> dict:
             "redirect_uri": settings.LINKEDIN_REDIRECT_URI,
         })
         resp.raise_for_status()
-        return resp.json()
-
-
-async def fetch_member(access_token: str) -> dict:
-    """{sub, name, …}; `sub` is the person id used to post."""
-    async with httpx.AsyncClient(timeout=30.0) as client:
-        resp = await client.get("https://api.linkedin.com/v2/userinfo",
-                                headers={"Authorization": f"Bearer {access_token}"})
-        resp.raise_for_status()
-        return resp.json()
-
-
-def describe_error(exc: Exception) -> str:
-    """Log-safe: LinkedIn's status and error code, never tokens or the secret."""
-    if isinstance(exc, httpx.HTTPStatusError):
-        try:
-            body = exc.response.json()
-            code = str(body.get("error") or body.get("code"))[:80]
-        except Exception:  # noqa: BLE001 — non-JSON body
-            code = None
-        return f"HTTP {exc.response.status_code} error={code}"
-    return type(exc).__name__
+        token = resp.json()
+        granted = token.get("scope")
+        if granted and POST_SCOPE not in granted.replace(",", " ").split():
+            raise MissingPermission
+        me = await client.get("https://api.linkedin.com/v2/userinfo",
+                              headers={"Authorization": f"Bearer {token['access_token']}"})
+        me.raise_for_status()
+    person = me.json()   # `sub` is the person id used to post
+    return SignedIn(
+        account_id=person["sub"], name=person.get("name") or "LinkedIn profile", account_type="profile",
+        access_token=token["access_token"],
+        expires_at=datetime.now(timezone.utc) + timedelta(seconds=int(token.get("expires_in") or 60 * 24 * 3600)),
+        metadata={"author_urn": f"urn:li:person:{person['sub']}"})

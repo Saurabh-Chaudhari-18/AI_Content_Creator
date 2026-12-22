@@ -41,6 +41,7 @@ from app.services.publishing.base import MediaItem, PublishProgress
 from app.services.publishing.factory import get_adapter
 from app.services.publishing.meta_photos import sendable_key
 from app.services.storage import get_storage
+from app.services.x_oauth import fresh_access_token
 
 logger = logging.getLogger(__name__)
 
@@ -117,7 +118,7 @@ def dispatch_due_jobs():
     return {"dispatched": dispatched}
 
 
-_PLATFORM_NAME = {"facebook": "Facebook", "instagram": "Instagram", "linkedin": "LinkedIn"}
+_PLATFORM_NAME = {"facebook": "Facebook", "instagram": "Instagram", "linkedin": "LinkedIn", "x": "X"}
 
 
 def _tell_about_failure(db, post: Post, jobs: list) -> None:
@@ -340,7 +341,10 @@ def publish_post_task(self, job_id: str):
         db.commit()
 
         try:
-            access_token = decrypt_token(social_account.access_token_encrypted)
+            if social_account.platform == SocialPlatform.X:
+                access_token = fresh_access_token(db, social_account)  # lasts two hours
+            else:
+                access_token = decrypt_token(social_account.access_token_encrypted)
             adapter = get_adapter(social_account.platform)
 
             # Publicly fetchable URLs for ingest-by-URL platforms (presigned
@@ -351,7 +355,7 @@ def publish_post_task(self, job_id: str):
             else:
                 storage = get_storage()
                 send_keys = [m.storage_key for m in post.media]
-                if social_account.platform in (SocialPlatform.INSTAGRAM, SocialPlatform.FACEBOOK):
+                if social_account.platform in (SocialPlatform.INSTAGRAM, SocialPlatform.FACEBOOK, SocialPlatform.X):
                     send_keys = [sendable_key(m, storage, social_account.platform.value) for m in post.media]
                     db.commit()  # keep the keys of any JPEG copies just made
                 media_urls = [storage.publish_url(key) for key in send_keys]

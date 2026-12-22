@@ -19,8 +19,10 @@ import type { Post } from "@/lib/api";
 import { initials } from "@/lib/brandColor";
 import type { PostFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { xLength } from "@/lib/xLength";
 
 import { InstagramPreview } from "./instagram";
+import { XLogo, XPreview } from "./x";
 
 /** Exactly what the backend adapters publish (see SocialPublishAdapter.compose_text). */
 export function renderPostText(caption: string, hashtags: string[], cta: string | null | undefined, platform: string): string {
@@ -30,9 +32,14 @@ export function renderPostText(caption: string, hashtags: string[], cta: string 
   return text;
 }
 
-export const CHAR_LIMIT: Record<string, number> = { instagram: 2200, facebook: 63206, linkedin: 3000 };
+export const CHAR_LIMIT: Record<string, number> = { instagram: 2200, facebook: 63206, linkedin: 3000, x: 280 };
 
-const PLATFORM_ICON: Record<string, LucideIcon> = { instagram: Instagram, facebook: Facebook, linkedin: Linkedin };
+/** Characters as the platform counts them. */
+export function textLength(text: string, platform: string): number {
+  return platform === "x" ? xLength(text) : [...text].length;
+}
+
+const PLATFORM_ICON: Record<string, LucideIcon | typeof XLogo> = { instagram: Instagram, facebook: Facebook, linkedin: Linkedin, x: XLogo };
 
 /** The platform's own colour tile, small, as identity. */
 export function PlatformMark({ platform, size = "md" }: { platform: string; size?: "sm" | "md" | "lg" }) {
@@ -286,6 +293,10 @@ export function PlatformPreview(props: PreviewProps) {
 
   if (platform === "instagram") {
     return <InstagramPreview accountName={accountName} brandStyle={brandStyle} format={format} media={media} caption={caption} tags={tags} ctaLine={ctaLine} />;
+  }
+
+  if (platform === "x") {
+    return <XPreview accountName={accountName} brandStyle={brandStyle} caption={caption} tags={tags} ctaLine={ctaLine} media={media} />;
   }
 
   if (platform === "facebook") {

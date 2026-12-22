@@ -1,12 +1,18 @@
 """Connecting real accounts: the sign-in round trip, against fake platforms."""
+import base64
+import hashlib
+from datetime import datetime, timedelta, timezone
 from urllib.parse import parse_qs, urlparse
 
 import httpx
 import pytest
 
 from app.config import settings
-from app.services import linkedin_oauth, meta_oauth
-from .conftest import register
+from app.services import linkedin_oauth, meta_oauth, x_oauth
+from app.services.encryption import decrypt_token
+from app.services.publishing.x import XAdapter
+from .conftest import register, run_job
+from .test_publishing import approved_post, jobs_by_account, make_account, publish_now
 
 pytestmark = pytest.mark.integration
 SOCIAL = "/api/v1/social"
@@ -146,3 +152,109 @@ def test_facebook_pages_and_instagram_are_still_connected(api, monkeypatch):
     assert finish(api, "facebook", state=start(api, owner, "facebook")["state"], code="c") == {"connected": "2"}
     assert {(a["platform"], a["account_name"]) for a in accounts(api, owner)} == {
         ("facebook", "Bakery"), ("instagram", "@bakery")}
+
+
+# ── X ──────────────────────────────────────────────────────────────────
+@pytest.fixture()
+def x(monkeypatch):
+    monkeypatch.setattr(settings, "X_CLIENT_ID", "x-client")
+    monkeypatch.setattr(settings, "X_CLIENT_SECRET", "x-secret")
+
+    class Fake:
+        status = 200
+        scope = "tweet.read tweet.write users.read media offline.access"
+
+        def __init__(self):
+            self.forms: list = []
+
+        def __call__(self, request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/2/oauth2/token":
+                assert request.headers["authorization"] == "Basic " + base64.b64encode(b"x-client:x-secret").decode()
+                self.forms.append(dict(httpx.QueryParams(request.content.decode())))
+                n = len(self.forms)
+                return httpx.Response(self.status, json={
+                    "access_token": f"access-{n}", "refresh_token": f"refresh-{n}", "expires_in": 7200, "scope": self.scope})
+            return httpx.Response(200, json={"data": {"id": "501", "username": "aura", "name": "Aura"}})
+
+    fake, real_async, real = Fake(), httpx.AsyncClient, httpx.Client
+    monkeypatch.setattr(x_oauth.httpx, "AsyncClient", lambda **kw: real_async(transport=httpx.MockTransport(fake), **kw))
+    monkeypatch.setattr(x_oauth.httpx, "Client", lambda **kw: real(transport=httpx.MockTransport(fake), **kw))
+    return fake
+
+
+def x_account(api, actor) -> dict:
+    assert finish(api, "x", state=start(api, actor, "x")["state"], code="c") == {"platform": "x", "connected": "1"}
+    (account,) = accounts(api, actor)
+    return account
+
+
+def test_x_is_connected_with_pkce(api, x, db_exec):
+    owner = register(api)
+    asked = start(api, owner, "x")
+    assert asked["redirect_uri"].startswith("http://127.0.0.1:") and "offline.access" in asked["scope"].split()
+    finish(api, "x", state=asked["state"], code="c1")
+    verifier = x.forms[0]["code_verifier"]
+    assert len(verifier) >= 43 and asked["code_challenge_method"] == "S256"
+    assert base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode() == asked["code_challenge"]
+
+    (account,) = accounts(api, owner)
+    assert (account["platform"], account["account_name"], account["token_expires_at"]) == ("x", "@aura", None)
+    access, refresh = db_exec("SELECT access_token_encrypted, refresh_token_encrypted FROM social_accounts WHERE id = :i",
+                              i=account["id"]).one()
+    assert (decrypt_token(access), decrypt_token(refresh)) == ("access-1", "refresh-1")
+
+
+def test_x_cancelled_or_missing_permission(api, x):
+    owner = register(api)
+    assert finish(api, "x", state=start(api, owner, "x")["state"], error="access_denied")["reason"] == "denied"
+    x.scope = "tweet.read users.read offline.access"
+    assert finish(api, "x", state=start(api, owner, "x")["state"], code="c")["reason"] == "app_setup"
+    assert accounts(api, owner) == []
+
+
+def expire(db_exec, account_id):
+    past = (datetime.now(timezone.utc) - timedelta(minutes=1)).isoformat()
+    db_exec("UPDATE social_accounts SET platform_metadata = platform_metadata || jsonb_build_object("
+            "'access_expires_at', CAST(:p AS text)) WHERE id = :i", p=past, i=account_id)
+
+
+def test_x_login_is_renewed_before_posting(api, x, db_exec, monkeypatch):
+    used = []
+    monkeypatch.setattr(XAdapter, "publish", lambda self, **kw: used.append(kw["access_token"]) or {"platform_post_id": "9"})
+    owner = register(api)
+    account = x_account(api, owner)
+
+    def post():
+        job = publish_now(api, owner, approved_post(api, owner), [account["id"]])[account["id"]]
+        assert run_job(job)["status"] == "published"
+
+    post()                                  # still valid: used as it is
+    expire(db_exec, account["id"])
+    post()                                  # expired: renewed
+    post()                                  # the new one was saved
+    assert used == ["access-1", "access-2", "access-2"]
+    assert x.forms[-1] == {"grant_type": "refresh_token", "refresh_token": "refresh-1"}
+    refresh = db_exec("SELECT refresh_token_encrypted FROM social_accounts WHERE id = :i", i=account["id"]).scalar()
+    assert decrypt_token(refresh) == "refresh-2"
+
+
+def test_x_refused_renewal_asks_to_reconnect(api, x, db_exec):
+    owner = register(api)
+    account = x_account(api, owner)
+    expire(db_exec, account["id"])
+    x.status = 400
+    post_id = approved_post(api, owner)
+    assert run_job(publish_now(api, owner, post_id, [account["id"]])[account["id"]])["status"] == "failed"
+    assert "Reconnect the X account" in jobs_by_account(api, owner, post_id)[account["id"]]["error_message"]
+    assert accounts(api, owner)[0]["needs_reauth"] is True
+
+
+def test_same_post_never_goes_to_two_x_accounts(api):
+    owner = register(api)
+    ids = [make_account(api, owner, platform="x")["id"] for _ in range(2)]
+    post_id = approved_post(api, owner)
+    check = api.post(f"/api/v1/posts/{post_id}/validate", json={"social_account_ids": ids}, headers=owner.headers).json()
+    assert check["ok"] is False and all("several accounts" in r["errors"][0] for r in check["results"])
+    r = api.post(f"/api/v1/posts/{post_id}/publish-now", json={"social_account_ids": ids}, headers=owner.headers)
+    assert r.status_code == 400 and "several accounts" in r.json()["detail"]
+    assert run_job(publish_now(api, owner, post_id, ids[:1])[ids[0]])["status"] == "published"

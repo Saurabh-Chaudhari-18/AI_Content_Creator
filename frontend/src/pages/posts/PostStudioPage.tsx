@@ -56,7 +56,8 @@ import { useWorkspace } from "@/lib/workspace";
 import { AIHashtagsDialog, AIRewriteDialog, AIWriteDialog } from "./AIDialogs";
 import { ApprovalActions, ApprovalRecord, usePostHistory } from "./ApprovalPanel";
 import { InstagramFormatPicker, instagramNotice } from "./instagram";
-import { CHAR_LIMIT, HashtagInput, limitState, LimitRing, facebookMediaNotice, linkedinMediaNotice, PlatformMark, PlatformPreview, renderPostText } from "./parts";
+import { CHAR_LIMIT, HashtagInput, limitState, LimitRing, facebookMediaNotice, linkedinMediaNotice, PlatformMark, PlatformPreview, renderPostText, textLength } from "./parts";
+import { xMediaNotice } from "./x";
 import { focusPublishPanel, JobsPanel, PublishPanel } from "./PublishPanel";
 import { ReviewerDialog, ReviewPanel } from "./ReviewerDialogs";
 import { ReviewStudio } from "./ReviewStudio";
@@ -79,8 +80,8 @@ const EMPTY: Form = { title: "", caption: "", hashtags: [], cta: "", targets: {}
 const LOCKED: Post["status"][] = ["pending_approval", "publishing", "published", "partially_published"];
 // Editing these sends the post back to draft (the backend resets them).
 const NEEDS_REAPPROVAL: Post["status"][] = ["approved", "scheduled", "failed"];
-// The preview and channel cards read left to right in this order.
-const CHANNELS: Platform[] = ["instagram", "facebook", "linkedin"];
+// The preview and channel cards read left to right in this order. X joins once an account is connected.
+const BASE_CHANNELS: Platform[] = ["instagram", "facebook", "linkedin"];
 /** Drafts save themselves this long after the last keystroke. */
 const AUTOSAVE_MS = 1500;
 /** Why AI writing is shown but can't be used now (allowance reasons from the API). */
@@ -195,6 +196,7 @@ export function PostStudioPage() {
   const { workspace, brands } = useWorkspace();
   const role = useMyRole();
   const accounts = useAccounts();
+  const CHANNELS: Platform[] = accounts.data?.some((a) => a.is_active && a.platform === "x") ? [...BASE_CHANNELS, "x"] : BASE_CHANNELS;
   const members = useMembers();
 
   // A new post that just got its id arrives with the post already in the
@@ -542,7 +544,7 @@ export function PostStudioPage() {
   const lengthOn = (p: Platform) => {
     if (formatOf(p) === "story") return 0; // Stories have no caption
     const s = shown(p);
-    return [...renderPostText(s.caption, s.hashtags, s.cta, p)].length;
+    return textLength(renderPostText(s.caption, s.hashtags, s.cta, p), p);
   };
   const previewPlatform: Platform = tab === "all" ? previewTab : tab;
 
@@ -821,14 +823,14 @@ export function PostStudioPage() {
 
             {/* Channels: live length per platform; tap one to give it its own wording */}
             <Section id="channels-h" title="Channels" aside="Tap a channel to give it its own wording">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className={cn("grid grid-cols-1 gap-3", CHANNELS.length > 3 ? "sm:grid-cols-2" : "sm:grid-cols-3")}>
                 {CHANNELS.map((pl) => {
                   const len = lengthOn(pl);
                   const limit = CHAR_LIMIT[pl]!;
                   const state =
                     pl === "instagram" && igNotice && p
                       ? { tone: "near" as const, label: igNotice.label }
-                      : pl === "facebook" && facebookMediaNotice(media)
+                      : (pl === "facebook" && facebookMediaNotice(media)) || (pl === "x" && xMediaNotice(media))
                         ? { tone: "near" as const, label: "Check media" }
                         : formatOf(pl) === "story"
                           ? { tone: "ok" as const, label: "No caption" }

@@ -4,11 +4,13 @@ from app.services.publishing.base import SocialPublishAdapter
 from app.services.publishing.facebook import FacebookAdapter
 from app.services.publishing.instagram import InstagramAdapter
 from app.services.publishing.linkedin import LinkedInAdapter
+from app.services.publishing.x import XAdapter
 
 _ADAPTERS: dict[SocialPlatform, type[SocialPublishAdapter]] = {
     SocialPlatform.FACEBOOK: FacebookAdapter,
     SocialPlatform.INSTAGRAM: InstagramAdapter,
     SocialPlatform.LINKEDIN: LinkedInAdapter,
+    SocialPlatform.X: XAdapter,
 }
 
 

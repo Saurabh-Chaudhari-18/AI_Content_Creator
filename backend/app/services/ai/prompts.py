@@ -61,14 +61,15 @@ def banned_terms(brand: Brand) -> list[str]:
 
 
 def character_limit(platforms: list[str]) -> int:
-    """The strictest limit among the chosen networks (all three when none)."""
+    """The strictest limit among the chosen networks (all but X when none:
+    its 280 characters would shorten every caption)."""
     limits = [PLATFORM_CHAR_LIMITS[p] for p in platforms if p in PLATFORM_CHAR_LIMITS]
-    return min(limits or PLATFORM_CHAR_LIMITS.values())
+    return min(limits or [n for p, n in PLATFORM_CHAR_LIMITS.items() if p != "x"])
 
 
 def _network_names(platforms: list[str]) -> str:
-    names = {"instagram": "Instagram", "facebook": "Facebook", "linkedin": "LinkedIn"}
-    chosen = [names[p] for p in platforms if p in names] or list(names.values())
+    names = {"instagram": "Instagram", "facebook": "Facebook", "linkedin": "LinkedIn", "x": "X"}
+    chosen = [names[p] for p in platforms if p in names] or [n for p, n in names.items() if p != "x"]
     return ", ".join(chosen)
 
 

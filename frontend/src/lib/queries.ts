@@ -97,6 +97,7 @@ export const PLATFORM_FEATURE: Record<string, string> = {
   facebook: "facebook_publishing",
   instagram: "instagram_publishing",
   linkedin: "linkedin_publishing",
+  x: "x_publishing",
 };
 
 /** Can this workspace post to `platform` right now? undefined while unknown. */
