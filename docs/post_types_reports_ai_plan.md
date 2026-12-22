@@ -66,7 +66,7 @@ Three things have long waiting times that we do not control. Start them in the f
 | **B1** | Ship a report before metrics are available? | **Yes.** Stage 0 uses only what we already own: posts published, approval times, on-time rate and publishing success. Metrics are added to the same report when Meta approves the permissions. |
 | **B2** | How often do we fetch numbers for a post? | At 1 hour, 24 hours, 3, 7, 14 and 30 days after publishing. Six fetches per post keeps us well inside platform rate limits. |
 | **B3** | Whose logo is on the report? | The agency's. Add a workspace logo (upload works like the brand logo). The brand logo is shown as "prepared for". |
-| **C1** | Which AI model? | Default `claude-opus-5-5`, stored as a setting the super admin can change without a redeploy. Cheaper choices are in §4.5; picking one is the owner's cost decision, best made after the small quality test in §4.6. |
+| **C1** | Which AI model? | Default `claude-sonnet-5-5` (changed from `claude-opus-5-5` on 2026-12-21), stored as a setting the super admin can change without a redeploy. Cheaper choices are in §4.5; picking one is the owner's cost decision, best made after the small quality test in §4.6. |
 | **C2** | Credits per plan and top-ups | Still open from the AI tokens report of 2026-11-24 (`docs/ai-tokens-and-credits-per-user-limits.pdf`). Needed before AI is switched on for customers, not before building. |
 | **C3** | Show AI use on the approval certificate? | **Yes**: "AI-assisted draft, edited by X, approved by Y". No competitor in our price range records this, and it fits the approval-evidence story. |
 
@@ -157,6 +157,17 @@ A-3 is about 4 days per network after access is granted.
 ---
 
 ## 3. Part B — Post performance and monthly report
+
+> **Status, 22 December 2026: stage B-0 is built** (migration `0017_monthly_reports`); B-1 is not started.
+>
+> - **Reports** in the menu: pick a brand and month, then print or save as PDF. `GET /brands/{id}/report?month=YYYY-MM&tz=`
+>   answers any workspace member. The month starts and ends in the viewer's time zone.
+> - **Agency logo** in Settings (`POST` and `DELETE /workspaces/{id}/logo`, owner and managers).
+> - Behind the plan feature `branded_reports`, switched on in every existing plan.
+> - Approval time is the median, measured from the submission that was answered. "In time" counts only approvals
+>   that had a deadline. A share with nothing to measure shows a dash, never 0%.
+> - A send whose outcome is unknown ("needs review") counts against the success rate until someone resolves it.
+> - **Deleted posts are not in the report:** their publishing and approval records go with them.
 
 ### 3.1 Stages
 
@@ -273,7 +284,7 @@ approval resets the post to draft, exactly as today. Image generation is not in 
 2. First provider: the official Anthropic Python SDK (`AsyncAnthropic`), called inside the API
    request because the user is waiting.
 3. Request shape:
-   - Model from a super-admin setting, default `claude-opus-5-5` (decision C1).
+   - Model from a super-admin setting, default `claude-sonnet-5-5` (decision C1).
    - Brand profile (industry, audience, tone, language, guidelines, banned terms) in the system
      prompt; the brief or caption in the user message.
    - Structured output through `client.messages.parse()` with a schema of

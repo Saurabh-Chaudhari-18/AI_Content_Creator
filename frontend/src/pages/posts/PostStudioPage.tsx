@@ -244,7 +244,8 @@ export function PostStudioPage() {
   const isAdmin = role === "owner" || role === "admin";
   const isAuthor = post.data?.created_by === user?.id;
   const canManage = isNew || isAuthor || isAdmin;
-  const selfApprovalBlocked = isAuthor && workspace?.allow_self_approval === false;
+  // The owner may always approve their own post (recorded as self-approved).
+  const selfApprovalBlocked = isAuthor && workspace?.allow_self_approval === false && role !== "owner";
   const canApprove = !!post.data && isAdmin && !selfApprovalBlocked;
   const approveBlockedReason = !isAdmin
     ? "An owner or manager will review it."

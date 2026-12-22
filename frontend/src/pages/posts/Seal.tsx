@@ -123,7 +123,8 @@ type Approval = {
   submitted_by?: string | null;
   submitted_at?: string | null;
   due_at?: string | null;
-  approver?: { name: string; kind: string; role: string | null };
+  // self_approved: the author approved their own post (missing on older certificates).
+  approver?: { name: string; kind: string; role: string | null; self_approved?: boolean };
   assigned_name?: string | null;
   acted_by_assignee?: boolean | null;
   link?: { recipient_name: string; sent_by: string; sent_at: string; first_viewed_at: string | null; decided_at: string | null } | null;
@@ -153,6 +154,7 @@ function CertificateBody({ cert, onCopy }: { cert: CertificateView; onCopy: () =
   ];
   if (a.due_at) rows.push(["Needed by", `${fmt(a.due_at)}${onTime === null ? "" : onTime ? " · approved in time" : " · approved after the deadline"}`]);
   rows.push(["Approved by", approverText]);
+  if (approver?.self_approved) rows.push(["Review", `Self-approved by the ${approver.role === "owner" ? "owner" : "author"}: no second person checked it`]);
   if (a.acted_by_assignee === false && a.assigned_name) rows.push(["On behalf of", a.assigned_name]);
   rows.push(["Approved on", fmt(cert.approved_at)]);
   const took = duration(a.submitted_at, cert.approved_at);

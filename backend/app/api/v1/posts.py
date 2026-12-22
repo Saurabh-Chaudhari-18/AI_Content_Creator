@@ -2,8 +2,10 @@
 
 Invariants enforced here (and re-verified in the worker):
 - Tenancy: every access goes through get_post_access / get_brand_access.
-- Approval: pending-only, admin/owner role, approver != creator, and the
-  submitted hash is VERIFIED — never recomputed-and-blessed.
+- Approval: pending-only, admin/owner role, approver != creator (unless the
+  workspace allows self-approval, or the approver is the workspace owner;
+  both are recorded as self-approved), and the submitted hash is VERIFIED —
+  never recomputed-and-blessed.
 - Immutability: publishing/published posts cannot be edited.
 - Pending posts cannot be edited either: what the approver reads must be
   what gets approved. Withdraw (or get a rejection) first.
@@ -500,10 +502,12 @@ async def approve_post(post_id: UUID, request: Request,
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
                             detail="Only workspace owners and admins can approve posts.")
     # Guard 3: separation of duties — per-workspace. A one-person business
-    # approves its own work; an agency switches this off.
-    if post.created_by == user.id:
+    # approves its own work; an agency switches this off. The owner may
+    # always approve their own post; the record says it was self-approved.
+    self_approved = post.created_by == user.id
+    if self_approved:
         workspace = await db.get(Workspace, member.workspace_id)
-        if workspace is None or not workspace.allow_self_approval:
+        if workspace is None or not reviewers.may_approve_own(workspace, user.id):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="You cannot approve a post you created. Another admin or the owner must review it.",
@@ -540,7 +544,7 @@ async def approve_post(post_id: UUID, request: Request,
         workspace_id=member.workspace_id, user_id=user.id, user_email=user.email,
         user_name=user.full_name, ip_address=client_ip(request),
         changes={"after": {"assigned_to": assignee.name, "approved_by": user.full_name,
-                           "acted_by_assignee": by_assignee}},
+                           "acted_by_assignee": by_assignee, "self_approved": self_approved}},
     )
     reviewers.notify(db, workspace_id=member.workspace_id, user_ids=[post.created_by, assignee.user_id],
                      type=NotificationType.MANAGER_APPROVED, post_id=post.id, actor_name=user.full_name,
