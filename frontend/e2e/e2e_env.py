@@ -59,6 +59,8 @@ def configure(create_database: bool = False):
     os.environ["ENVIRONMENT"] = "development"
     os.environ["DEBUG"] = "false"
     os.environ["EMAIL_BACKEND"] = "console"
+    # Never the bucket in a developer's .env: the tests upload files.
+    os.environ["STORAGE_BACKEND"] = "local"
     # AI writing without a key or cost: obvious placeholder text (never in production).
     # A real key in backend/.env would win over the practice writer and spend
     # credit on every run, so it is blanked here (the environment beats .env).

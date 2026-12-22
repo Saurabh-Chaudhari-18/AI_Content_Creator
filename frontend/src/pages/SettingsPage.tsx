@@ -23,6 +23,7 @@ import { useWorkspace } from "@/lib/workspace";
 
 import { AiLimitDialog } from "./AiLimitDialog";
 import { TeamInvitations } from "./TeamInvitations";
+import { WorkspaceLogo } from "./WorkspaceLogo";
 
 /** The plan items a customer cares about day to day (keys from backend app/core/features.py). */
 const PLAN_ITEMS = [
@@ -36,6 +37,7 @@ const PLAN_ITEMS = [
   { key: "client_approval_links", label: "Client approval links" },
   { key: "approval_reminders", label: "Approval deadlines and reminders" },
   { key: "email_notifications", label: "Email notifications" },
+  { key: "branded_reports", label: "Monthly brand reports" },
 ];
 
 const USAGE_LABEL: Record<string, string> = {
@@ -130,6 +132,8 @@ export function SettingsPage() {
           )}
         </form>
 
+        {workspace && <WorkspaceLogo workspace={workspace} canEdit={isAdmin} />}
+
         <div className="flex items-start justify-between gap-4 rounded-[12px] bg-muted px-4 py-3.5">
           <div className="flex flex-col gap-1">
             <Label htmlFor="self-approval" className="font-semibold">
@@ -137,7 +141,7 @@ export function SettingsPage() {
             </Label>
             <span className="text-[13px] text-muted-foreground">
               On for one-person businesses. Turns off by itself when a second person joins, so someone else always checks. Only
-              the owner can change it.
+              the owner can change it. The owner can always approve their own posts; those approvals are marked self-approved.
             </span>
             {lockedOn && <NotInPlan what="Requiring a second person to approve" />}
           </div>

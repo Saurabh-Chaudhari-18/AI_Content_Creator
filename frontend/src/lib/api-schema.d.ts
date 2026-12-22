@@ -216,6 +216,27 @@ export interface paths {
         patch: operations["update_workspace_api_v1_workspaces__workspace_id__patch"];
         trace?: never;
     };
+    "/api/v1/workspaces/{workspace_id}/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Workspace Logo
+         * @description The agency's logo for client reports. Same checks as post photos.
+         */
+        post: operations["upload_workspace_logo_api_v1_workspaces__workspace_id__logo_post"];
+        /** Remove Workspace Logo */
+        delete: operations["remove_workspace_logo_api_v1_workspaces__workspace_id__logo_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces/{workspace_id}/usage": {
         parameters: {
             query?: never;
@@ -463,6 +484,23 @@ export interface paths {
          *     previous logo file.
          */
         post: operations["upload_brand_logo_api_v1_brands__brand_id__logo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands/{brand_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Brand Report */
+        get: operations["brand_report_api_v1_brands__brand_id__report_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1223,7 +1261,8 @@ export interface paths {
         put?: never;
         /**
          * Write Captions
-         * @description Three post options (caption, hashtags, call to action) from a short brief.
+         * @description Three post options (caption, hashtags, call to action) from a short
+         *     brief, the post's photos (`media_ids`, read on the server), or both.
          */
         post: operations["write_captions_api_v1_brands__brand_id__ai_captions_post"];
         delete?: never;
@@ -3346,6 +3385,11 @@ export interface components {
             /** Alt Text */
             alt_text?: string | null;
         };
+        /** Body_upload_workspace_logo_api_v1_workspaces__workspace_id__logo_post */
+        Body_upload_workspace_logo_api_v1_workspaces__workspace_id__logo_post: {
+            /** File */
+            file: string;
+        };
         /** BrandContactCreate */
         BrandContactCreate: {
             /** Name */
@@ -4027,6 +4071,53 @@ export interface components {
              */
             account_type: string | null;
         };
+        /** MonthlyReportResponse */
+        MonthlyReportResponse: {
+            /**
+             * Brand Id
+             * Format: uuid
+             */
+            brand_id: string;
+            /** Brand Name */
+            brand_name: string;
+            /** Brand Logo Url */
+            brand_logo_url?: string | null;
+            /** Agency Name */
+            agency_name: string;
+            /** Agency Logo Url */
+            agency_logo_url?: string | null;
+            /** Month */
+            month: string;
+            /** Timezone */
+            timezone: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Month Finished */
+            month_finished: boolean;
+            /** Posts Published */
+            posts_published: number;
+            /** Previous Posts Published */
+            previous_posts_published: number;
+            /** Channels */
+            channels: components["schemas"]["ReportChannelCount"][];
+            approvals: components["schemas"]["ReportApprovals"];
+            publishing: components["schemas"]["ReportPublishing"];
+            /** Posts */
+            posts: components["schemas"]["ReportPost"][];
+        };
         /** NewLinkResponse */
         NewLinkResponse: {
             /**
@@ -4285,6 +4376,11 @@ export interface components {
             approved_by: string;
             /** Approver Kind */
             approver_kind: string;
+            /**
+             * Self Approved
+             * @default false
+             */
+            self_approved: boolean;
             /** Fingerprint */
             fingerprint: string;
             /**
@@ -4474,6 +4570,76 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** ReportApprovals */
+        ReportApprovals: {
+            /** Approved */
+            approved: number;
+            /** Approved By Client */
+            approved_by_client: number;
+            /** Changes Requested */
+            changes_requested: number;
+            /** Median Approval Minutes */
+            median_approval_minutes?: number | null;
+            /** With Deadline */
+            with_deadline: number;
+            /** On Time */
+            on_time: number;
+            /** On Time Percent */
+            on_time_percent?: number | null;
+        };
+        /** ReportChannelCount */
+        ReportChannelCount: {
+            /** Platform */
+            platform: string;
+            /** Posts */
+            posts: number;
+        };
+        /** ReportPlacement */
+        ReportPlacement: {
+            /** Platform */
+            platform: string;
+            /** Account Name */
+            account_name?: string | null;
+            /** Url */
+            url?: string | null;
+            /**
+             * Published At
+             * Format: date-time
+             */
+            published_at: string;
+        };
+        /** ReportPost */
+        ReportPost: {
+            /**
+             * Post Id
+             * Format: uuid
+             */
+            post_id: string;
+            /** Title */
+            title?: string | null;
+            /** Caption */
+            caption: string;
+            /** Image Url */
+            image_url?: string | null;
+            /**
+             * Published At
+             * Format: date-time
+             */
+            published_at: string;
+            /** Channels */
+            channels: components["schemas"]["ReportPlacement"][];
+        };
+        /** ReportPublishing */
+        ReportPublishing: {
+            /** Sent */
+            sent: number;
+            /** Failed */
+            failed: number;
+            /** Needs Review */
+            needs_review: number;
+            /** Success Percent */
+            success_percent?: number | null;
         };
         /**
          * RetryRequest
@@ -4955,6 +5121,8 @@ export interface components {
              * @default true
              */
             ai_writing_enabled: boolean;
+            /** Logo Url */
+            logo_url?: string | null;
             /**
              * Created At
              * Format: date-time
@@ -5360,6 +5528,72 @@ export interface operations {
                 "application/json": components["schemas"]["WorkspaceUpdate"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_workspace_logo_api_v1_workspaces__workspace_id__logo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_workspace_logo_api_v1_workspaces__workspace_id__logo_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_workspace_logo_api_v1_workspaces__workspace_id__logo_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
@@ -5958,6 +6192,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BrandLogoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    brand_report_api_v1_brands__brand_id__report_get: {
+        parameters: {
+            query: {
+                /** @description YYYY-MM */
+                month: string;
+                /** @description IANA time zone that decides where the month starts */
+                tz?: string;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthlyReportResponse"];
                 };
             };
             /** @description Validation Error */

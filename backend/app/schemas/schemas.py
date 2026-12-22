@@ -242,6 +242,7 @@ class WorkspaceResponse(BaseModel):
     certificate_verification_enabled: bool = True
     email_client_reminders: bool = False
     ai_writing_enabled: bool = True
+    logo_url: Optional[str] = None
     created_at: datetime
 
     model_config = {"from_attributes": True}

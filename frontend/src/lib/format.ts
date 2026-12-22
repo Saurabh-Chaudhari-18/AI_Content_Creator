@@ -105,7 +105,10 @@ export function viewerTimeZone(): string {
 
 /** Human label for the viewer's zone ("Asia/Calcutta" is the old IANA name some browsers still report). */
 export function timeZoneLabel(): string {
-  const tz = viewerTimeZone();
+  return timeZoneName(viewerTimeZone());
+}
+
+export function timeZoneName(tz: string): string {
   if (tz === "Asia/Kolkata" || tz === "Asia/Calcutta") return "India time (IST)";
   return tz.replace(/_/g, " ");
 }

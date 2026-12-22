@@ -111,7 +111,9 @@ async def issue(db, *, post: Post, brand: Brand, workspace: Workspace, approval:
         role = await db.scalar(select(WorkspaceMember.role).where(
             WorkspaceMember.workspace_id == workspace.id, WorkspaceMember.user_id == approval.user_id))
         approver = {"name": names.get(approval.user_id, "A former member"),
-                    "kind": "manager", "role": role.value if role else None}
+                    "kind": "manager", "role": role.value if role else None,
+                    # The author approved their own post: no second person checked it.
+                    "self_approved": approval.user_id == post.created_by}
     else:
         approver = {"name": approval.actor_name or "Client", "kind": "client", "role": "client"}
 

@@ -74,6 +74,9 @@ FEATURES: tuple[FeatureDef, ...] = (
                "How many people can belong to the workspace.", _LIMIT, "Workspace"),
     FeatureDef("usage_export", "Usage export",
                "Download the workspace's usage as a file.", _BOOL, "Workspace"),
+    # ── Reports (0017) ────────────────────────────────────────────────
+    FeatureDef("branded_reports", "Monthly brand reports",
+               "A monthly report for each brand, with the agency's logo, to print or save as PDF.", _BOOL, "Reports"),
     # ── Media ─────────────────────────────────────────────────────────
     FeatureDef("video_uploads", "Video uploads",
                "Attach videos to posts (images are always allowed).", _BOOL, "Media"),

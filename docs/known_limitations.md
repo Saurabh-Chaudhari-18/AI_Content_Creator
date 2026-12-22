@@ -35,6 +35,8 @@ against the code on that date. The Phase 2 plan is `docs/post_types_reports_ai_p
 - **Photo order is not part of what was approved.** Reordering the photos of an approved or scheduled post does not
   send it back for approval. With one photo per post today this does not matter; it changes with carousels in Phase 2
   (decision A2).
+- **The monthly report has no views or likes yet.** It covers what was published, approval times and publishing success.
+  Platform numbers need Meta's approval (Phase 2, stage B-1). A deleted post is not counted in its month's report.
 - **Posts are deleted for good** when someone deletes them. Brands and social accounts are deactivated, not deleted.
 
 ## Team and accounts

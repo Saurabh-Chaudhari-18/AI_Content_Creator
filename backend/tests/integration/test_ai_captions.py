@@ -102,7 +102,7 @@ def test_write_gives_three_checked_options_and_counts_the_tokens(api, db_exec, a
     r = write(api, owner, brand_id)
     assert r.status_code == 200, r.text
     body = r.json()
-    assert body["model"] == "claude-opus-5-5" and len(body["options"]) == 3
+    assert body["model"] == "claude-sonnet-5-5" and len(body["options"]) == 3
     first, cheap, long = body["options"]
     assert first["hashtags"] == ["MonsoonMenu", "AuraCoffee"]       # "#" stripped, "Pune Cafes" dropped
     assert first["problems"] == [] and first["cta"] == "Reserve a table"
@@ -390,7 +390,7 @@ def test_saving_ai_text_marks_the_post_and_its_certificate(api, db_exec, ai):
     assert api.post(f"{API}/posts/{post['id']}/submit", headers=owner.headers).status_code == 200
     assert api.post(f"{API}/posts/{post['id']}/approve", headers=owner.headers).status_code == 200
     cert = api.get(f"{API}/posts/{post['id']}/certificate", headers=owner.headers).json()
-    assert cert["approval"]["ai"] == {"models": ["claude-opus-5-5"], "generated_by": ["Priya Sharma"]}
+    assert cert["approval"]["ai"] == {"models": ["claude-sonnet-5-5"], "generated_by": ["Priya Sharma"]}
     public = api.get(f"{API}/public/certificates/{cert['id']}").json()
     assert public["ai_assisted"] is True and "models" not in public
 

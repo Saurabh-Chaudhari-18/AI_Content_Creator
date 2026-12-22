@@ -393,7 +393,7 @@ textarea[aria-invalid="true"],
   mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
 }
 
-/* Printing the approval certificate prints only the certificate */
+/* Printing the approval certificate or a monthly report prints only that sheet */
 @media print {
   @page { size: A4; margin: 14mm; }
   body * { visibility: hidden !important; }
