@@ -78,8 +78,8 @@ def _raise_for(resp: httpx.Response, context: str, *, final_write: bool = False)
             f"{context}: LinkedIn did not accept the sign-in (401). Reconnect the LinkedIn account. {msg}")
     if code == 403:
         raise PermanentPublishError(
-            f"{context}: LinkedIn refused permission (403). The connected person must be an admin or content "
-            f"admin of the page, and the app needs posting permission. {msg}")
+            f"{context}: LinkedIn refused permission (403). The LinkedIn app needs the "
+            f"\"Share on LinkedIn\" product; to post to a page, the person must also be an admin of it. {msg}")
     if code >= 500:
         if final_write:
             raise UnknownOutcomePublishError(f"{context}: LinkedIn server error {code} after the post was sent")

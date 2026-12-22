@@ -164,7 +164,7 @@ type PreviewProps = {
   /** Everything attached, in posting order, and how it goes out (Instagram). */
   media?: Post["media"];
   format?: PostFormat;
-  /** Every photo in posting order. LinkedIn shows them all; Facebook shows the first. */
+  /** Every photo in posting order. Used by LinkedIn. */
   imageUrls?: string[];
   /** Why the attached media can't go to LinkedIn, if it can't (see linkedinMediaNotice). */
   linkedinNotice?: string;
@@ -186,6 +186,52 @@ export function linkedinMediaNotice(media: { media_type: string; media_url: stri
     return "LinkedIn accepts JPG, PNG or GIF photos. Replace the WEBP photo, or leave LinkedIn out of this post.";
   }
   return undefined;
+}
+
+/** Mirrors FacebookAdapter.validate_media. */
+export function facebookMediaNotice(media: { media_type: string; media_url: string }[]): string | undefined {
+  const videos = media.filter((m) => m.media_type === "video");
+  if (videos.length && media.length > 1) return "Facebook takes photos or one video in a post, not both. Remove the others, or leave Facebook out of this post.";
+  if (videos.some((m) => /\.webm($|\?)/i.test(m.media_url))) return "Facebook accepts MP4 or MOV videos. Replace the video, or leave Facebook out of this post.";
+  return undefined;
+}
+
+/** Facebook's layout: a video, one photo, or a grid of up to five with "+2" on the last. */
+function FacebookMedia({ media }: { media: Post["media"] }) {
+  if (media.length === 0) return null;
+  const notice = facebookMediaNotice(media);
+  if (notice)
+    return (
+      <p role="note" className="mx-4 mb-3 flex items-start gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-white/70">
+        <ImageIcon className="mt-px size-3.5 flex-none" aria-hidden="true" />
+        {notice}
+      </p>
+    );
+  const first = media[0]!;
+  if (first.media_type === "video")
+    return <video src={first.media_url} controls muted playsInline preload="metadata" className="max-h-[520px] w-full bg-black object-contain" />;
+  if (media.length === 1)
+    return <SafeImage retry src={first.media_url} alt={first.alt_text ?? ""} className="aspect-square w-full bg-zinc-950 object-cover text-white/70" />;
+  const shown = media.slice(0, 5);
+  const more = media.length - shown.length;
+  // How many of the first photos share the top row; the rest go below, in thirds.
+  const top = shown.length === 2 || shown.length === 5 ? 2 : 1;
+  const below = shown.length - top;
+  return (
+    <div role="group" aria-label={`${media.length} photos`} className="grid grid-cols-6 gap-0.5">
+      {shown.map((m, i) => (
+        <div
+          key={m.id}
+          className={cn("relative", i < top ? (top === 2 ? "col-span-3 aspect-square" : "col-span-6 aspect-[3/2]") : below === 2 ? "col-span-3 aspect-square" : "col-span-2 aspect-square")}
+        >
+          <SafeImage retry src={m.media_url} alt={m.alt_text ?? ""} className="size-full bg-zinc-950 object-cover text-white/70" />
+          {more > 0 && i === shown.length - 1 && (
+            <span className="absolute inset-0 grid place-items-center bg-black/55 text-2xl font-semibold text-white">+{more}</span>
+          )}
+        </div>
+      ))}
+    </div>
+  );
 }
 
 /** LinkedIn's layout: one photo full width; two side by side; three or more as one large and two small. */
@@ -244,7 +290,7 @@ export function PlatformPreview(props: PreviewProps) {
 
   if (platform === "facebook") {
     return (
-      <article className="relative mx-auto w-full max-w-[440px] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#242526] text-[#e4e6eb] shadow-[0_24px_48px_-16px_rgb(0_0_0/0.6)]">
+      <article aria-label="Facebook post preview" className="relative mx-auto w-full max-w-[440px] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#242526] text-[#e4e6eb] shadow-[0_24px_48px_-16px_rgb(0_0_0/0.6)]">
         <header className="flex items-center gap-3 px-4 pt-4 pb-3">
           <Avatar name={accountName} style={brandStyle} className="size-10 rounded-full text-xs" />
           <div className="leading-tight">
@@ -259,7 +305,7 @@ export function PlatformPreview(props: PreviewProps) {
           {tags && <span className="block text-[#4599ff]">{tags}</span>}
           {ctaLine && <span className="block">{ctaLine}</span>}
         </div>
-        {imageUrl && <SafeImage retry src={imageUrl} alt="" className="aspect-square w-full bg-zinc-950 object-cover text-white/70" />}
+        <FacebookMedia media={media} />
         <div className="mx-4 flex h-11 items-center justify-around border-t border-white/10 text-[15px] text-[#b0b3b8]">
           <span className="flex items-center gap-2"><ThumbsUp className="size-[18px]" aria-hidden="true" />Like</span>
           <span className="flex items-center gap-2"><MessageCircle className="size-[18px]" aria-hidden="true" />Comment</span>

@@ -7,7 +7,7 @@ import pytest
 from PIL import Image
 
 from app.core.exceptions import PermanentPublishError
-from app.services.publishing.instagram_photos import MAX_BYTES, instagram_key, to_jpeg
+from app.services.publishing.meta_photos import sendable_key, to_jpeg
 from app.services.video_info import video_info
 
 
@@ -73,10 +73,10 @@ def row(**kw):
 
 def test_png_gets_one_jpeg_copy_on_white():
     store, media = Store(png()), row()
-    key = instagram_key(media, store)
+    key = sendable_key(media, store, "instagram")
     img = Image.open(io.BytesIO(store.files[key]))
     assert img.format == "JPEG" and img.size == (40, 30) and min(img.getpixel((5, 5))) > 250   # not black
-    assert instagram_key(media, store) == key and store.reads == 1   # reused on a retry
+    assert sendable_key(media, store, "instagram") == key and store.reads == 1   # reused on a retry
 
     from app.services.storage import stored_keys
     assert key in stored_keys(media)   # deleted with the photo
@@ -90,7 +90,17 @@ def test_huge_photo_is_made_smaller():
 def test_files_instagram_accepts_are_sent_as_they_are():
     store = Store(b"")
     for media in (row(meta={"mime": "image/jpeg", "file_size": 100}), row(media_type="video", meta={"mime": "video/mp4"}), row(meta=None)):
-        assert instagram_key(media, store) == "media/x.png"
+        assert sendable_key(media, store, "instagram") == "media/x.png"
     assert store.reads == 0
     with pytest.raises(PermanentPublishError):   # too large, so it is opened; and it's damaged
-        instagram_key(row(meta={"mime": "image/jpeg", "file_size": MAX_BYTES + 1}), store)
+        sendable_key(row(meta={"mime": "image/jpeg", "file_size": 9 * 1024 * 1024}), store, "instagram")
+
+
+def test_facebook_takes_png_and_gif_but_not_webp():
+    store = Store(png())
+    for mime in ("image/jpeg", "image/png", "image/gif"):
+        assert sendable_key(row(meta={"mime": mime, "file_size": 100}), store, "facebook") == "media/x.png"
+    # Already has a copy for Instagram: Facebook still gets the original it accepts.
+    assert sendable_key(row(meta={"mime": "image/png", "instagram_key": "copy"}), store, "facebook") == "media/x.png"
+    assert sendable_key(row(meta={"mime": "image/webp"}), store, "facebook").endswith("-instagram.jpg")
+    assert sendable_key(row(meta={"mime": "image/png", "file_size": 11 * 1024 * 1024}), store, "facebook").endswith(".jpg")

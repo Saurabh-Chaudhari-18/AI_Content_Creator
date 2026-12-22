@@ -1383,6 +1383,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/social/workspaces/{workspace_id}/connect/linkedin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Linkedin Connect */
+        post: operations["start_linkedin_connect_api_v1_social_workspaces__workspace_id__connect_linkedin_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/social/callback/linkedin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Linkedin Callback
+         * @description PUBLIC endpoint — LinkedIn redirects the browser here.
+         *     Authentication = the one-time state parameter.
+         */
+        get: operations["linkedin_callback_api_v1_social_callback_linkedin_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/social/workspaces/{workspace_id}/connect/mock": {
         parameters: {
             query?: never;
@@ -7975,6 +8013,70 @@ export interface operations {
         };
     };
     facebook_callback_api_v1_social_callback_facebook_get: {
+        parameters: {
+            query: {
+                state: string;
+                code?: string | null;
+                error?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_linkedin_connect_api_v1_social_workspaces__workspace_id__connect_linkedin_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectStartResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    linkedin_callback_api_v1_social_callback_linkedin_get: {
         parameters: {
             query: {
                 state: string;

@@ -22,15 +22,15 @@ def test_media_rules():
     assert get_adapter("linkedin").validate_media(["a", "b"]) == []  # photos are posted
 
 
-def test_facebook_refuses_video_before_publishing():
-    """Facebook posts photos only for now: a video must fail the pre-publish
-    check, not reach Meta as a photo URL."""
-    video = MediaItem(url="v", kind="video", mime="video/mp4")
-    photo = MediaItem(url="p", mime="image/jpeg")
-    adapter = get_adapter("facebook")
-    assert adapter.validate_media(["p"], [photo]) == []
-    (error,) = adapter.validate_media(["v"], [video])
-    assert "video" in error.lower() and "Phase 2" in error
+def test_facebook_media_rules():
+    fb = get_adapter("facebook")
+    photo, video = MediaItem(url="p", mime="image/jpeg"), MediaItem(url="v", kind="video", mime="video/mp4")
+    for items in ([], [photo], [photo] * 10, [video], [MediaItem(url="m", kind="video", mime="video/quicktime")]):
+        assert fb.validate_media(["x"] * len(items), items) == []
+    for items, words in (([photo, video], "not both"), ([video, video], "not both"), ([photo] * 11, "at most 10"),
+                         ([MediaItem(url="w", kind="video", mime="video/webm")], "MP4 or MOV")):
+        (error,) = fb.validate_media(["x"] * len(items), items)
+        assert words in error
 
 
 def test_linkedin_media_rules():

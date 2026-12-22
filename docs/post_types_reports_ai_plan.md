@@ -74,8 +74,7 @@ Three things have long waiting times that we do not control. Start them in the f
 
 ## 2. Part A — Post types and networks
 
-> **Status, 22 December 2026: the Instagram half of stage A-1 is built** (migration `0018_publish_progress`); Facebook
-> multi-photo and video are not started.
+> **Status, 22 December 2026: stage A-1 is built** (migration `0018_publish_progress`).
 >
 > - **Carousel, Reel and Story**, chosen in Post Studio and stored in `platform_targets.instagram.format` (decision A1;
 >   the default, `feed`, is not stored). Previews: swipeable carousel, 9:16 Reel and Story. The reviewer, the client's
@@ -85,9 +84,12 @@ Three things have long waiting times that we do not control. Start them in the f
 > - **Slow videos:** container ids are kept in `publish_jobs.publish_progress`, so a retry continues. If Meta reports the
 >   container as already published, nothing is sent again.
 > - **Photos are sent as JPEG**, the only format Meta accepts: PNG, WEBP and files over 8 MB get a JPEG copy.
+> - **Facebook:** several photos are uploaded unpublished, then one `/feed` call posts them together; their ids are kept
+>   in `publish_progress` too. A video is one `/videos` call with `file_url`. Photos and video cannot be mixed. WEBP and
+>   files over 10 MB go as JPEG.
 > - **Checked in Meta's documents:** a carousel holds 20 items in one place and 10 in another (we allow 10); a caption is not listed
 >   for Stories, so none is sent; a single feed video goes out as a Reel.
-> - **Still to do:** one real run per format against a test Instagram business account.
+> - **Still to do:** one real run per format against a test Facebook Page and Instagram business account.
 
 ### 2.1 Stages
 
@@ -390,7 +392,6 @@ documentation on 2026-11-29:
 
 - The exact names of the Meta insights permissions and which Facebook Page metrics are being retired, and when.
 - The current `LinkedIn-Version` value and the permission names for posting as an organisation and reading its statistics.
-- The Facebook steps for multi-photo and video posts.
 - Whether `S3_PRESIGN_EXPIRY_SECONDS` is long enough for large videos.
 
 ## 7. Not in this plan
