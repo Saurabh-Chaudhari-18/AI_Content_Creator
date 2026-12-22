@@ -234,6 +234,9 @@
   .tile-linkedin {
     background: #0a66c2;
   }
+  .tile-x {
+    background: #000000;
+  }
   /* A brand's own colour (set --b inline via brandStyle) on its tile and avatars */
   .brand-tile {
     --b: #8b97ad; /* overridden inline per brand */

@@ -30,7 +30,7 @@ from app.core.security import compute_content_hash, content_matches, post_conten
 from app.db.session import get_db
 from app.models import (
     ApprovalAction, ApprovalLog, AuditAction, Brand, JobStatus, NotificationType, OperationType,
-    Post, PostStatus, PublishJob, SocialAccount, UsageLog, User, Workspace,
+    Post, PostStatus, PublishJob, SocialAccount, SocialPlatform, UsageLog, User, Workspace,
 )
 from app.schemas.schemas import (
     AccountValidation, ApprovalLogResponse, HomeResponse, JobResponse, MessageResponse, PostCreate,
@@ -637,10 +637,20 @@ async def _validated_accounts(post: Post, account_ids: list[UUID], db: AsyncSess
     return accounts
 
 
+def _several_x_accounts(accounts: list[SocialAccount]) -> bool:
+    """X's developer policy forbids the same post on more than one account."""
+    return sum(a.platform == SocialPlatform.X for a in accounts) > 1
+
+
+ONE_X_ACCOUNT = "X does not allow the same post on several accounts. Choose one X account."
+
+
 async def _require_platforms_in_plan(db: AsyncSession, workspace_id: UUID,
                                      accounts: list[SocialAccount]) -> None:
     """A new publish request needs each target platform in the plan. Jobs
     that are already queued are not re-checked — see services/features.py."""
+    if _several_x_accounts(accounts):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=ONE_X_ACCOUNT)
     keys = tuple(sorted({PLATFORM_FEATURE[a.platform] for a in accounts}))
     if keys:
         for value in (await resolve_features(db, workspace_id, keys)).values():
@@ -691,6 +701,8 @@ async def validate_for_accounts(post_id: UUID, req: ValidateRequest,
         text = published_text(post, account.platform.value)
         errors = adapter.validate_text(text) if adapter.has_text(post_format) else []
         errors += adapter.validate_media(media_placeholders, media_items, post_format)
+        if account.platform == SocialPlatform.X and _several_x_accounts(accounts):
+            errors.append(ONE_X_ACCOUNT)
         platform_feature = plan[PLATFORM_FEATURE[account.platform]]
         if not platform_feature.enabled:
             errors.append(feature_disabled_error(platform_feature).detail)
@@ -704,7 +716,7 @@ async def validate_for_accounts(post_id: UUID, req: ValidateRequest,
         results.append(AccountValidation(
             social_account_id=account.id, platform=account.platform.value,
             account_name=account.account_name, ok=not errors, errors=errors, warnings=warnings,
-            rendered_text=text, character_count=len(text),
+            rendered_text=text, character_count=adapter.text_length(text),
             character_limit=PLATFORM_CHAR_LIMITS.get(account.platform.value, 0),
         ))
     return ValidateResponse(post_id=post.id, ok=all(r.ok for r in results), results=results)

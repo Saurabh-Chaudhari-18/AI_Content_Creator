@@ -114,6 +114,10 @@ function explain(message: string, platform: string, tone: Note["tone"]): Note {
     return { tone, text: message, fix: { kind: "photos", label: "Edit photos and videos" } };
   if (m.includes("video posts are not supported yet"))
     return { tone, text: `${name} can’t post videos yet.`, fix: { kind: "photos", label: "Edit photos" } };
+  if (m.includes("same post on several accounts"))
+    return { tone, text: "X allows a post on one account only.", fix: { kind: "untick", label: "Leave this one out" } };
+  if (m.startsWith("x accepts jpg"))
+    return { tone, text: "X takes JPG, PNG or WEBP photos, not GIFs.", fix: { kind: "photos", label: "Edit photos" } };
   if (m.includes("accepts jpg, png or gif"))
     return { tone, text: `${name} takes JPG, PNG or GIF photos, not WEBP.`, fix: { kind: "photos", label: "Edit photos" } };
   return { tone, text: message };

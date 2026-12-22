@@ -1,6 +1,6 @@
 """Social account connections.
 
-Real OAuth (Facebook, and LinkedIn the same way): POST /connect returns the authorization URL as JSON
+Real OAuth (Facebook; LinkedIn and X the same way): POST /connect returns the authorization URL as JSON
 (a browser navigation can't carry a Bearer header, and an XHR can't follow
 a cross-origin redirect to facebook.com — the SPA does window.location).
 The callback is PUBLIC (Facebook calls it) and authenticates via the
@@ -33,7 +33,8 @@ from app.services.encryption import encrypt_token
 from app.services.features import (
     PLATFORM_FEATURE, assert_enabled, enforce_limit, require_feature, resolve_features,
 )
-from app.services import linkedin_oauth, meta_oauth
+from app.services import linkedin_oauth, meta_oauth, x_oauth
+from app.services.oauth_types import MissingPermission, describe_error
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/social", tags=["Social Accounts"], dependencies=[Depends(workspace_rate_limit)])
@@ -70,13 +71,14 @@ class _AccountSaver:
     (None = unlimited); the workspace row is locked so two callbacks at once
     cannot both fill the last place."""
 
-    def __init__(self, db: AsyncSession, workspace_id: UUID, plan: dict, room: Optional[int], expires_at: datetime):
+    def __init__(self, db: AsyncSession, workspace_id: UUID, plan: dict, room: Optional[int],
+                 expires_at: Optional[datetime]):
         self.db, self.workspace_id, self.plan = db, workspace_id, plan
         self.room, self.expires_at = room, expires_at
         self.skipped = 0
 
     @classmethod
-    async def open(cls, db: AsyncSession, workspace_id: UUID, features: tuple, expires_at: datetime):
+    async def open(cls, db: AsyncSession, workspace_id: UUID, features: tuple, expires_at: Optional[datetime]):
         plan = await resolve_features(db, workspace_id, features + ("max_social_accounts",))
         account_limit = plan["max_social_accounts"]
         room: Optional[int] = None
@@ -88,7 +90,7 @@ class _AccountSaver:
         return cls(db, workspace_id, plan, room, expires_at)
 
     async def save(self, platform: SocialPlatform, account_id: str, name: str, account_type: str,
-                   token: str, metadata: dict) -> bool:
+                   token: str, metadata: dict, refresh_token: Optional[str] = None) -> bool:
         """Connect or refresh one account. False = left out by the plan."""
         if not self.plan[PLATFORM_FEATURE[platform]].enabled:
             self.skipped += 1
@@ -105,7 +107,9 @@ class _AccountSaver:
                 self.skipped += 1
                 return False
             self.room -= 1
+        refresh_encrypted = encrypt_token(refresh_token) if refresh_token else None
         if existing:  # reconnect: refresh the token in place
+            existing.refresh_token_encrypted = refresh_encrypted
             existing.access_token_encrypted = encrypt_token(token)
             existing.token_expires_at = self.expires_at
             existing.platform_metadata = metadata
@@ -116,7 +120,8 @@ class _AccountSaver:
             self.db.add(SocialAccount(
                 workspace_id=self.workspace_id, platform=platform, platform_account_id=account_id,
                 account_name=name, account_type=account_type,
-                access_token_encrypted=encrypt_token(token), token_expires_at=self.expires_at,
+                access_token_encrypted=encrypt_token(token), refresh_token_encrypted=refresh_encrypted,
+                token_expires_at=self.expires_at,
                 platform_metadata=metadata, is_active=True,
             ))
         return True
@@ -211,32 +216,26 @@ async def facebook_callback(
     return RedirectResponse(url=f"{frontend}?connected={connected}")
 
 
-# ── LinkedIn (a person's own profile) ─────────────────────────────────
-@router.post("/workspaces/{workspace_id}/connect/linkedin", response_model=ConnectStartResponse)
-async def start_linkedin_connect(workspace_id: UUID, db: AsyncSession = Depends(get_db),
-                                 user: User = Depends(get_current_user)):
+# ── LinkedIn and X (one login = one profile) ──────────────────────────
+_PROFILE_SIGN_IN = {SocialPlatform.LINKEDIN: linkedin_oauth, SocialPlatform.X: x_oauth}
+
+
+async def _start_profile_connect(platform: SocialPlatform, workspace_id: UUID, db: AsyncSession,
+                                 user: User) -> ConnectStartResponse:
     member = await get_workspace_member(workspace_id, db, user)
     require_role(member, WorkspaceRole.OWNER, WorkspaceRole.ADMIN)
-    await require_feature(db, workspace_id, "linkedin_publishing")
-
-    if not settings.LINKEDIN_CLIENT_ID or not settings.LINKEDIN_CLIENT_SECRET:
+    await require_feature(db, workspace_id, PLATFORM_FEATURE[platform])
+    if not _PROFILE_SIGN_IN[platform].configured():
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                            detail="LinkedIn integration is not configured on this server.")
+                            detail="This integration is not configured on this server.")
+    state = await meta_oauth.create_oauth_state(str(workspace_id), str(user.id), platform.value)
+    return ConnectStartResponse(authorization_url=_PROFILE_SIGN_IN[platform].authorization_url(state))
 
-    state = await meta_oauth.create_oauth_state(str(workspace_id), str(user.id), "linkedin")
-    return ConnectStartResponse(authorization_url=linkedin_oauth.authorization_url(state))
 
-
-@router.get("/callback/linkedin")
-async def linkedin_callback(
-    state: str = Query(...),
-    code: Optional[str] = Query(None),
-    error: Optional[str] = Query(None),
-    db: AsyncSession = Depends(get_db),
-):
-    """PUBLIC endpoint — LinkedIn redirects the browser here.
-    Authentication = the one-time state parameter."""
-    consumed = await meta_oauth.consume_oauth_state(state, "linkedin")
+async def _finish_profile_connect(platform: SocialPlatform, state: str, code: Optional[str],
+                                  error: Optional[str], db: AsyncSession) -> RedirectResponse:
+    """Authentication = the one-time state parameter."""
+    consumed = await meta_oauth.consume_oauth_state(state, platform.value)
     if consumed is None:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
                             detail="Invalid or expired OAuth state.")
@@ -245,44 +244,62 @@ async def linkedin_callback(
     def back(connected: int, reason: Optional[str] = None) -> RedirectResponse:
         extra = f"&reason={reason}" if reason else ""
         return RedirectResponse(
-            url=f"{settings.FRONTEND_URL}/social-accounts?platform=linkedin&connected={connected}{extra}")
+            url=f"{settings.FRONTEND_URL}/social-accounts?platform={platform.value}&connected={connected}{extra}")
 
     if await db.scalar(select(Workspace.status).where(Workspace.id == workspace_id)) == WorkspaceStatus.SUSPENDED:
         return back(0, "workspace_suspended")
-    if error and not error.startswith("user_cancelled"):
-        # e.g. unauthorized_scope_error: a product is missing from the LinkedIn app
-        logger.error("LinkedIn refused the sign-in request: %r", error[:80])
+    if error and error != "access_denied" and not error.startswith("user_cancelled"):
+        # e.g. unauthorized_scope_error: a product is missing from the platform app
+        logger.error("%s refused the sign-in request: %r", platform.value, error[:80])
         return back(0, "app_setup")
     if error or not code:
         return back(0, "denied")
 
     try:
-        token_data = await linkedin_oauth.exchange_code(code)
-        token = token_data["access_token"]
-        expires_in = int(token_data.get("expires_in") or 60 * 24 * 3600)
-        person = await linkedin_oauth.fetch_member(token)
-        person_id = person["sub"]
+        found = await _PROFILE_SIGN_IN[platform].complete(code, state)
+    except MissingPermission:
+        return back(0, "app_setup")
     except Exception as exc:  # noqa: BLE001 — never log the exception itself (secrets)
-        logger.error("LinkedIn OAuth exchange failed: %s", linkedin_oauth.describe_error(exc))
+        logger.error("%s OAuth exchange failed: %s", platform.value, describe_error(exc))
         return back(0, "exchange_failed")
 
-    granted = token_data.get("scope")
-    if granted and linkedin_oauth.POST_SCOPE not in granted.replace(",", " ").split():
-        return back(0, "app_setup")
-
-    saver = await _AccountSaver.open(db, workspace_id, ("linkedin_publishing",),
-                                     datetime.now(timezone.utc) + timedelta(seconds=expires_in))
-    connected = int(await saver.save(
-        SocialPlatform.LINKEDIN, person_id, person.get("name") or "LinkedIn profile", "profile",
-        token, {"author_urn": f"urn:li:person:{person_id}"}))
+    saver = await _AccountSaver.open(db, workspace_id, (PLATFORM_FEATURE[platform],), found.expires_at)
+    connected = int(await saver.save(platform, found.account_id, found.name, found.account_type,
+                                     found.access_token, found.metadata, found.refresh_token))
     record_audit_event(
         db, action=AuditAction.CONNECT, entity_type="SocialAccount", entity_id=workspace_id,
         workspace_id=workspace_id, user_id=user_id,
         user_email="(oauth-callback)", user_name="(oauth-callback)",
-        changes={"after": {"platform": "linkedin", "connected": connected, "skipped_by_plan": saver.skipped}},
+        changes={"after": {"platform": platform.value, "connected": connected, "skipped_by_plan": saver.skipped}},
     )
     await db.commit()
     return back(connected, "plan_limit" if saver.skipped else None)
+
+
+@router.post("/workspaces/{workspace_id}/connect/linkedin", response_model=ConnectStartResponse)
+async def start_linkedin_connect(workspace_id: UUID, db: AsyncSession = Depends(get_db),
+                                 user: User = Depends(get_current_user)):
+    return await _start_profile_connect(SocialPlatform.LINKEDIN, workspace_id, db, user)
+
+
+@router.get("/callback/linkedin")
+async def linkedin_callback(state: str = Query(...), code: Optional[str] = Query(None),
+                            error: Optional[str] = Query(None), db: AsyncSession = Depends(get_db)):
+    """PUBLIC endpoint — LinkedIn redirects the browser here."""
+    return await _finish_profile_connect(SocialPlatform.LINKEDIN, state, code, error, db)
+
+
+@router.post("/workspaces/{workspace_id}/connect/x", response_model=ConnectStartResponse)
+async def start_x_connect(workspace_id: UUID, db: AsyncSession = Depends(get_db),
+                          user: User = Depends(get_current_user)):
+    return await _start_profile_connect(SocialPlatform.X, workspace_id, db, user)
+
+
+@router.get("/callback/x")
+async def x_callback(state: str = Query(...), code: Optional[str] = Query(None),
+                     error: Optional[str] = Query(None), db: AsyncSession = Depends(get_db)):
+    """PUBLIC endpoint — X redirects the browser here."""
+    return await _finish_profile_connect(SocialPlatform.X, state, code, error, db)
 
 
 # ── Development-only mock connect ─────────────────────────────────────

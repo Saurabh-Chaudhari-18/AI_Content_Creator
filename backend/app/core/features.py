@@ -39,6 +39,8 @@ FEATURES: tuple[FeatureDef, ...] = (
                "Connect Instagram business accounts and publish to them.", _BOOL, "Publishing"),
     FeatureDef("linkedin_publishing", "LinkedIn publishing",
                "Connect LinkedIn profiles and pages and publish to them.", _BOOL, "Publishing"),
+    FeatureDef("x_publishing", "X publishing",
+               "Connect X (Twitter) accounts and publish to them. X charges for every post.", _BOOL, "Publishing"),
     FeatureDef("scheduling", "Scheduling and calendar",
                "Schedule posts for a later time and see them on the calendar.", _BOOL, "Publishing"),
     FeatureDef("max_social_accounts", "Connected social accounts",

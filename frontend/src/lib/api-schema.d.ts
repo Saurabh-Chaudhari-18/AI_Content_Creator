@@ -1410,9 +1410,45 @@ export interface paths {
         /**
          * Linkedin Callback
          * @description PUBLIC endpoint — LinkedIn redirects the browser here.
-         *     Authentication = the one-time state parameter.
          */
         get: operations["linkedin_callback_api_v1_social_callback_linkedin_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/social/workspaces/{workspace_id}/connect/x": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start X Connect */
+        post: operations["start_x_connect_api_v1_social_workspaces__workspace_id__connect_x_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/social/callback/x": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * X Callback
+         * @description PUBLIC endpoint — X redirects the browser here.
+         */
+        get: operations["x_callback_api_v1_social_callback_x_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4823,7 +4859,7 @@ export interface components {
          * SocialPlatform
          * @enum {string}
          */
-        SocialPlatform: "facebook" | "instagram" | "linkedin";
+        SocialPlatform: "facebook" | "instagram" | "linkedin" | "x";
         /** StopRequest */
         StopRequest: {
             /** Token */
@@ -8077,6 +8113,70 @@ export interface operations {
         };
     };
     linkedin_callback_api_v1_social_callback_linkedin_get: {
+        parameters: {
+            query: {
+                state: string;
+                code?: string | null;
+                error?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_x_connect_api_v1_social_workspaces__workspace_id__connect_x_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectStartResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    x_callback_api_v1_social_callback_x_get: {
         parameters: {
             query: {
                 state: string;

@@ -25,7 +25,7 @@ import httpx
 from app.config import settings
 from app.core.constants import PLATFORM_CHAR_LIMITS
 from app.core.exceptions import PermanentPublishError, RetryablePublishError, UnknownOutcomePublishError
-from app.services.publishing.base import MediaItem, SocialPublishAdapter
+from app.services.publishing.base import MediaItem, SocialPublishAdapter, download_photo
 
 logger = logging.getLogger(__name__)
 
@@ -222,7 +222,7 @@ class LinkedInAdapter(SocialPublishAdapter):
         except (KeyError, TypeError, ValueError) as exc:
             raise RetryablePublishError("LinkedIn image upload setup returned an unexpected answer.") from exc
 
-        data = self._download(client, item.url)
+        data = download_photo(client, item.url, "LinkedIn")
         upload_headers = {"Authorization": f"Bearer {access_token}"}
         if item.mime:
             upload_headers["Content-Type"] = item.mime
@@ -232,24 +232,6 @@ class LinkedInAdapter(SocialPublishAdapter):
 
         self._wait_until_available(client, access_token, image_urn)
         return image_urn
-
-    @staticmethod
-    def _download(client: httpx.Client, url: str) -> bytes:
-        """Fetch the stored photo (a presigned storage URL) to send to LinkedIn."""
-        if url.startswith("/"):
-            raise PermanentPublishError(
-                "LinkedIn needs the photo from cloud storage; configure STORAGE_BACKEND=s3.")
-        limit = settings.MAX_IMAGE_SIZE_MB * 1024 * 1024
-        with client.stream("GET", url) as resp:  # no LinkedIn headers: this goes to our storage
-            if resp.status_code != 200:
-                raise RetryablePublishError(f"Could not read the stored photo (HTTP {resp.status_code}); will retry.")
-            chunks, total = [], 0
-            for chunk in resp.iter_bytes():
-                total += len(chunk)
-                if total > limit:
-                    raise PermanentPublishError(f"A photo is larger than {settings.MAX_IMAGE_SIZE_MB} MB.")
-                chunks.append(chunk)
-        return b"".join(chunks)
 
     def _wait_until_available(self, client: httpx.Client, access_token: str, image_urn: str) -> None:
         for attempt in range(self.IMAGE_POLL_ATTEMPTS):

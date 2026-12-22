@@ -1,7 +1,7 @@
-"""Photo files Facebook and Instagram accept.
+"""Photo files Facebook, Instagram and X accept.
 
 Instagram takes only JPEG up to 8 MB; Facebook also takes PNG and GIF, up to
-10 MB. Any other photo gets a JPEG copy (one, used for both) the first time it
+10 MB; X takes JPEG, PNG and WEBP up to 5 MB. Any other photo gets a JPEG copy (one, used for all) the first time it
 is published there. The copy's key is kept in the photo's metadata, so retries
 reuse it and deleting the photo deletes it too."""
 import io
@@ -15,6 +15,7 @@ _MB = 1024 * 1024
 ACCEPTED = {   # platform: (formats, largest file)
     "instagram": (frozenset({"image/jpeg"}), 8 * _MB),
     "facebook": (frozenset({"image/jpeg", "image/png", "image/gif"}), 10 * _MB),
+    "x": (frozenset({"image/jpeg", "image/png", "image/webp"}), 5 * _MB),
 }
 MAX_EDGE = 2160   # Instagram shows at most 1440 px wide
 
@@ -37,7 +38,7 @@ def to_jpeg(data: bytes) -> bytes:
 
 
 def sendable_key(media, storage, platform: str) -> str:
-    """The stored file to send to Facebook or Instagram for one photo or video."""
+    """The stored file to send to Facebook, Instagram or X for one photo or video."""
     formats, max_bytes = ACCEPTED[platform]
     meta = media.meta or {}
     if getattr(media.media_type, "value", media.media_type) == "video":

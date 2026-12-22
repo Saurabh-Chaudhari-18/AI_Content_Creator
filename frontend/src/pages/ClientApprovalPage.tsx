@@ -23,7 +23,7 @@ type View = Schemas["PublicViewResponse"];
 type Receipt = Schemas["PublicReceipt"];
 type Failure = { code: string; detail: string };
 
-const PLATFORM_LABEL: Record<string, string> = { instagram: "Instagram", facebook: "Facebook", linkedin: "LinkedIn" };
+const PLATFORM_LABEL: Record<string, string> = { instagram: "Instagram", facebook: "Facebook", linkedin: "LinkedIn", x: "X" };
 
 async function post<T>(path: string, body: unknown): Promise<{ ok: true; data: T } | { ok: false; status: number; error: Failure }> {
   try {

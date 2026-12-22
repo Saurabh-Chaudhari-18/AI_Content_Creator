@@ -3,6 +3,9 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, ClassVar
 
+import httpx
+
+from app.config import settings
 from app.core.constants import PLATFORM_CHAR_LIMITS
 from app.core.exceptions import PermanentPublishError, RetryablePublishError  # noqa: F401 (re-export)
 
@@ -69,6 +72,25 @@ class PublishProgress:
             self.clear()
 
 
+def download_photo(client: httpx.Client, url: str, platform_name: str) -> bytes:
+    """Fetch a stored photo (a presigned storage URL) for a platform that takes
+    the file itself. `client` must not carry the platform's login."""
+    if url.startswith("/"):
+        raise PermanentPublishError(
+            f"{platform_name} needs the photo from cloud storage; configure STORAGE_BACKEND=s3.")
+    limit = settings.MAX_IMAGE_SIZE_MB * 1024 * 1024
+    with client.stream("GET", url) as resp:
+        if resp.status_code != 200:
+            raise RetryablePublishError(f"Could not read the stored photo (HTTP {resp.status_code}); will retry.")
+        chunks, total = [], 0
+        for chunk in resp.iter_bytes():
+            total += len(chunk)
+            if total > limit:
+                raise PermanentPublishError(f"A photo is larger than {settings.MAX_IMAGE_SIZE_MB} MB.")
+            chunks.append(chunk)
+    return b"".join(chunks)
+
+
 class SocialPublishAdapter(ABC):
     """Base for platform publishers.
 
@@ -118,10 +140,15 @@ class SocialPublishAdapter(ABC):
     def render_text(self, caption: str, hashtags: list[str] | None, cta: str | None) -> str:
         return self.compose_text(caption, hashtags, cta, emoji=self.cta_emoji)
 
+    def text_length(self, text: str) -> int:
+        """Characters as the platform counts them."""
+        return len(text)
+
     def validate_text(self, text: str) -> list[str]:
         limit = PLATFORM_CHAR_LIMITS.get(self.platform)
-        if limit and len(text) > limit:
-            return [f"Text is {len(text):,} characters; the {self.platform} limit is {limit:,}."]
+        length = self.text_length(text)
+        if limit and length > limit:
+            return [f"Text is {length:,} characters; the {self.platform} limit is {limit:,}."]
         if not text.strip():
             return ["Post text is empty."]
         return []

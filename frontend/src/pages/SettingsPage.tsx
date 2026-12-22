@@ -30,6 +30,7 @@ const PLAN_ITEMS = [
   { key: "facebook_publishing", label: "Posting to Facebook" },
   { key: "instagram_publishing", label: "Posting to Instagram" },
   { key: "linkedin_publishing", label: "Posting to LinkedIn" },
+  { key: "x_publishing", label: "Posting to X" },
   { key: "scheduling", label: "Scheduling and calendar" },
   { key: "caption_templates", label: "Smart Templates" },
   { key: "video_uploads", label: "Videos" },

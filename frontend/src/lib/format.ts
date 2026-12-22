@@ -4,9 +4,10 @@ export const PLATFORM_NAME: Record<string, string> = {
   facebook: "Facebook",
   instagram: "Instagram",
   linkedin: "LinkedIn",
+  x: "X",
 };
 
-export const PLATFORMS = ["facebook", "instagram", "linkedin"] as const;
+export const PLATFORMS = ["facebook", "instagram", "linkedin", "x"] as const;
 export type Platform = (typeof PLATFORMS)[number];
 
 export function platformName(p: string): string {

@@ -28,7 +28,7 @@ from app.services import approvals as reviewers
 from app.services import certificates
 from app.services.approval_links import LinkProblem, check_usable, resolve_public_link, utcnow
 from app.services.audit import record_audit_event
-from app.services.publishing.factory import published_text
+from app.services.publishing.factory import get_adapter, published_text
 from app.services.storage import brand_logo_url, display_key, get_storage
 
 logger = logging.getLogger(__name__)
@@ -105,7 +105,7 @@ async def view(req: PublicTokenRequest, request: Request, response: Response, db
             text = published_text(post, platform)
             body.platforms.append(PublicPlatformPreview(
                 platform=platform, format=resolve_platform_format(post, platform),
-                text=text, character_count=len(text)))
+                text=text, character_count=get_adapter(platform).text_length(text)))
     return body
 
 

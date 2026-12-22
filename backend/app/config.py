@@ -101,6 +101,12 @@ class Settings(BaseSettings):
     # 202611 was the latest listed on LinkedIn's versioning page on 2026-12-22.
     LINKEDIN_API_VERSION: str = "202611"
 
+    # --- X (Twitter) ---
+    X_CLIENT_ID: str = ""
+    X_CLIENT_SECRET: str = ""
+    # X wants 127.0.0.1, not localhost, on a development machine.
+    X_REDIRECT_URI: str = "http://127.0.0.1:8000/api/v1/social/callback/x"
+
     # --- Frontend (OAuth callback redirects back here) ---
     FRONTEND_URL: str = "http://localhost:5173"
     # --- Public website (marketing pages, legal pages). Empty = FRONTEND_URL.
