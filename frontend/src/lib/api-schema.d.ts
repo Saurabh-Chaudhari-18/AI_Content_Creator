@@ -1454,9 +1454,9 @@ export interface paths {
         /**
          * Reorder Media
          * @description Set carousel order. The list must contain exactly the post's media
-         *     IDs — no additions, omissions or foreign IDs. Order is not part of the
-         *     content hash (media IDs are hashed as a set), so reordering does not
-         *     invalidate an approval.
+         *     IDs — no additions, omissions or foreign IDs. The order (and so the
+         *     cover) is part of what was approved: changing it sends an approved post
+         *     back to draft, like any other edit.
          */
         patch: operations["reorder_media_api_v1_media_reorder_patch"];
         trace?: never;
@@ -4258,6 +4258,12 @@ export interface components {
             sort_order: number;
             /** Alt Text */
             alt_text?: string | null;
+            /** Width */
+            width?: number | null;
+            /** Height */
+            height?: number | null;
+            /** Duration Seconds */
+            duration_seconds?: number | null;
         };
         /** PostResponse */
         PostResponse: {
@@ -4418,6 +4424,11 @@ export interface components {
         PublicPlatformPreview: {
             /** Platform */
             platform: string;
+            /**
+             * Format
+             * @default feed
+             */
+            format: string;
             /** Text */
             text: string;
             /** Character Count */

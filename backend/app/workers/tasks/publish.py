@@ -29,16 +29,17 @@ from app.workers.celery_app import celery_app
 from sqlalchemy import select, update
 
 from app.core.exceptions import PermanentPublishError, RetryablePublishError, UnknownOutcomePublishError
-from app.core.security import post_content_hash, resolve_platform_content
+from app.core.security import content_matches, resolve_platform_content, resolve_platform_format
 from app.db.session import worker_session
 from app.models import (
     ApprovalAction, ApprovalLog, AuditAction, Brand, JobStatus, NotificationType, OperationType,
-    Post, PostStatus, PublishJob, SocialAccount, UsageLog, Workspace, WorkspaceMember, WorkspaceStatus,
+    Post, PostStatus, PublishJob, SocialAccount, SocialPlatform, UsageLog, Workspace, WorkspaceMember, WorkspaceStatus,
 )
 from app.services.audit import record_audit_event
 from app.services.encryption import decrypt_token
-from app.services.publishing.base import MediaItem
+from app.services.publishing.base import MediaItem, PublishProgress
 from app.services.publishing.factory import get_adapter
+from app.services.publishing.instagram_photos import instagram_key
 from app.services.storage import get_storage
 
 logger = logging.getLogger(__name__)
@@ -304,16 +305,15 @@ def publish_post_task(self, job_id: str):
             return {"status": "cancelled", "reason": "status_changed"}
 
         # Guard 2 — tamper detection: recompute from ACTUAL content (caption
-        # + media IDs) and compare to the approval record. Comparing two
+        # + media IDs in order) and compare to the approval record. Comparing two
         # stored columns would miss direct media mutations.
-        actual_hash = post_content_hash(post)
         latest_approval = db.execute(
             select(ApprovalLog)
             .where(ApprovalLog.post_id == post.id, ApprovalLog.action == ApprovalAction.APPROVED)
             .order_by(ApprovalLog.created_at.desc())
             .limit(1)
         ).scalar_one_or_none()
-        if latest_approval is None or latest_approval.content_hash_at_action != actual_hash:
+        if latest_approval is None or not content_matches(post, latest_approval.content_hash_at_action):
             logger.error(f"[Publish] HASH MISMATCH for post {post.id} — aborting")
             _fail_job(db, job, "Content was modified after approval. Integrity check failed.")
             return {"status": "failed", "reason": "hash_mismatch"}
@@ -349,10 +349,20 @@ def publish_post_task(self, job_id: str):
             if access_token.startswith("mock-"):
                 media_urls = [f"https://example.invalid/mock/{m.id}" for m in post.media]
             else:
-                media_urls = [get_storage().publish_url(m.storage_key) for m in post.media]
+                storage = get_storage()
+                send_keys = [m.storage_key for m in post.media]
+                if social_account.platform == SocialPlatform.INSTAGRAM:
+                    send_keys = [instagram_key(m, storage) for m in post.media]
+                    db.commit()  # keep the keys of any JPEG copies just made
+                media_urls = [storage.publish_url(key) for key in send_keys]
             media = [MediaItem.from_post_media(m, url) for m, url in zip(post.media, media_urls)]
 
             caption, hashtags, cta = resolve_platform_content(post, social_account.platform.value)
+
+            def keep_progress(data: dict) -> None:
+                job.publish_progress = data or None
+                db.commit()
+
             result = adapter.publish(
                 caption=caption,
                 media_urls=media_urls,
@@ -361,6 +371,8 @@ def publish_post_task(self, job_id: str):
                 hashtags=hashtags,
                 cta=cta,
                 media=media,
+                post_format=resolve_platform_format(post, social_account.platform.value),
+                progress=PublishProgress(dict(job.publish_progress or {}), keep_progress),
             )
         except UnknownOutcomePublishError as exc:
             # The request left the building; the platform may have posted it.

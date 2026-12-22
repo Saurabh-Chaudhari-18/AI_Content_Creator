@@ -19,13 +19,13 @@ from uuid import UUID
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
-from app.core.security import post_content_hash, resolve_platform_content
+from app.core.security import content_matches, resolve_platform_format
 from app.models import (
     ApprovalAction, ApprovalCertificate, ApprovalLink, ApprovalLog, ApprovalReminder, Brand, JobStatus, Post,
     PostStatus, PublishJob, ReminderStage, SocialAccount, SocialPlatform, User, Workspace, WorkspaceMember,
 )
 from app.services.ai import provenance
-from app.services.publishing.factory import get_adapter
+from app.services.publishing.factory import published_text
 
 # No 0/O, 1/I/L: read aloud or typed from paper without mistakes.
 _ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
@@ -128,9 +128,8 @@ async def issue(db, *, post: Post, brand: Brand, workspace: Workspace, approval:
 
     platforms = []
     for platform in await platforms_for(db, post, workspace.id):
-        caption, hashtags, cta = resolve_platform_content(post, platform)
-        platforms.append({"platform": platform,
-                          "text": get_adapter(SocialPlatform(platform)).render_text(caption, hashtags, cta)})
+        platforms.append({"platform": platform, "format": resolve_platform_format(post, platform),
+                          "text": published_text(post, platform)})
 
     snapshot = {
         "title": post.title,
@@ -184,7 +183,7 @@ async def latest_for_post(db, post: Post, brand: Brand, workspace: Workspace) ->
         select(ApprovalLog).where(ApprovalLog.post_id == post.id, ApprovalLog.action == ApprovalAction.APPROVED)
         .order_by(ApprovalLog.created_at.desc()).limit(1)
     )
-    if approval is None or approval.content_hash_at_action != post_content_hash(post):
+    if approval is None or not content_matches(post, approval.content_hash_at_action):
         return None
     link = await db.get(ApprovalLink, approval.approval_link_id) if approval.approval_link_id else None
     try:

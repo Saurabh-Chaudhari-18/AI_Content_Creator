@@ -8,7 +8,7 @@ against the code on that date. The Phase 2 plan is `docs/post_types_reports_ai_p
 | Network | What works today | What does not, and when |
 |---|---|---|
 | **Facebook** | Text, or text with one photo, to a Facebook Page. | Several photos and video: Phase 2 (Part A). A video is refused at the pre-publish check, before anything is sent to Meta. |
-| **Instagram** | One photo with a caption, to a business account linked to a Facebook Page. | Carousels, Reels and Stories: Phase 2 (Part A). Instagram needs a photo; text-only posts are refused at the check. |
+| **Instagram** | One photo, a carousel (2–10 photos and videos), a Reel, or a Story, to a business account linked to a Facebook Page. Chosen in Post Studio (built 22 December 2026). | Text-only posts and GIFs are refused at the check. Stories have no caption, stickers or links. A Reel's cover picture cannot be chosen; Instagram picks it. |
 | **LinkedIn** | Posting code for text, one photo, or 2–20 photos (JPG, PNG or GIF) is built and tested against a fake LinkedIn. | There is **no "Connect LinkedIn" button** yet, so LinkedIn is demo-only (test accounts). The connect flow needs LinkedIn to approve the client's app for the Community Management API (1–4 weeks, not guaranteed). Video is refused. Never run against the real LinkedIn API; the API version setting (`LINKEDIN_API_VERSION=202611`) is unconfirmed. |
 
 - **Not yet run against the real Meta API.** Facebook and Instagram publishing is tested with test accounts and faked
@@ -17,8 +17,14 @@ against the code on that date. The Phase 2 plan is `docs/post_types_reports_ai_p
 - **Media must be on S3 or R2 for Instagram.** Meta downloads the photo from a link. With local storage
   (`STORAGE_BACKEND=local`, the default for development) Instagram publishing cannot work. Links to private media are
   valid for 30 minutes.
-- **Instagram allows 100 posts per account in 24 hours** through the API. The app does not check this before
-  publishing yet; Meta refuses the 101st and the post shows as failed (Phase 2 adds a check).
+- **Instagram limits posts per account in 24 hours** (Meta's documents say 100 in one place and 50 in others). The app
+  asks Meta for the account's real limit before sending, and fails the post with a clear message when it is used up.
+- **Instagram video is processed by Meta first.** A post waits, and is checked again for up to four attempts over about
+  ten minutes. A video still not ready then shows as failed; "Try again" continues with the same upload.
+- **Instagram checks the video itself.** We check type, length and (for photos) shape. We do not check or convert the
+  video's encoding; Meta asks for H264 or HEVC with the header at the front of the file, and may refuse others.
+- **Instagram photo shape.** Meta's documents allow 4:5 to 1.91:1 for a single photo, so an uncropped upright phone
+  photo (3:4) is refused at the check. There is no crop tool in the app yet.
 - **Meta access expires after about 60 days.** Seven days before, the account is flagged and the app asks the person
   to reconnect from Social accounts. A post that comes due after expiry is not posted; it fails with Meta's error.
 - **Scheduling precision.** The scheduler checks for due posts every 60 seconds, so a post goes out within about a
@@ -32,9 +38,8 @@ against the code on that date. The Phase 2 plan is `docs/post_types_reports_ai_p
   hashtags work in Post Studio, behind the `ai_captions` feature switch. Still open before customers get it: the
   model choice from the quality test (`backend/tools/ai_quality_test.py`, decision C1) and the allowance per plan
   (decision C2). The workspace owner can switch AI writing off for the whole workspace in Settings.
-- **Photo order is not part of what was approved.** Reordering the photos of an approved or scheduled post does not
-  send it back for approval. With one photo per post today this does not matter; it changes with carousels in Phase 2
-  (decision A2).
+- **Photo order is part of what was approved** since 22 December 2026: reordering an approved or scheduled post sends it
+  back for approval. Approvals of several photos given before that date stay valid.
 - **The monthly report has no views or likes yet.** It covers what was published, approval times and publishing success.
   Platform numbers need Meta's approval (Phase 2, stage B-1). A deleted post is not counted in its month's report.
 - **Posts are deleted for good** when someone deletes them. Brands and social accounts are deactivated, not deleted.

@@ -1,10 +1,7 @@
 import {
-  Bookmark,
-  Ellipsis,
   Facebook,
   Forward,
   Globe,
-  Heart,
   ImageIcon,
   Instagram,
   Linkedin,
@@ -18,8 +15,12 @@ import {
 import { useState, type CSSProperties, type KeyboardEvent } from "react";
 
 import { SafeImage } from "@/components/SafeImage";
+import type { Post } from "@/lib/api";
 import { initials } from "@/lib/brandColor";
+import type { PostFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
+
+import { InstagramPreview } from "./instagram";
 
 /** Exactly what the backend adapters publish (see SocialPublishAdapter.compose_text). */
 export function renderPostText(caption: string, hashtags: string[], cta: string | null | undefined, platform: string): string {
@@ -160,7 +161,10 @@ type PreviewProps = {
   hashtags: string[];
   cta?: string | null;
   imageUrl?: string;
-  /** Every photo in carousel order. LinkedIn shows them all; the others show the first. */
+  /** Everything attached, in posting order, and how it goes out (Instagram). */
+  media?: Post["media"];
+  format?: PostFormat;
+  /** Every photo in posting order. LinkedIn shows them all; Facebook shows the first. */
   imageUrls?: string[];
   /** Why the attached media can't go to LinkedIn, if it can't (see linkedinMediaNotice). */
   linkedinNotice?: string;
@@ -229,59 +233,13 @@ function tagLine(hashtags: string[]): string {
 
 /** The post as followers will see it on each platform. Text is exactly what gets published. */
 export function PlatformPreview(props: PreviewProps) {
-  const { platform, accountName, brandStyle, caption, hashtags, cta, imageUrl, imageUrls, linkedinNotice } = props;
-  const handle = accountName.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const { platform, accountName, brandStyle, caption, hashtags, cta, imageUrl, imageUrls, linkedinNotice, format = "feed", media = [] } = props;
   const tags = tagLine(hashtags);
   const ctaLine = cta ? `${platform === "linkedin" ? "🔗" : "👉"} ${cta}` : "";
   const empty = !caption && !tags;
 
   if (platform === "instagram") {
-    return (
-      <article className="relative mx-auto w-full max-w-[400px] overflow-hidden rounded-2xl border border-white/[0.08] bg-black text-white shadow-[0_24px_48px_-16px_rgb(0_0_0/0.6)]">
-        <header className="flex h-14 items-center justify-between px-3">
-          <div className="flex items-center gap-3">
-            <Avatar name={accountName} style={brandStyle} className="size-8 rounded-full" />
-            <div className="leading-tight">
-              <p className="text-[13px] font-semibold">{handle || "yourbrand"}</p>
-              <p className="text-[11px] text-white/60">{accountName}</p>
-            </div>
-          </div>
-          <Ellipsis className="size-5 text-white/80" aria-hidden="true" />
-        </header>
-        {imageUrl ? (
-          <SafeImage retry src={imageUrl} alt="" className="aspect-square w-full bg-zinc-950 object-cover text-white/70" />
-        ) : (
-          <div className="grid aspect-square place-items-center bg-zinc-950 text-[13px] text-white/60">
-            <span className="flex items-center gap-2">
-              <ImageIcon className="size-4" aria-hidden="true" />
-              Instagram needs a photo
-            </span>
-          </div>
-        )}
-        <div className="flex h-12 items-center justify-between px-3">
-          <div className="flex items-center gap-4">
-            <Heart className="size-5" strokeWidth={1.75} aria-hidden="true" />
-            <MessageCircle className="size-5" strokeWidth={1.75} aria-hidden="true" />
-            <Send className="size-5" strokeWidth={1.75} aria-hidden="true" />
-          </div>
-          <Bookmark className="size-5" strokeWidth={1.75} aria-hidden="true" />
-        </div>
-        <div className="px-3 pb-4 text-[13px] leading-[18px] whitespace-pre-line">
-          {empty ? (
-            <p className="m-0 text-white/50">Your caption will appear here.</p>
-          ) : (
-            <>
-              <p className="m-0">
-                <span className="mr-1 font-semibold">{handle}</span>
-                {caption}
-              </p>
-              {tags && <p className="m-0 mt-1 text-[#e0f1ff]">{tags}</p>}
-              {ctaLine && <p className="m-0 mt-1">{ctaLine}</p>}
-            </>
-          )}
-        </div>
-      </article>
-    );
+    return <InstagramPreview accountName={accountName} brandStyle={brandStyle} format={format} media={media} caption={caption} tags={tags} ctaLine={ctaLine} />;
   }
 
   if (platform === "facebook") {
