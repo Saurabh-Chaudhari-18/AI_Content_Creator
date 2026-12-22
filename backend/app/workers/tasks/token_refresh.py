@@ -5,8 +5,8 @@ Refresh is a different mechanism on every platform:
   token (~60 days) is exchanged at connect time; past expiry the user must
   re-authenticate. The account is flagged `needs_reauth` so the UI can show
   a reconnect banner BEFORE scheduled posts start failing.
-- LinkedIn supports programmatic refresh (Phase 2, with the LinkedIn
-  adapter's full OAuth flow).
+- LinkedIn gives refresh tokens only to approved partners, so its ~60-day
+  tokens are also renewed by signing in again.
 """
 import logging
 from datetime import datetime, timedelta, timezone

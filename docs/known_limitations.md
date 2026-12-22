@@ -7,9 +7,9 @@ against the code on that date. The Phase 2 plan is `docs/post_types_reports_ai_p
 
 | Network | What works today | What does not, and when |
 |---|---|---|
-| **Facebook** | Text, or text with one photo, to a Facebook Page. | Several photos and video: Phase 2 (Part A). A video is refused at the pre-publish check, before anything is sent to Meta. |
+| **Facebook** | Text, 1–10 photos, or one video (MP4 or MOV), to a Facebook Page (built 22 December 2026). | Photos and a video in the same post are refused at the check. Facebook Reels and Stories are not offered. |
 | **Instagram** | One photo, a carousel (2–10 photos and videos), a Reel, or a Story, to a business account linked to a Facebook Page. Chosen in Post Studio (built 22 December 2026). | Text-only posts and GIFs are refused at the check. Stories have no caption, stickers or links. A Reel's cover picture cannot be chosen; Instagram picks it. |
-| **LinkedIn** | Posting code for text, one photo, or 2–20 photos (JPG, PNG or GIF) is built and tested against a fake LinkedIn. | There is **no "Connect LinkedIn" button** yet, so LinkedIn is demo-only (test accounts). The connect flow needs LinkedIn to approve the client's app for the Community Management API (1–4 weeks, not guaranteed). Video is refused. Never run against the real LinkedIn API; the API version setting (`LINKEDIN_API_VERSION=202611`) is unconfirmed. |
+| **LinkedIn** | A person's own profile can be connected (built 22 December 2026, see `linkedin_setup.md`). Text, one photo, or 2–20 photos (JPG, PNG or GIF). | Company pages need LinkedIn's approval for the Community Management API, and their connection is not built. Video is refused. Never run against the real LinkedIn: LinkedIn's documents allow profile posting through the API we use but show no example of it, so the first real post is the test. |
 
 - **Not yet run against the real Meta API.** Facebook and Instagram publishing is tested with test accounts and faked
   Meta responses. The first real post needs the client's Meta developer app and the Cloudflare R2 bucket (see the
@@ -23,6 +23,9 @@ against the code on that date. The Phase 2 plan is `docs/post_types_reports_ai_p
   ten minutes. A video still not ready then shows as failed; "Try again" continues with the same upload.
 - **Instagram checks the video itself.** We check type, length and (for photos) shape. We do not check or convert the
   video's encoding; Meta asks for H264 or HEVC with the header at the front of the file, and may refuse others.
+- **Facebook video is posted before it is processed.** Facebook accepts the video, then prepares it. If that later fails,
+  the app still shows the post as published. Meta's documents disagree on whether the login also needs the
+  `publish_video` permission; we do not ask for it, so test one real video first.
 - **Instagram photo shape.** Meta's documents allow 4:5 to 1.91:1 for a single photo, so an uncropped upright phone
   photo (3:4) is refused at the check. There is no crop tool in the app yet.
 - **Meta access expires after about 60 days.** Seven days before, the account is flagged and the app asks the person

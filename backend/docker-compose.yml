@@ -28,6 +28,7 @@ x-backend: &backend
     REDIS_URL: redis://redis:6379/0
     FRONTEND_URL: http://localhost:${WEB_PORT:-4173}
     META_REDIRECT_URI: http://localhost:8000/api/v1/social/callback/facebook
+    LINKEDIN_REDIRECT_URI: http://localhost:8000/api/v1/social/callback/linkedin
   volumes:
     - uploads:/code/uploads
 
