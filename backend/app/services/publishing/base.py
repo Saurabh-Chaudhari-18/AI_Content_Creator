@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
-from typing import Any
+from dataclasses import dataclass, field
+from typing import Any, Callable
 
 from app.core.constants import PLATFORM_CHAR_LIMITS
 from app.core.exceptions import PermanentPublishError, RetryablePublishError  # noqa: F401 (re-export)
@@ -17,16 +17,43 @@ class MediaItem:
     kind: str = "image"          # "image" | "video"
     mime: str | None = None      # e.g. "image/webp"; None when unknown
     alt_text: str | None = None
+    width: int | None = None     # None: uploaded before sizes were kept, or unreadable
+    height: int | None = None
+    duration_seconds: float | None = None
+
+    @property
+    def aspect_ratio(self) -> float | None:
+        return self.width / self.height if self.width and self.height else None
 
     @classmethod
     def from_post_media(cls, media, url: str) -> "MediaItem":
         kind = getattr(media.media_type, "value", media.media_type)
+        meta = media.meta or {}
         return cls(
             url=url,
             kind="video" if kind == "video" else "image",
-            mime=(media.meta or {}).get("mime"),
+            mime=meta.get("mime"),
             alt_text=media.alt_text or None,
+            width=meta.get("width"),
+            height=meta.get("height"),
+            duration_seconds=meta.get("duration_seconds"),
         )
+
+
+@dataclass
+class PublishProgress:
+    """What a publish has prepared so far, kept on its job between attempts.
+    `on_save` stores it at once: a crash right after must not lose it."""
+    data: dict[str, Any] = field(default_factory=dict)
+    on_save: Callable[[dict[str, Any]], None] = lambda data: None
+
+    def save(self, data: dict[str, Any]) -> None:
+        self.data = data
+        self.on_save(data)
+
+    def clear(self) -> None:
+        if self.data:
+            self.save({})
 
 
 class SocialPublishAdapter(ABC):
@@ -53,13 +80,24 @@ class SocialPublishAdapter(ABC):
         hashtags: list[str] | None = None,
         cta: str | None = None,
         media: list[MediaItem] | None = None,
+        post_format: str = "feed",
+        progress: PublishProgress | None = None,
     ) -> dict[str, Any]:
         ...
 
     @abstractmethod
-    def validate_media(self, media_urls: list[str], media: list[MediaItem] | None = None) -> list[str]:
+    def validate_media(self, media_urls: list[str], media: list[MediaItem] | None = None,
+                       post_format: str = "feed") -> list[str]:
         """Platform constraint check. Returns error strings (empty = valid)."""
         ...
+
+    def media_warnings(self, media: list[MediaItem], post_format: str = "feed") -> list[str]:
+        """Things that don't stop the post but would surprise its author."""
+        return []
+
+    def has_text(self, post_format: str = "feed") -> bool:
+        """False for formats that show no caption (Instagram Stories)."""
+        return True
 
     platform: str = ""        # set by each adapter; keys PLATFORM_CHAR_LIMITS
     cta_emoji: str = "👉"

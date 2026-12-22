@@ -181,8 +181,9 @@ def display_key(media) -> str:
 def stored_keys(media) -> list[str]:
     """Every stored file of one media item, for deleting it."""
     keys = [media.storage_key]
-    if (media.meta or {}).get("display_key"):
-        keys.append(media.meta["display_key"])
+    for copy in ("display_key", "instagram_key"):
+        if (media.meta or {}).get(copy):
+            keys.append(media.meta[copy])
     return keys
 
 

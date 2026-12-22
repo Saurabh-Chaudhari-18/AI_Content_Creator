@@ -74,6 +74,21 @@ Three things have long waiting times that we do not control. Start them in the f
 
 ## 2. Part A — Post types and networks
 
+> **Status, 22 December 2026: the Instagram half of stage A-1 is built** (migration `0018_publish_progress`); Facebook
+> multi-photo and video are not started.
+>
+> - **Carousel, Reel and Story**, chosen in Post Studio and stored in `platform_targets.instagram.format` (decision A1;
+>   the default, `feed`, is not stored). Previews: swipeable carousel, 9:16 Reel and Story. The reviewer, the client's
+>   approval page and the certificate name the format.
+> - **Order is approved** (decision A2). `content_matches` in `core/security.py` still accepts approvals recorded with
+>   the older, order-blind fingerprint.
+> - **Slow videos:** container ids are kept in `publish_jobs.publish_progress`, so a retry continues. If Meta reports the
+>   container as already published, nothing is sent again.
+> - **Photos are sent as JPEG**, the only format Meta accepts: PNG, WEBP and files over 8 MB get a JPEG copy.
+> - **Checked in Meta's documents:** a carousel holds 20 items in one place and 10 in another (we allow 10); a caption is not listed
+>   for Stories, so none is sent; a single feed video goes out as a Reel.
+> - **Still to do:** one real run per format against a test Instagram business account.
+
 ### 2.1 Stages
 
 | Stage | Delivers | Outside approval needed |
@@ -373,8 +388,6 @@ If an approval is late, the next block moves up. Nothing in C depends on A or B.
 These came from memory or from secondary sources and were not confirmed against the official
 documentation on 2026-11-29:
 
-- The current Meta Graph API version number and the largest carousel Meta accepts (our own limit is 10).
-- Whether Instagram ignores captions on Stories.
 - The exact names of the Meta insights permissions and which Facebook Page metrics are being retired, and when.
 - The current `LinkedIn-Version` value and the permission names for posting as an organisation and reading its statistics.
 - The Facebook steps for multi-photo and video posts.

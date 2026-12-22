@@ -94,7 +94,8 @@ class LinkedInAdapter(SocialPublishAdapter):
     IMAGE_POLL_INTERVAL_SECONDS = 2.0
 
     # ── Validation ────────────────────────────────────────────────────
-    def validate_media(self, media_urls: list[str], media: list[MediaItem] | None = None) -> list[str]:
+    def validate_media(self, media_urls: list[str], media: list[MediaItem] | None = None,
+                       post_format: str = "feed") -> list[str]:
         items = media if media is not None else [MediaItem(url=u) for u in media_urls]
         errors = []
         if any(m.kind == "video" for m in items):
@@ -111,7 +112,7 @@ class LinkedInAdapter(SocialPublishAdapter):
 
     # ── Publishing ────────────────────────────────────────────────────
     def publish(self, caption, media_urls, access_token, account_metadata, hashtags=None, cta=None,
-                media=None) -> dict[str, Any]:
+                media=None, post_format="feed", progress=None) -> dict[str, Any]:
         items = media if media is not None else [MediaItem(url=u) for u in media_urls]
         errors = self.validate_media(media_urls, items)
         if errors:

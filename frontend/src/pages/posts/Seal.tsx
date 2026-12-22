@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ApiError } from "@/lib/api";
 import { useCertificate, verifyUrl, type Certificate } from "@/lib/approvals";
-import { PLATFORM_NAME, ROLE_LABEL } from "@/lib/format";
+import { channelName, PLATFORM_NAME, ROLE_LABEL } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { PRODUCT_INITIAL, PRODUCT_NAME } from "@/lib/product";
 
@@ -134,7 +134,7 @@ type Approval = {
   ai?: { models: string[]; generated_by: string[] } | null;
 };
 
-type Content = { title?: string | null; caption?: string; hashtags?: string[]; cta?: string | null; platforms?: { platform: string; text: string }[] };
+type Content = { title?: string | null; caption?: string; hashtags?: string[]; cta?: string | null; platforms?: { platform: string; format?: string; text: string }[] };
 
 function CertificateBody({ cert, onCopy }: { cert: CertificateView; onCopy: () => void }) {
   const a = cert.approval as Approval;
@@ -234,8 +234,8 @@ function CertificateBody({ cert, onCopy }: { cert: CertificateView; onCopy: () =
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {c.platforms!.map((p) => (
               <div key={p.platform} className="rounded-lg border border-[#e5e2da] bg-white px-3 py-2 [break-inside:avoid]">
-                <p className="m-0 text-xs font-medium text-[#3730a3]">{PLATFORM_NAME[p.platform] ?? p.platform}</p>
-                <p className="m-0 mt-1 line-clamp-6 text-xs leading-5 whitespace-pre-line text-[#141a29] print:line-clamp-none">{p.text}</p>
+                <p className="m-0 text-xs font-medium text-[#3730a3]">{channelName(p.platform, p.format)}</p>
+                <p className="m-0 mt-1 line-clamp-6 text-xs leading-5 whitespace-pre-line text-[#141a29] print:line-clamp-none">{p.format === "story" ? "Only the photo or video: Stories have no caption." : p.text}</p>
               </div>
             ))}
           </div>

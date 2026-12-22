@@ -38,6 +38,7 @@ from app.models import (
 from app.schemas.schemas import MediaReorderRequest, MediaUploadResponse, MessageResponse
 from app.services.features import enforce_limit, require_feature
 from app.services.storage import delete_unreferenced_files, display_key, get_storage, stored_keys
+from app.services.video_info import video_info
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/media", tags=["Media"])
@@ -59,7 +60,8 @@ def _strip_exif(data: bytes, ext: str) -> bytes:
         return data
     try:
         img = Image.open(io.BytesIO(data))
-        fmt = img.format
+        # Some phones save MPO: a JPEG with extra pictures inside, which Instagram refuses.
+        fmt = "JPEG" if img.format == "MPO" else img.format
         icc_profile = img.info.get("icc_profile")
         img = ImageOps.exif_transpose(img)  # upright pixels, Orientation tag consumed
         if fmt == "JPEG" and img.mode not in ("RGB", "L"):
@@ -104,6 +106,17 @@ def _display_copy(data: bytes, ext: str) -> bytes | None:
     except Exception as exc:  # noqa: BLE001 — screens fall back to the original
         logger.warning(f"[Media] display copy failed: {exc}")
         return None
+
+
+def _measure(data: bytes, media_type: MediaType) -> dict:
+    """Picture size, and length for a video: platforms have rules for both."""
+    if media_type == MediaType.VIDEO:
+        return video_info(data)
+    try:
+        width, height = Image.open(io.BytesIO(data)).size
+        return {"width": width, "height": height}
+    except Exception:  # noqa: BLE001 — the size checks are skipped then
+        return {}
 
 
 async def read_validated_upload(file: UploadFile, *, images_only: bool = False) -> tuple[bytes, str, str, MediaType]:
@@ -151,7 +164,8 @@ async def _invalidate_if_approved(post: Post, user: User, db: AsyncSession, reas
         return
     post.content_hash = new_hash
     post.version_number += 1
-    if prev_status in (PostStatus.APPROVED, PostStatus.SCHEDULED):
+    # Failed too, like a text edit: it could otherwise neither be retried nor resubmitted.
+    if prev_status in (PostStatus.APPROVED, PostStatus.SCHEDULED, PostStatus.FAILED):
         post.status = PostStatus.DRAFT
         db.add(ApprovalLog(
             post_id=post.id, user_id=user.id, action=ApprovalAction.INVALIDATED,
@@ -225,7 +239,8 @@ async def upload_media(
             small_key = None
     saved_keys = [k for k in (storage_key, small_key) if k]
 
-    meta = {"original_filename": filename, "file_size": len(data), "mime": mime}
+    meta = {"original_filename": filename, "file_size": len(data), "mime": mime,
+            **await run_in_threadpool(_measure, data, media_type)}
     if small_key:
         meta["display_key"] = small_key
     media_id = uuid_mod.uuid4()
@@ -264,9 +279,9 @@ async def upload_media(
 async def reorder_media(req: MediaReorderRequest, db: AsyncSession = Depends(get_db),
                         user: User = Depends(get_current_user)):
     """Set carousel order. The list must contain exactly the post's media
-    IDs — no additions, omissions or foreign IDs. Order is not part of the
-    content hash (media IDs are hashed as a set), so reordering does not
-    invalidate an approval."""
+    IDs — no additions, omissions or foreign IDs. The order (and so the
+    cover) is part of what was approved: changing it sends an approved post
+    back to draft, like any other edit."""
     from app.api.v1.posts import assert_editable  # local import avoids cycle at module load
     post = await get_post_access(req.post_id, db, user)
     assert_editable(post)
@@ -275,8 +290,11 @@ async def reorder_media(req: MediaReorderRequest, db: AsyncSession = Depends(get
     if set(req.media_ids) != set(current) or len(req.media_ids) != len(current):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
                             detail="media_ids must list every media item of this post exactly once.")
+    if req.media_ids == [m.id for m in post.media]:
+        return MessageResponse(message="Media order updated.")
     for position, media_id in enumerate(req.media_ids):
         current[media_id].sort_order = position
+    await _invalidate_if_approved(post, user, db, "Media order changed after approval; reset to draft.")
     await db.commit()
     return MessageResponse(message="Media order updated.")
 

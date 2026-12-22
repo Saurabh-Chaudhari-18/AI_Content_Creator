@@ -17,21 +17,20 @@ def test_empty_text_rejected():
 
 def test_media_rules():
     assert get_adapter("instagram").validate_media([])            # IG needs an image
-    assert get_adapter("instagram").validate_media(["a", "b"])    # single image in MVP
+    assert get_adapter("instagram").validate_media(["a", "b"]) == []  # a carousel
     assert get_adapter("facebook").validate_media(["a"]) == []
     assert get_adapter("linkedin").validate_media(["a", "b"]) == []  # photos are posted
 
 
-def test_meta_refuses_video_before_publishing():
-    """Facebook and Instagram post photos only in Phase 1: a video must fail the
-    pre-publish check, not reach Meta as a photo URL."""
+def test_facebook_refuses_video_before_publishing():
+    """Facebook posts photos only for now: a video must fail the pre-publish
+    check, not reach Meta as a photo URL."""
     video = MediaItem(url="v", kind="video", mime="video/mp4")
     photo = MediaItem(url="p", mime="image/jpeg")
-    for platform in ("facebook", "instagram"):
-        adapter = get_adapter(platform)
-        assert adapter.validate_media(["p"], [photo]) == []
-        (error,) = adapter.validate_media(["v"], [video])
-        assert "video" in error.lower() and "Phase 2" in error
+    adapter = get_adapter("facebook")
+    assert adapter.validate_media(["p"], [photo]) == []
+    (error,) = adapter.validate_media(["v"], [video])
+    assert "video" in error.lower() and "Phase 2" in error
 
 
 def test_linkedin_media_rules():

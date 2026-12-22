@@ -26,7 +26,7 @@ from app.core.dependencies import (
     get_post_access, get_post_membership, get_workspace_member,
 )
 from app.core.rate_limit import workspace_rate_limit
-from app.core.security import compute_content_hash, post_content_hash, resolve_platform_content
+from app.core.security import compute_content_hash, content_matches, post_content_hash, resolve_platform_format
 from app.db.session import get_db
 from app.models import (
     ApprovalAction, ApprovalLog, AuditAction, Brand, JobStatus, NotificationType, OperationType,
@@ -50,7 +50,7 @@ from app.services.features import (
     require_feature, resolve_features,
 )
 from app.services.publishing.base import MediaItem
-from app.services.publishing.factory import get_adapter
+from app.services.publishing.factory import get_adapter, published_text
 from app.services.storage import delete_unreferenced_files, display_key, get_storage, stored_keys
 from app.core.constants import PLATFORM_CHAR_LIMITS
 
@@ -87,6 +87,9 @@ def media_schema(m) -> PostMediaResponse:
         media_type=m.media_type.value,
         sort_order=m.sort_order,
         alt_text=m.alt_text,
+        width=(m.meta or {}).get("width"),
+        height=(m.meta or {}).get("height"),
+        duration_seconds=(m.meta or {}).get("duration_seconds"),
     )
 
 
@@ -305,13 +308,14 @@ async def update_post(post_id: UUID, req: PostUpdate, request: Request,
     assert_editable(post)
 
     prev_status = post.status
+    old_hash = current_hash(post)
     changed = req.model_dump(exclude_unset=True)
     ai_generation_ids = changed.pop("ai_generation_ids", None)
     for field, value in changed.items():
         setattr(post, field, value)
 
     new_hash = current_hash(post)
-    if new_hash != post.content_hash:
+    if new_hash != old_hash:
         post.content_hash = new_hash
         post.version_number += 1
 
@@ -520,8 +524,8 @@ async def approve_post(post_id: UUID, request: Request,
         .where(ApprovalLog.post_id == post.id, ApprovalLog.action == ApprovalAction.SUBMITTED)
         .order_by(ApprovalLog.created_at.desc()).limit(1)
     )
-    live_hash = current_hash(post)
-    if submitted is None or submitted.content_hash_at_action != live_hash or live_hash != post.content_hash:
+    if submitted is None or submitted.content_hash_at_action != post.content_hash \
+            or not content_matches(post, post.content_hash):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Post content changed since submission. It must be resubmitted for approval.",
@@ -683,13 +687,14 @@ async def validate_for_accounts(post_id: UUID, req: ValidateRequest,
                                       tuple(sorted({PLATFORM_FEATURE[a.platform] for a in accounts})))
     for account in accounts:
         adapter = get_adapter(account.platform)
-        caption, hashtags, cta = resolve_platform_content(post, account.platform.value)
-        text = adapter.render_text(caption, hashtags, cta)
-        errors = adapter.validate_text(text) + adapter.validate_media(media_placeholders, media_items)
+        post_format = resolve_platform_format(post, account.platform.value)
+        text = published_text(post, account.platform.value)
+        errors = adapter.validate_text(text) if adapter.has_text(post_format) else []
+        errors += adapter.validate_media(media_placeholders, media_items, post_format)
         platform_feature = plan[PLATFORM_FEATURE[account.platform]]
         if not platform_feature.enabled:
             errors.append(feature_disabled_error(platform_feature).detail)
-        warnings = []
+        warnings = adapter.media_warnings(media_items, post_format)
         if not account.is_active:
             errors.append(f"'{account.account_name}' is disconnected. Reconnect it first.")
         elif account.needs_reauth:
@@ -849,7 +854,7 @@ async def retry_post(post_id: UUID, req: RetryRequest, request: Request,
         .where(ApprovalLog.post_id == post.id, ApprovalLog.action == ApprovalAction.APPROVED)
         .order_by(ApprovalLog.created_at.desc()).limit(1)
     )
-    if latest_approval is None or latest_approval.content_hash_at_action != current_hash(post):
+    if latest_approval is None or not content_matches(post, latest_approval.content_hash_at_action):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="This post changed after it was approved. Send it for approval again before posting.",
