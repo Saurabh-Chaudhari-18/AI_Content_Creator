@@ -175,7 +175,23 @@ A-3 is about 4 days per network after access is granted.
 
 ## 3. Part B — Post performance and monthly report
 
-> **Status, 22 December 2026: stage B-0 is built** (migration `0017_monthly_reports`); B-1 is not started.
+> **Status, 24 December 2026: stage B-1 is built, not released** (migration `0020_post_metrics`). What changed from the
+> plan below:
+>
+> - **Two switches.** The feature `post_analytics` (staff console, off for everyone) shows the screens and lets the job
+>   run. `META_INSIGHTS_ENABLED` adds the two permissions to the Facebook login and allows real calls; asking for them
+>   before Meta approves could break connecting an account.
+> - **Facebook and Instagram only.** X charges per read ($0.005 on 24 December 2026) and LinkedIn needs another permission.
+> - **Names checked in Meta's documents:** Facebook `post_media_view` and `post_total_media_view_unique` replaced the
+>   impressions; Instagram `views` replaced impressions and plays. All names live in `services/insights.py`.
+> - **Stories are read at 1, 6 and 23 hours,** because Instagram drops their numbers after 24.
+> - **No followers table yet,** and reach is shown per post but never added up (it would count people twice).
+> - A Meta data-deletion request also deletes the numbers read through that login.
+>
+> **To release:** Meta approves the permissions, set `META_INSIGHTS_ENABLED=true`, run one real post of each kind, turn on
+> "Performance numbers" in Feature switches, and add the screens to the customer guide.
+>
+> **Status, 22 December 2026: stage B-0 is built** (migration `0017_monthly_reports`).
 >
 > - **Reports** in the menu: pick a brand and month, then print or save as PDF. `GET /brands/{id}/report?month=YYYY-MM&tz=`
 >   answers any workspace member. The month starts and ends in the viewer's time zone.

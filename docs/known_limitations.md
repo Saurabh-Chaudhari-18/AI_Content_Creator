@@ -44,8 +44,14 @@ against the code on that date. The Phase 2 plan is `docs/post_types_reports_ai_p
   (decision C2). The workspace owner can switch AI writing off for the whole workspace in Settings.
 - **Photo order is part of what was approved** since 22 December 2026: reordering an approved or scheduled post sends it
   back for approval. Approvals of several photos given before that date stay valid.
-- **The monthly report has no views or likes yet.** It covers what was published, approval times and publishing success.
-  Platform numbers need Meta's approval (Phase 2, stage B-1). A deleted post is not counted in its month's report.
+- **Performance numbers are built but not released** (24 December 2026). Views, likes, comments and shares on the post,
+  an Analytics page and the same numbers in the monthly report, behind the `post_analytics` switch, which is off for
+  everyone. Real accounts also need Meta's approval of `read_insights` and `instagram_manage_insights`, then
+  `META_INSIGHTS_ENABLED=true`; accounts connected before that must be connected again. Never run against the real Meta
+  API: test one Facebook photo, one Facebook video and one Instagram post of each kind first.
+- **Numbers come from Facebook and Instagram only.** LinkedIn needs the `r_member_postAnalytics` permission, and X charges
+  for every read. Follower counts are not collected. Stories have numbers for 24 hours only, and none below five viewers.
+- **A deleted post is not counted** in its month's report.
 - **Posts are deleted for good** when someone deletes them. Brands and social accounts are deactivated, not deleted.
 
 ## Team and accounts
