@@ -52,7 +52,10 @@ against the code on that date. The Phase 2 plan is `docs/post_types_reports_ai_p
 
 - **Invitations by email** work (the person accepts a one-time link), but the email itself is only sent once an email
   provider is connected (below).
-- **Only platform staff can remove a member or change a role.** Workspace owners cannot yet (about 2 days of work).
+- **Only platform staff can transfer ownership.** The owner removes people and changes roles in Settings → Team (built
+  24 December 2026); managers cannot. A removed person is not told by the app or by email.
+- **A client approval link sent by someone who was removed keeps working** until it expires or is revoked: it belongs to
+  the client. Revoke it on the post if it should stop.
 - **No profile page.** People cannot change their own name, email or password from the app; a forgotten password is
   reset through "Forgot password?".
 - **No "delete my account".** Needed before public launch under India's Digital Personal Data Protection Act. Until
