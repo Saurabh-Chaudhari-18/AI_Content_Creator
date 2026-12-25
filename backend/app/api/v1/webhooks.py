@@ -17,7 +17,7 @@ from sqlalchemy import case, delete, or_, select, update
 from app.config import settings
 from app.db.session import get_async_session_factory
 from app.models import (
-    AuditAction, Notification, NotificationType, Post, PostMetricSnapshot, PublishJob, SocialAccount, SocialPlatform,
+    AuditAction, EmailOutbox, Notification, NotificationType, Post, PostMetricSnapshot, PublishJob, SocialAccount, SocialPlatform,
 )
 from app.services.audit import record_audit_event
 from app.services.encryption import encrypt_token
@@ -70,6 +70,7 @@ async def _deactivate_user_accounts(platform_user_id: str, reason: str) -> int:
         for account in accounts:
             account.is_active = False
             account.needs_reauth = True
+            account.access_token_encrypted, account.refresh_token_encrypted = encrypt_token(""), None
             _record(db, account, AuditAction.DISCONNECT, reason)
         await db.commit()
     return len(accounts)
@@ -96,6 +97,8 @@ async def _erase_user_accounts(platform_user_id: str) -> int:
         # The page's name is in the text of these notices, and in the per-post summary.
         await db.execute(delete(Notification).where(
             Notification.type == NotificationType.PUBLISH_FAILED, Notification.post_id.in_(posts)).execution_options(**keep))
+        await db.execute(delete(EmailOutbox).where(
+            EmailOutbox.kind == "publish_failed", EmailOutbox.post_id.in_(posts)).execution_options(**keep))
         for account_id in ids:      # the summary is keyed by account: LinkedIn's part stays
             await db.execute(update(Post).where(Post.id.in_(posts), Post.publish_result.is_not(None)).values(
                 publish_result=Post.publish_result.op("-")(str(account_id))).execution_options(**keep))
@@ -125,7 +128,7 @@ async def meta_deauthorize(signed_request: str = Form(...)):
     data = _parse_signed_request(signed_request)
     user_id = str(data.get("user_id", ""))
     count = await _deactivate_user_accounts(user_id, "User deauthorized the app on Facebook.")
-    logger.info(f"[Meta webhook] Deauthorize for {user_id}: {count} account(s) disabled")
+    logger.info(f"[Meta webhook] Deauthorize: {count} account(s) disabled")
     return {"status": "ok"}
 
 
