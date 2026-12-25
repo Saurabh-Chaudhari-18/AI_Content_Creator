@@ -52,6 +52,9 @@ against the code on that date. The Phase 2 plan is `docs/post_types_reports_ai_p
 - **Numbers come from Facebook and Instagram only.** LinkedIn needs the `r_member_postAnalytics` permission, and X charges
   for every read. Follower counts are not collected. Stories have numbers for 24 hours only, and none below five viewers.
 - **A deleted post is not counted** in its month's report.
+- **A Meta data-deletion request is carried out at once** (25 December 2026): account names, IDs, keys, links to published
+  posts and their numbers. Activity log rows written before that date can still hold the ID of a post on Meta. LinkedIn
+  and X data is erased by hand, on request.
 - **Posts are deleted for good** when someone deletes them. Brands and social accounts are deactivated, not deleted.
 
 ## Team and accounts

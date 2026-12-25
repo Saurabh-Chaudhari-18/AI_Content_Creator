@@ -408,8 +408,9 @@ def publish_post_task(self, job_id: str):
                 db, action=AuditAction.PUBLISH, entity_type="Post", entity_id=post.id,
                 workspace_id=brand.workspace_id, user_id=None,
                 user_email="(worker)", user_name="(publish worker)",
-                changes={"after": {"platform": social_account.platform.value,
-                                   "platform_post_id": result.get("platform_post_id")}},
+                # Our own job id, not the platform's post id: this row can never be
+                # erased, and a data-deletion request covers what came from Meta.
+                changes={"after": {"platform": social_account.platform.value, "publish_job_id": str(job.id)}},
             )
             _finalize_post(db, post.id)
         except Exception:  # noqa: BLE001 — bookkeeping must never re-run the publish
