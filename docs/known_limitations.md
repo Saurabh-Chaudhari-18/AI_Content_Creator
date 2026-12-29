@@ -47,8 +47,9 @@ against the code on that date. The Phase 2 plan is `docs/post_types_reports_ai_p
 - **Performance numbers are built but not released** (24 December 2026). Views, likes, comments and shares on the post,
   an Analytics page and the same numbers in the monthly report, behind the `post_analytics` switch, which is off for
   everyone. Real accounts also need Meta's approval of `read_insights` and `instagram_manage_insights`, then
-  `META_INSIGHTS_ENABLED=true`; accounts connected before that must be connected again. Never run against the real Meta
-  API: test one Facebook photo, one Facebook video and one Instagram post of each kind first.
+  `META_INSIGHTS_ENABLED=true`; accounts connected before that must be connected again. First read from
+  real accounts on 29 December 2026, from posts nobody had liked or commented on: still test a Facebook photo, a
+  Facebook video and an Instagram post of each kind that people have reacted to.
 - **Numbers come from Facebook and Instagram only.** LinkedIn needs the `r_member_postAnalytics` permission, and X charges
   for every read. Follower counts are not collected. Stories have numbers for 24 hours only, and none below five viewers.
 - **A deleted post is not counted** in its month's report.
