@@ -90,7 +90,8 @@ against the code on that date. The Phase 2 plan is `docs/post_types_reports_ai_p
 - **Not deployed yet.** The app runs on the development PC. The production setup in `deploy/` (HTTPS, restricted
   database logins, daily backups) is written and checked, but has not been run on a real server. A hosted review link
   needs the Railway account (see the Phase 1 requirements document).
-- **Backups have not been restored in a test.**
+- **Backups hold the database only.** They are encrypted, copied to a second place, and were restored in a test with
+  the production setup on the development PC (2026-12-29). Photos and videos are only in the object storage.
 - **Monitoring is basic:** server logs, an ERROR log when posts are overdue or failing, and Sentry error reporting if
   `SENTRY_DSN` is set (it is off by default). No uptime alerts.
 - **The nightly usage check** (alerts in the staff console) runs only where Celery beat runs.
