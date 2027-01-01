@@ -64,6 +64,11 @@ against the code on that date. The Phase 2 plan is `docs/post_types_reports_ai_p
   provider is connected (below).
 - **Only platform staff can transfer ownership.** The owner removes people and changes roles in Settings → Team (built
   24 December 2026); managers cannot. A removed person is not told by the app or by email.
+- **Client memory is built but not released** (30 December 2026): a client's rules and past change requests beside the
+  caption, behind the `client_memory` switch, which is off for everyone. The AI writer is given the rules, and
+  points out a photo it was shown that may break one; in two small checks with the real AI (30 and 31 December 2026) none of 154
+  captions broke a rule, and 32 of 34 photos that did were noticed. It can miss things, such as very small print. Text a person types, and photos the AI isn't shown, are not checked. Changes asked for by WhatsApp or phone must be added by hand. Requests made before this version
+  have no saved wording.
 - **Client approval links stop with the person who sent them** (25 December 2026). When someone is removed, the owner is
   told how many links ended and should share those posts again.
 - **An email address can't be changed,** by the person or by staff: a new one must be proved first, which needs working
